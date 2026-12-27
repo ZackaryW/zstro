@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url'
-import type { SitePlan } from '../core/index.js'
+import type { loadSitePlans } from '../core/index.js'
 
 const defaults = {
   card: fileURLToPath(new URL('../std/Card.astro', import.meta.url)),
@@ -8,7 +8,7 @@ const defaults = {
 }
 
 /** Generate static imports so Vite bundles only the selected components and media. */
-export function bindings(plan: SitePlan) {
+export function bindings({ plan, plans }: ReturnType<typeof loadSitePlans>) {
   const imports = new Map<string, string>()
   const styles = [...plan.styles]
   const templates = []
@@ -35,10 +35,13 @@ export function bindings(plan: SitePlan) {
     ...Array.from(imports, ([file, name]) => 'import ' + name + ' from ' + path(file)),
     ...files.map((file, i) => 'import url' + i + ' from ' + path(file + '?url&no-inline')),
     'export const templates = {' + templates.join(',') + '}',
-    'export const plan = JSON.parse(' + JSON.stringify(JSON.stringify(plan)) + ')',
+    'export const plans = JSON.parse(' + JSON.stringify(JSON.stringify(plans)) + ')',
+    'export const plan = plans[' + JSON.stringify(plan.lang) + ']',
     'const media = new Map([' + files.map((file, i) => '[' + JSON.stringify(file) + ',url' + i + ']').join(',') + '])',
-    'for (const mod of Object.values(plan.modules)) {',
-    '  for (const item of [mod, ...mod.items]) item.images = item.images.map(file => media.get(file))',
+    'for (const site of Object.values(plans)) {',
+    '  for (const mod of Object.values(site.modules)) {',
+    '    for (const item of [mod, ...mod.items]) item.images = item.images.map(file => media.get(file))',
+    '  }',
     '}',
   ].join('\n')
 }

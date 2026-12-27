@@ -1,7 +1,7 @@
 import { join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { AstroIntegration } from 'astro'
-import { loadSite } from '../core/index.js'
+import { loadSitePlans } from '../core/index.js'
 import { bindings } from './bindings.js'
 
 export interface ZstroOptions {
@@ -21,6 +21,7 @@ export function zstro({ routes = true }: ZstroOptions = {}): AstroIntegration {
           filename: 'zstro.d.ts',
           content: `declare module 'virtual:zstro' {
             export const plan: import('zstro/core').SitePlan
+            export const plans: Record<string, typeof plan>
             type Component = import('astro').AstroGlobal['self']
             export const templates: Record<string, Record<'index' | 'card' | 'body', Component>>
           }`,
@@ -28,16 +29,18 @@ export function zstro({ routes = true }: ZstroOptions = {}): AstroIntegration {
       },
       'astro:config:setup'({ config, injectRoute, updateConfig, addWatchFile }) {
         const root = fileURLToPath(config.root)
-        const plan = loadSite(root)
+        const initial = loadSitePlans(root)
+        const { sources, localization } = initial.plan
+        const dictionary = localization && join(root, 'locale.yaml')
         const scope = new Map<string, string>()
-        function compile(site: typeof plan) {
+        function compile(site: typeof initial) {
           scope.clear()
-          for (const mod of Object.values(site.modules)) {
+          for (const mod of Object.values(site.plan.modules)) {
             for (const path of mod.styles) scope.set(path.replaceAll('\\', '/'), mod.id)
           }
           return bindings(site)
         }
-        let source = compile(plan)
+        let source = compile(initial)
         addWatchFile(join(root, 'zstro.yaml'))
         if (routes) {
           injectRoute({
@@ -62,12 +65,13 @@ export function zstro({ routes = true }: ZstroOptions = {}): AstroIntegration {
                 if (module) return '@scope ([data-zstro-module="' + module + '"]) {\n' + code + '\n}'
               },
               configureServer(server) {
-                server.watcher.add(plan.sources)
+                server.watcher.add(sources)
+                if (dictionary) server.watcher.add(dictionary)
                 server.watcher.on('all', (event, file) => {
                   if (event === 'change' && !file.endsWith('.yaml')) return
-                  if (!plan.sources.some(dir => file.startsWith(dir + sep))) return
+                  if (file !== dictionary && !sources.some(dir => file.startsWith(dir + sep))) return
                   try {
-                    source = compile(loadSite(root))
+                    source = compile(loadSitePlans(root))
                     server.moduleGraph.invalidateAll()
                     server.ws.send({ type: 'full-reload' })
                   } catch (err) {

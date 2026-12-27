@@ -1,26 +1,27 @@
 ---
-import { plan, templates } from 'virtual:zstro'
-import type { SiteModule } from '../core/index.js'
+import { templates } from 'virtual:zstro'
+import type { SiteModule, SitePlan } from '../core/index.js'
 import { slug, title, viewProps } from '../std/site.js'
 import Modal from '../std/Modal.astro'
 
 interface Props {
+  site: SitePlan
   module: SiteModule
   base: string
 }
-const { module: mod, base } = Astro.props
+const { site, module: mod, base } = Astro.props
 const { card: Card, index: Index, body: Body } = templates[mod.id]
 const props = viewProps(mod)
 const entries = mod.items.map(item => viewProps(mod, item))
 const modal = mod.template === 'std/modal'
-const children: SiteModule[] = mod.children.map(id => plan.modules[id])
+const children: SiteModule[] = mod.children.map(id => site.modules[id])
 ---
 <section id={mod.id} data-zstro-module={mod.id} data-zstro-template={mod.template}>
   {modal || entries.length ? (
     <div data-zstro-part="index">
       <Index {...props} items={mod.items}>
         {(entries.length ? entries : [props]).map(entry => modal ? (
-          <Modal label={title(entry.item ?? mod)}>
+          <Modal label={title(entry.item ?? mod)} close={site.ui?.close}>
             <Card slot="card" {...entry} />
             <Body {...entry} />
           </Modal>
@@ -41,7 +42,7 @@ const children: SiteModule[] = mod.children.map(id => plan.modules[id])
   {children.length > 0 && (
     <nav class="zs-children" aria-label={title(mod)}>
       {children.map(child => (
-        <a href={base + slug(plan, child) + '/'}>{title(child)} <span aria-hidden="true">→</span></a>
+        <a href={base + slug(site, child) + '/'}>{title(child)} <span aria-hidden="true">→</span></a>
       ))}
     </nav>
   )}

@@ -1,5 +1,5 @@
 ---
-const { label } = Astro.props
+const { label, close = 'Close' } = Astro.props
 ---
 <zstro-modal>
   <details>
@@ -8,7 +8,7 @@ const { label } = Astro.props
   </details>
   <dialog aria-label={label}>
     <form method="dialog">
-      <button aria-label="Close" autofocus>×</button>
+      <button aria-label={close} autofocus>×</button>
     </form>
   </dialog>
 </zstro-modal>

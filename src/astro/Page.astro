@@ -1,24 +1,47 @@
 ---
-import { plan } from 'virtual:zstro'
+import { plan, plans } from 'virtual:zstro'
 import type { SitePlan } from '../core/index.js'
 import { slug, title } from '../std/site.js'
 import '../std/site.css'
+import Entry from './Entry.astro'
 import Module from './Module.astro'
 
-export function getStaticPaths() {
-  const site: SitePlan = plan
-  const children = Object.values(site.modules).filter(mod => mod.parent !== null)
-  return [
-    { params: { slug: undefined }, props: { ids: site.roots } },
-    ...children.map(mod => ({ params: { slug: slug(site, mod) }, props: { ids: [mod.id] } })),
-  ]
+interface Props {
+  lang: string
+  id?: string
+  entry?: boolean
 }
 
-const site: SitePlan = plan
-const ids: string[] = Astro.props.ids
-const current = Astro.params.slug ? site.modules[ids[0]] : undefined
+export function getStaticPaths() {
+  const sites: SitePlan[] = Object.values(plans)
+  const paths: { params: { slug?: string }; props: Props }[] = []
+  if (sites.length > 1) {
+    paths.push({ params: { slug: undefined }, props: { lang: plan.lang, entry: true } })
+  }
+  for (const site of sites) {
+    const lang = site.lang
+    const prefix = sites.length > 1 ? lang.toLowerCase() : undefined
+    paths.push({ params: { slug: prefix }, props: { lang } })
+    for (const mod of Object.values(site.modules)) {
+      if (mod.parent === null) continue
+      const path = (prefix ? prefix + '/' : '') + slug(site, mod)
+      paths.push({ params: { slug: path }, props: { lang, id: mod.id } })
+    }
+  }
+  return paths
+}
+
+const { lang, id, entry } = Astro.props
+const site: SitePlan = plans[lang]
+const ids = id ? [id] : site.roots
+const current = id ? site.modules[id] : undefined
 const parent = current?.parent ? site.modules[current.parent] : undefined
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+const root = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+const locales = Object.keys(plans)
+const suffix = current ? slug(site, current) + '/' : ''
+const alternates = locales.length > 1 && Object.fromEntries(
+  locales.map(tag => [tag, root + tag.toLowerCase() + '/' + suffix]))
+const base = alternates ? root + lang.toLowerCase() + '/' : root
 const back = parent && (parent.parent ? base + slug(site, parent) + '/' : base + '#' + parent.id)
 ---
 <!doctype html>
@@ -27,17 +50,22 @@ const back = parent && (parent.parent ? base + slug(site, parent) + '/' : base +
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{current ? title(current) + ' — ' + site.title : site.title}</title>
+    {alternates && locales.map(tag => <link rel="alternate" hreflang={tag} href={alternates[tag]} />)}
   </head>
   <body class="zstro">
-    <header class="zs-header">
-      <h1><a href={base}>{site.title}</a></h1>
-      <nav>
-        {site.roots.map(id => <a href={(current ? base : '') + '#' + id}>{title(site.modules[id])}</a>)}
-      </nav>
-    </header>
-    <main>
-      {parent && <a class="zs-back" href={back}><span aria-hidden="true">←</span> {title(parent)}</a>}
-      {ids.map(id => <Module module={site.modules[id]} base={base} />)}
-    </main>
+    {entry && alternates ? <Entry site={site} alternates={alternates} /> : (
+      <>
+        <header class="zs-header">
+          <h1><a href={base}>{site.title}</a></h1>
+          <nav>
+            {site.roots.map(id => <a href={(current ? base : '') + '#' + id}>{title(site.modules[id])}</a>)}
+          </nav>
+        </header>
+        <main>
+          {parent && <a class="zs-back" href={back}><span aria-hidden="true">←</span> {title(parent)}</a>}
+          {ids.map(id => <Module site={site} module={site.modules[id]} base={base} />)}
+        </main>
+      </>
+    )}
   </body>
 </html>

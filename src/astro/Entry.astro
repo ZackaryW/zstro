@@ -1,0 +1,28 @@
+---
+import type { SitePlan } from '../core/index.js'
+
+interface Props {
+  site: SitePlan
+  alternates: Record<string, string>
+}
+const { site, alternates } = Astro.props
+---
+<main>
+  <h1>{site.title}</h1>
+  <nav aria-label={site.ui?.languageMenu}>
+    <ul>
+      {Object.entries(alternates).map(([lang, href]) => (
+        <li><a lang={lang} hreflang={lang} href={href}>{site.localization!.locales[lang].label}</a></li>
+      ))}
+    </ul>
+  </nav>
+</main>
+<script is:inline>
+  const homes = new Map(Array.from(document.querySelectorAll('main a[hreflang]'),
+    link => [link.hreflang.toLowerCase(), link.href]))
+  const preferences = (navigator.languages || [navigator.language]).map(tag => tag.toLowerCase())
+  const language = preferences.find(tag => homes.has(tag))
+    || preferences.map(tag => tag.split('-')[0]).find(tag => homes.has(tag))
+    || document.documentElement.lang.toLowerCase()
+  location.replace(homes.get(language) + location.search + location.hash)
+</script>
