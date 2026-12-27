@@ -1,5 +1,12 @@
 schema: spec-driven
 
+context: |
+  Zstro is an open-source framework. Keep its history, planning files,
+  documentation, examples, packages and tests suitable for public release.
+  Use self-contained examples and redistributable fixtures. Keep all
+  consumer-specific verification, names, code and data in the consumer's
+  own repository, including temporary builds and unpublished plans.
+
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
 # Include constraints an agent cannot infer by reading the code.
