@@ -2,9 +2,20 @@
 
 Build a static Astro site from a list of modules and folders of content. Zstro supplies the pages, cards, links and dialogs. A site can replace just one view, or own its entire layout.
 
-## Try the garden
+## Try the demos
 
-Use Node.js 24 or newer. From this checkout, run `npm ci` and `npm run demo`. Open the printed address, follow **Plant guide** and select a crop. [The example](examples/gallery) also contains a watering note that opens in a dialog.
+Use Node.js 24 or newer. Run `npm ci` once in this checkout, then choose a demo.
+
+| Command | Demo |
+| --- | --- |
+| `npm run demo` or `npm run demo -- gallery` | [Kitchen garden](examples/gallery) |
+| `npm run demo -- walks` | [City walks](examples/walks) in English and French |
+
+Open the printed address. In the garden, follow **Plant guide** and select a crop. In City walks, open the gallery and switch languages to see the same item in French.
+
+Pass options after the demo name. For example, `npm run demo -- walks --port 4322` runs City walks on port 4322.
+
+To check and build the garden as a static site, run the following commands.
 
 ```sh
 npm run build
@@ -171,7 +182,7 @@ const urls = { en: '/walks/', fr: '/balades/' }
 
 ### Inspect missing translations
 
-In this checkout, remove the French `harbor` entry from `examples/walks/locale.yaml` and run `node dist/cli.js dev examples/walks`. On `/fr/gallery/` the card displays **The harbor** in red. Hover over, focus or tap the warning symbol to see which translation is missing (`fr`), which language supplied it (`en`) and where it was used (`title` in `src/[gallery]/harbor.yaml`). Escape dismisses the explanation and keeps focus on the warning. Restore the translation and the warning disappears on reload.
+In this checkout, remove the French `harbor` entry from `examples/walks/locale.yaml` and run `npm run demo -- walks`. On `/fr/gallery/` the card displays **The harbor** in red. Hover over, focus or tap the warning symbol to see which translation is missing (`fr`), which language supplied it (`en`) and where it was used (`title` in `src/[gallery]/harbor.yaml`). Escape dismisses the explanation and keeps focus on the warning. Restore the translation and the warning disappears on reload.
 
 The warning also shows the chain of keys for a missing term inside a phrase. For an image description or accessible label, look beside the image or control. A custom view gets a warning at the edge of the affected part.
 
