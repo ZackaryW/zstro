@@ -29,7 +29,7 @@ export function zstro({ routes = true }: ZstroOptions = {}): AstroIntegration {
       },
       'astro:config:setup'({ config, injectRoute, updateConfig, addWatchFile }) {
         const root = fileURLToPath(config.root)
-        const initial = loadSitePlans(root)
+        const initial = loadSitePlans(root, { routes })
         const { sources, localization } = initial.plan
         const dictionary = localization && join(root, 'locale.yaml')
         const scope = new Map<string, string>()
@@ -71,7 +71,7 @@ export function zstro({ routes = true }: ZstroOptions = {}): AstroIntegration {
                   if (event === 'change' && !file.endsWith('.yaml')) return
                   if (file !== dictionary && !sources.some(dir => file.startsWith(dir + sep))) return
                   try {
-                    source = compile(loadSitePlans(root))
+                    source = compile(loadSitePlans(root, { routes }))
                     server.moduleGraph.invalidateAll()
                     server.ws.send({ type: 'full-reload' })
                   } catch (err) {

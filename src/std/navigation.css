@@ -97,4 +97,18 @@
     .zs-fixed .zs-header > nav { display: none }
     .zs-sections { display: block }
   }
+  /* With no script to close a menu on a same-page link, keep links in the bar. */
+  @media (max-width: 48rem) and (scripting: none) {
+    html.zs-fixed { --zs-bar: 7.25rem }
+    .zs-fixed .zs-header { padding-bottom: 2.5rem }
+    .zs-fixed .zs-header > nav {
+      display: flex;
+      position: absolute;
+      inset: auto var(--gap) 0;
+      height: 2.5rem;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+    .zs-sections { display: none }
+  }
 }

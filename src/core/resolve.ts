@@ -5,6 +5,8 @@ import type { Catalogs, Dictionary } from './locales.js'
 export interface LocaleOptions {
   /** Retain relative per-field diagnostics for a local preview. */
   debug?: boolean
+  /** Hosts with their own routes can omit the language selector. */
+  routes?: boolean
   onWarning?: (message: string) => void
 }
 
@@ -107,7 +109,9 @@ export function localize(root: string, plan: SitePlan, catalogs: Catalogs, lang:
   site.title = global(site, 'zstro.yaml')(site.title, 'title') as string
   site.ui = {}
   const label = global(site, 'locale.yaml')
-  if (Object.keys(catalogs.config.locales).length > 1) {
+  const menu = options.routes !== false || Object.values(catalogs.global).some(
+    terms => Object.hasOwn(terms, 'ui.languageMenu'))
+  if (menu && Object.keys(catalogs.config.locales).length > 1) {
     site.ui.languageMenu = label('{ui.languageMenu}', 'ui.languageMenu') as string
   }
   if (Object.values(site.modules).some(mod => mod.template === 'std/modal')) {

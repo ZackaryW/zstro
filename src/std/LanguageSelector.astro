@@ -9,6 +9,9 @@ interface Props {
 
 const { plan, urls } = Astro.props
 const locales = plan.localization?.locales
+if (locales && Object.keys(locales).length > 1 && plan.ui?.languageMenu === undefined) {
+  throw Error('LanguageSelector requires ui.languageMenu in locale.yaml')
+}
 ---
 {locales && Object.keys(locales).length > 1 && (
   <details class="zs-language" name="zs-navigation">
