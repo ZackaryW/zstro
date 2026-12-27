@@ -9,7 +9,10 @@ export interface LocaleOptions {
 }
 
 export type Warnings = Record<string, string[]>
-type Phrase = { text: string; missing: Set<string> }
+type Phrase = { text: string; missing: Set<string>; depth: number }
+
+const maxDepth = 64
+const maxLength = 1_000_000
 
 function lookup(dictionary: Dictionary | undefined, lang: string, key: string) {
   const terms = dictionary?.[lang]
@@ -29,6 +32,7 @@ function translator(catalogs: Catalogs, requested: string, options: LocaleOption
     const missing = new Set<string>()
     let text = ''
     let start = 0
+    let depth = 0
     for (const match of template.matchAll(/\{\{([\w.-]+)\}\}|\{([\w.-]+)\}/g)) {
       text += template.slice(start, match.index)
       start = match.index! + match[0].length
@@ -44,7 +48,7 @@ function translator(catalogs: Catalogs, requested: string, options: LocaleOption
       if (raw === undefined) throw Error('missing translation ' + path.join(' -> '))
       const id = source + ':' + key
       if (active.has(id)) throw Error('translation cycle ' + path.join(' -> '))
-      if (path.length > 64) throw Error('translation depth limit at ' + path.join(' -> '))
+      if (path.length > maxDepth) throw Error('translation depth limit at ' + path.join(' -> '))
       let phrase = cache.get(id)
       if (!phrase) {
         active.add(id)
@@ -52,14 +56,18 @@ function translator(catalogs: Catalogs, requested: string, options: LocaleOption
         active.delete(id)
         cache.set(id, phrase)
       }
+      depth = Math.max(depth, phrase.depth + 1)
+      if (chain.length + depth > maxDepth) throw Error('translation depth limit at ' + path.join(' -> '))
       if (lang !== source) missing.add(key)
       for (const nested of phrase.missing) missing.add(key + ' -> ' + nested)
       text += phrase.text
-      if (text.length > 1_000_000 || missing.size > 1024) {
+      if (text.length > maxLength || missing.size > 1024) {
         throw Error('translation expansion limit at ' + path.join(' -> '))
       }
     }
-    return { text: text + template.slice(start), missing }
+    text += template.slice(start)
+    if (text.length > maxLength) throw Error('translation expansion limit exceeded')
+    return { text, missing, depth }
   }
 
   return function translate(owner: { warnings?: Warnings }, file: string, item?: string) {

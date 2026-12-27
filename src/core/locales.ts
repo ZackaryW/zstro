@@ -63,9 +63,9 @@ export function readCatalogs(root: string, site: Record<string, unknown>): Catal
     locales[lang] = { label: full, shortLabel: short }
   }
   const lang = language(raw.default, context + '.default')
-  if (!Object.hasOwn(locales, lang)) throw new Error(`${context}: default must appear in locales`)
+  if (!Object.hasOwn(locales, lang)) throw new Error(`${context}: default ${lang} must appear in locales`)
   if (site.lang !== undefined && language(site.lang, context) !== lang) {
-    throw new Error(`${context}: lang must match the default`)
+    throw new Error(`${context}: lang ${site.lang} must match the default ${lang}`)
   }
   const config = { default: lang, locales }
   const global = dictionary(join(root, 'locale.yaml'), config)
