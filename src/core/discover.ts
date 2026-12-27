@@ -1,5 +1,6 @@
 import { extname, join } from 'node:path'
 import { entries, readData } from './files.js'
+import { dictionary, type Catalogs } from './locales.js'
 import type { Item, SiteModule, SitePlan } from './index.js'
 
 const image = /\.(?:avif|gif|jpe?g|png|svg|webp)$/i
@@ -21,7 +22,7 @@ function overrides(mod: SiteModule, dir: string) {
   }
 }
 
-function collection(dir: string, files: ReturnType<typeof entries>) {
+function collection(dir: string, files: ReturnType<typeof entries>, catalogs?: Catalogs) {
   const items = new Map<string, Item>()
   function item(id: string) {
     if (!/^[\p{L}\p{N}_][\p{L}\p{N}\p{M} ._-]*$/u.test(id)) {
@@ -34,8 +35,12 @@ function collection(dir: string, files: ReturnType<typeof entries>) {
     if (!file.isFile() || file.name === 'data.yaml') continue
     const path = join(dir, file.name)
     const stem = file.name.slice(0, -extname(file.name).length)
-    if (file.name.endsWith('.yaml')) item(stem).data = readData(path)
-    else if (image.test(file.name)) item(stem).images.push(path)
+    if (file.name.endsWith('.yaml')) {
+      if (catalogs && file.name === 'locale.yaml') continue
+      const record = item(stem)
+      record.data = readData(path)
+      catalogs?.paths.set(record, path)
+    } else if (image.test(file.name)) item(stem).images.push(path)
   }
   // Prefer cover files beside the YAML, then append that item's album.
   for (const file of files) {
@@ -57,7 +62,7 @@ function order(a: Item, b: Item) {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
 }
 
-export function discover(plan: SitePlan) {
+export function discover(plan: SitePlan, catalogs?: Catalogs) {
   const loaded = new Set<string>()
   for (const source of plan.sources) {
     for (const folder of entries(source)) {
@@ -98,15 +103,22 @@ export function discover(plan: SitePlan) {
         mod.items.push(target)
       }
       const files = entries(dir)
+      if (catalogs && files.some(file => file.name === 'locale.yaml')) {
+        if (extension) throw new Error(`${dir}: put locale.yaml in ${id}/ instead`)
+        if (catalogs.modules.has(id)) throw new Error(`${id}: duplicate locale.yaml in ${dir}`)
+        catalogs.modules.set(id, dictionary(join(dir, 'locale.yaml'), catalogs.config))
+      }
       if (files.some(file => file.name === 'data.yaml')) {
         if (target === mod) {
           if (loaded.has(id)) throw new Error(`${id}: duplicate module data in ${dir}`)
           loaded.add(id)
         }
-        target.data = readData(join(dir, 'data.yaml'))
+        const path = join(dir, 'data.yaml')
+        target.data = readData(path)
+        catalogs?.paths.set(target, path)
       }
       if (bracket) {
-        mod.items.push(...collection(dir, files))
+        mod.items.push(...collection(dir, files, catalogs))
       } else {
         for (const file of files) {
           if (file.isFile() && image.test(file.name)) target.images.push(join(dir, file.name))

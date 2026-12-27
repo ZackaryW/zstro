@@ -1,6 +1,9 @@
 import { join, resolve } from 'node:path'
 import { discover } from './discover.js'
-import { mapping, readData, sourceDirectories } from './files.js'
+import { checkKeys, mapping, readData, sourceDirectories } from './files.js'
+import { readCatalogs, type Localization } from './locales.js'
+
+export type { Localization } from './locales.js'
 
 export interface Item {
   id: string
@@ -21,6 +24,7 @@ export interface SiteModule extends Item {
 export interface SitePlan {
   title: string
   lang: string
+  localization?: Localization
   roots: string[]
   modules: Record<string, SiteModule>
   styles: string[]
@@ -30,12 +34,6 @@ export interface SitePlan {
 const templates = new Set([
   'std/hero', 'std/article', 'std/gallery', 'std/carousel', 'std/contact', 'std/modal', 'local',
 ])
-
-function checkKeys(obj: Record<string, unknown>, allowed: string[], context: string) {
-  for (const key of Object.keys(obj)) {
-    if (!allowed.includes(key)) throw new Error(`${context}: unknown field ${key}`)
-  }
-}
 
 function declaration(id: string, raw: unknown): SiteModule {
   if (!/^[a-zA-Z][\w-]*$/.test(id) || /^(mod_|styling_)|_(mobile|\d+)$/.test(id)) {
@@ -81,7 +79,7 @@ function connect(modules: SitePlan['modules']) {
 export function loadSite(root: string): SitePlan {
   const dir = resolve(root)
   const config = readData(join(dir, 'zstro.yaml'))
-  checkKeys(config, ['version', 'title', 'lang', 'sources', 'modules'], 'zstro.yaml')
+  checkKeys(config, ['version', 'title', 'lang', 'localization', 'sources', 'modules'], 'zstro.yaml')
   const { title = 'Zstro', lang = 'en' } = config
   if (config.version !== 1) throw new Error('zstro.yaml requires version: 1')
   if (typeof title !== 'string' || typeof lang !== 'string') {
@@ -92,6 +90,11 @@ export function loadSite(root: string): SitePlan {
   if (!declarations.length) throw new Error('zstro.yaml requires at least one module')
   const modules = Object.fromEntries(declarations.map(([id, raw]) => [id, declaration(id, raw)]))
   const plan: SitePlan = { title, lang, sources, modules, roots: connect(modules), styles: [] }
-  discover(plan)
+  const catalogs = readCatalogs(dir, config)
+  if (catalogs) {
+    plan.localization = catalogs.config
+    plan.lang = catalogs.config.default
+  }
+  discover(plan, catalogs)
   return plan
 }

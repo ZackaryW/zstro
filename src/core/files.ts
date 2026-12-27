@@ -2,6 +2,12 @@ import { lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs'
 import { join, win32 } from 'node:path'
 import { parse } from 'yaml'
 
+export function checkKeys(obj: Record<string, unknown>, allowed: string[], context: string) {
+  for (const key of Object.keys(obj)) {
+    if (!allowed.includes(key)) throw new Error(`${context}: unknown field ${key}`)
+  }
+}
+
 export function mapping(value: unknown, context: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new Error(`${context} must be a mapping`)
