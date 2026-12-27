@@ -1,0 +1,2 @@
+body { --garden-ink: #26462b; }
+h1 { color: var(--garden-ink); }

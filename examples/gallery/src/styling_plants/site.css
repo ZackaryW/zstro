@@ -1,0 +1,2 @@
+:scope { --garden-accent: #b44b28; }
+.growing-tip { border-inline-start: 3px solid var(--garden-accent); padding-inline-start: 1rem; }

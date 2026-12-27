@@ -17,7 +17,8 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "npm run build && node --test tests/unit/*.test.mjs"
+    "test": "npm run build && node --test tests/unit/*.test.mjs",
+    "test:integration": "npm run build && node --test tests/integration/*.test.mjs"
   },
   "dependencies": {
     "astro": "7.3.2",

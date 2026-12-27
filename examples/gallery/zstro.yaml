@@ -1,0 +1,11 @@
+version: 1
+title: The kitchen garden
+lang: en
+sources: [src]
+modules:
+  introduction: std/hero
+  plants:
+    template: std/gallery
+    parent: introduction
+  notes: std/modal
+  contact: std/contact

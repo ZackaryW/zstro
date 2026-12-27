@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 688" width="860" height="688">
+  <title>Two pots of greens on a sunny windowsill</title>
+  <defs>
+    <g id="leaf">
+      <path fill="currentColor" d="M0 0C-95-41-62-137 0-158C71-111 82-37 0 0Z"/>
+      <path fill="none" stroke="#fff6c7" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"
+        d="M0 0Q-9-59 0-127M-4-49L-34-80M-4-78L21-105"/>
+    </g>
+  </defs>
+
+  <path fill="#e2e8d4" d="M0 0H860V688H0Z"/>
+  <circle fill="#f6bd51" cx="641" cy="140" r="74"/>
+  <path fill="#f8f6e9" d="M351 165Q357 130 397 135C411 79 497 86 499 139Q528 135 541 165Z"/>
+  <path fill="#b6ca91" d="M0 326Q150 184 405 327Q497 377 628 288Q775 191 860 262V503H0Z"/>
+  <path fill="#8aa77c" d="M0 369Q188 324 393 398Q600 451 860 330V510H0Z"/>
+  <path fill="#faf5dd" d="M471 0H494V459H471ZM0 222H860V244H0Z"/>
+  <path fill="#f3e4c9" d="M0 446H860V688H0Z"/>
+  <path fill="#fff5df" d="M0 436H860V459H0Z"/>
+  <path fill="#c99a6d" opacity=".4" d="M703 459H754L484 688H421ZM410 459H436L158 688H132Z"/>
+
+  <ellipse fill="#c99a6d" opacity=".53" cx="263" cy="586" rx="183" ry="28"/>
+  <ellipse fill="#c99a6d" opacity=".53" cx="565" cy="594" rx="124" ry="16"/>
+  <path fill="none" stroke="#245640" stroke-width="10" stroke-linecap="round"
+    d="M304 390Q323 216 279 124M298 323Q278 274 205 244M311 276Q320 218 355 180M305 376Q340 319 390 289"/>
+  <use href="#leaf" color="#275941" transform="translate(286 154) rotate(-25) scale(.86)"/>
+  <use href="#leaf" color="#518353" transform="translate(303 226) rotate(-57) scale(1.08)"/>
+  <use href="#leaf" color="#78a043" transform="translate(309 261) rotate(33) scale(1.26)"/>
+  <use href="#leaf" color="#26583c" transform="translate(315 313) rotate(58) scale(1.1)"/>
+  <use href="#leaf" color="#7fa545" transform="translate(266 293) rotate(-68) scale(1.1)"/>
+  <use href="#leaf" color="#326443" transform="translate(307 388) rotate(-69) scale(1.23)"/>
+  <use href="#leaf" color="#5c914c" transform="translate(311 386) rotate(61) scale(1.21)"/>
+  <use href="#leaf" color="#8cb74f" transform="translate(310 391) rotate(-10) scale(.96)"/>
+
+  <path fill="#bd542f" d="M177 398H441L408 566Q405 585 382 585H237Q213 585 210 566Z"/>
+  <path fill="#e07742" d="M254 398H441L408 566Q405 585 382 585H292Z"/>
+  <path fill="#903f29" d="M183 407H440L434 435H187Z"/>
+  <rect x="159" y="372" width="301" height="47" rx="10" fill="#d96739"/>
+  <path fill="#ee8b53" d="M236 372H449Q460 372 460 384V409Q460 419 449 419H236Z"/>
+
+  <use href="#leaf" color="#38633d" transform="translate(624 478) rotate(-38) scale(.95)"/>
+  <use href="#leaf" color="#56834c" transform="translate(622 474) rotate(19) scale(1.11)"/>
+  <use href="#leaf" color="#305f40" transform="translate(631 478) rotate(60) scale(1)"/>
+  <use href="#leaf" color="#80a442" transform="translate(618 477) rotate(-63) scale(.86)"/>
+  <use href="#leaf" color="#adc956" transform="translate(625 479) rotate(-9) scale(.8)"/>
+  <path fill="#e8b64b" d="M525 495H728L707 580Q704 594 686 594H565Q547 594 544 580Z"/>
+  <path fill="#f8ce67" d="M587 495H728L707 580Q704 594 686 594H606Z"/>
+  <rect x="511" y="466" width="231" height="35" rx="9" fill="#f0c251"/>
+
+  <use href="#leaf" color="#668443" transform="translate(154 598) rotate(-69) scale(.53)"/>
+  <path fill="#8a5539" d="M462 645Q444 640 450 635Q462 632 462 645M478 627Q467 616 473 611Q484 613 478 627M503 635Q514 624 518 632Q517 641 503 635"/>
+</svg>
