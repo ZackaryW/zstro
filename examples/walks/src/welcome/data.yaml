@@ -1,1 +1,5 @@
+eyebrow: "{walk}"
 title: "{heading}"
+description: "{intro}"
+body: "{overview}"
+alt: "{poster}"

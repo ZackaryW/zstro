@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" width="600" height="320">
+  <title>A green watering can with a brass rose</title>
+  <path fill="#f5e8c8" d="M0 0H600V320H0Z"/>
+  <ellipse fill="#d9bf8a" cx="349" cy="266" rx="148" ry="13"/>
+  <path fill="none" stroke="#2d604b" stroke-width="18" d="M381 151C525 45 549 234 415 226M261 139C252 14 391 8 414 136"/>
+  <path fill="#3a7757" d="M270 258L135 110L152 96L292 197Z"/>
+  <path fill="#659558" d="M148 100L275 202L268 219Z"/>
+  <path fill="#ce7630" d="M106 124Q126 76 170 65L161 112Z"/>
+  <path stroke="#eca737" stroke-width="12" stroke-linecap="round" d="M107 124L171 63"/>
+  <path fill="#33674b" d="M242 112H433V245Q436 270 414 270H262Q242 270 242 248Z"/>
+  <path fill="#588c54" d="M243 123H374V269H262Q242 269 242 244Z"/>
+  <rect x="232" y="108" width="210" height="23" rx="8" fill="#74a256"/>
+  <path fill="#d4df89" d="M311 222Q249 200 317 153Q337 203 311 222Z"/>
+  <path stroke="#578855" stroke-width="4" d="M310 224L306 181"/>
+  <path fill="#72a9a3" d="M102 146Q94 173 85 160Q82 151 102 146M126 161Q124 187 112 179Q105 173 126 161M87 192Q83 218 72 211Q64 201 87 192"/>
+</svg>

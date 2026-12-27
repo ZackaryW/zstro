@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480">
+  <defs>
+    <filter id="paper">
+      <feTurbulence type="fractalNoise" baseFrequency=".57" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <g id="window">
+      <path fill="#142d44" d="M0 0H33V64H0Z"/>
+      <path fill="#287890" d="M5 8H27V29H5ZM5 35H27V58H5Z"/>
+    </g>
+    <path id="pine" d="M0 0V-17Q-10-18-9-41Q-7-83 0-106Q9-67 9-33Q9-17 3-17V0Z"/>
+  </defs>
+  <path fill="#fad891" d="M0 0H720V480H0Z"/>
+  <circle fill="#ea5e32" cx="520" cy="142" r="83"/>
+  <path fill="#faf4e6" d="M0 46L302 56L0 63ZM720 147L451 162L720 165ZM298 196L574 189L472 199L720 203V269H298Z"/>
+  <path fill="#62acb7" d="M389 189L515 241L636 215L720 179V278H389Z"/>
+  <path fill="#287890" d="M445 257L520 249L720 216V280H445Z"/>
+  <path fill="#2da7a7" d="M0 266H720V326H0Z"/>
+  <path fill="#faf4e6" d="M466 273H602L507 279ZM509 294L594 283L547 293Z"/>
+
+  <!-- Steep street and overhead wires -->
+  <path fill="#ea8551" d="M0 0H88V271H0ZM561 196L615 163V332H561Z"/>
+  <path fill="#b34430" d="M0 166L54 176V278H0ZM551 211L599 160H636L614 184Z"/>
+  <path fill="#ea5e32" d="M605 117L720 52V340H605Z"/>
+  <path fill="#142d44" d="M604 108L720 36V60L593 134ZM578 222H589V254H578ZM0 77L86 127V138L0 98Z"/>
+  <path fill="#faf4e6" d="M679 103L720 76V347H679Z"/>
+  <use href="#window" transform="translate(630 142) skewY(-24)"/>
+  <use href="#window" transform="translate(630 243) skewY(-6)"/>
+  <use href="#window" transform="translate(15 24) skewY(24) scale(.71)"/>
+  <use href="#window" transform="translate(15 111) skewY(19) scale(.71)"/>
+  <g fill="#142d44">
+    <use href="#pine" transform="translate(534 320) scale(.9)"/>
+    <use href="#pine" transform="translate(552 320) scale(.62)"/>
+    <use href="#pine" transform="translate(89 291) scale(1.22)"/>
+  </g>
+  <path fill="#f5c668" d="M0 272L720 323V480H0Z"/>
+  <path fill="#ea8551" d="M0 295L154 318L720 443V480H0Z"/>
+  <path fill="#142d44" d="M0 311L167 322L476 373L441 448L182 392L61 397L111 369L0 368ZM502 315L720 326V416Z"/>
+  <path fill="#20536a" d="M0 319L471 480H427L0 325ZM0 281L720 461V480H696L0 286Z"/>
+  <path fill="#faf4e6" d="M218 389L480 480H460ZM464 390L720 454V463Z"/>
+  <g stroke="#142d44" fill="none">
+    <path stroke-width="4" d="M0 12L233 32L720 80M0 136L177 24L245 0M372 0L218 49"/>
+    <path stroke-width="8" d="M174 21L326 110M149 16L204 21"/>
+  </g>
+
+  <!-- Curved roof, brass trim and timber window frames -->
+  <path fill="#142d44" d="M117 174L256 114H479V375L458 377V398H260V386L150 341L117 331Z"/>
+  <path fill="#ea8551" d="M126 187L246 140V355L126 319Z"/>
+  <path fill="#faf4e6" d="M246 138H479V266H246Z"/>
+  <path fill="#142d44" d="M100 178L231 112Q263 76 366 76Q459 76 499 116V143H227L100 193Z"/>
+  <path fill="#ea5e32" d="M100 171L235 111Q261 78 361 79Q438 79 475 111H235L100 183Z"/>
+  <path fill="#faf4e6" d="M144 152L235 110L300 107L202 139Z"/>
+  <path fill="#142d44" d="M264 247V170Q264 156 279 156H312V247ZM323 247V156H405V247ZM416 247V156H446Q461 156 461 171V247Z"/>
+  <path fill="#287890" d="M272 200V170Q272 164 280 164H305V200ZM332 205V164H397V205ZM424 200V164H443Q452 164 452 173V200Z"/>
+  <path fill="#90ced4" d="M272 200L293 164H305L284 200ZM332 205L356 164H374L350 205ZM361 205L385 164H392L368 205ZM424 199L442 164Q450 164 451 172L434 199Z"/>
+  <path fill="#142d44" d="M136 195L151 190V255H136ZM158 187L175 181V255H158ZM184 177L205 170V255H184ZM215 166L237 158V255H215Z"/>
+  <path fill="#b34430" d="M126 270L246 276V341L126 314Z"/>
+  <path fill="#f5c668" d="M246 259H479V352H246Z"/>
+  <path fill="#ea5e32" d="M246 263H479V273H246ZM246 329H479V342H246Z"/>
+  <path fill="#faf4e6" d="M248 346H479V354H248Z"/>
+  <path fill="#142d44" d="M228 349H493V369H228Z"/>
+  <path fill="#287890" d="M267 377H459V384H267ZM126 275L246 281V289L126 282Z"/>
+  <circle cx="364" cy="311" r="30" fill="#142d44"/>
+  <circle cx="364" cy="311" r="20" fill="#faf4e6"/>
+  <circle cx="277" cy="314" r="11" fill="#b34430"/>
+  <circle cx="448" cy="314" r="11" fill="#b34430"/>
+  <path filter="url(#paper)" opacity=".21" style="mix-blend-mode:multiply" d="M0 0H720V480H0Z"/>
+</svg>

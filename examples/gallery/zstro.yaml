@@ -1,11 +1,10 @@
 version: 1
 title: The kitchen garden
 lang: en
-sources: [src]
+sources: [src, season]
 modules:
   introduction: std/hero
-  plants:
-    template: std/gallery
-    parent: introduction
+  plants: { template: std/gallery, parent: introduction }
+  care: { template: std/article, parent: plants }
   notes: std/modal
   contact: std/contact

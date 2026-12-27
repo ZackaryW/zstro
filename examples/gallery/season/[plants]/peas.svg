@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <title>Pea pods on a vine with a curling tendril</title>
+  <defs>
+    <g id="pea">
+      <circle r="22" fill="#457736"/>
+      <circle cy="-3" r="19" fill="#94b544"/>
+      <path fill="#d5e891" d="M-14-6Q-11-17-1-16Q3-14-9-6Q-15-2-14-6"/>
+    </g>
+    <g id="leaf">
+      <path fill="currentColor" d="M0 0C-56 44-120-5-129-55C-85-89-12-73 0 0Z"/>
+      <path fill="none" stroke="#c9d582" stroke-width="2.3" stroke-linecap="round" d="M0 0Q-56-21-108-49M-45-18L-68-47M-68-29L-96-26"/>
+    </g>
+  </defs>
+  <path fill="#e5e9cf" d="M0 0H600V400H0Z"/>
+  <use href="#leaf" color="#3a7048" transform="translate(334 112) rotate(-13) scale(-1 1)"/>
+  <use href="#leaf" color="#689641" transform="translate(308 95) rotate(-11)"/>
+  <g fill="none" stroke="#487644" stroke-linecap="round">
+    <path stroke-width="9" d="M363 45Q352 89 302 104Q272 113 269 157M321 96Q365 96 384 155"/>
+    <path stroke-width="4" d="M303 105C221 141 210 85 165 106S156 190 170 156Q176 142 162 141M320 87Q317 9 299 34C280 60 314 66 304 45"/>
+  </g>
+  <path fill="#407340" d="M380 133C452 121 495 285 426 357Q415 308 379 268C345 234 323 153 380 133Z"/>
+  <path fill="#78a33f" d="M380 133C473 125 485 288 426 357Q434 280 398 228Q387 185 380 133Z"/>
+  <path fill="#2d603c" d="M381 151Q366 135 342 154Q346 136 369 127L369 114L381 116Q383 133 407 134L431 153Q401 139 394 146Q402 165 396 183Z"/>
+  <path fill="none" stroke="#b4ca5a" stroke-width="3" stroke-linecap="round" d="M406 161Q458 224 436 311"/>
+  <path fill="#396e3f" d="M273 133C198 167 182 285 83 318C247 370 374 152 273 133Z"/>
+  <path fill="#86ab40" d="M271 136Q307 150 308 185Q376 262 236 331Q169 356 83 318Q199 316 261 216Z"/>
+  <path fill="#d2db72" d="M270 135Q309 145 307 197C294 277 167 333 83 318Q205 289 240 180Z"/>
+  <use href="#pea" transform="translate(152 300) scale(.79)"/>
+  <use href="#pea" transform="translate(192 284) scale(.96)"/>
+  <use href="#pea" transform="translate(230 256)"/>
+  <use href="#pea" transform="translate(258 218)"/>
+  <use href="#pea" transform="translate(274 176) scale(.89)"/>
+  <path fill="#2f6641" d="M265 127Q286 120 313 147Q296 139 281 145L289 176Q275 151 253 154L218 163Q240 138 265 127Z"/>
+</svg>

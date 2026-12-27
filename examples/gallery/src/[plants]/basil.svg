@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <title>A sprig of sweet basil with pairs of broad green leaves</title>
+  <defs>
+    <g id="leaf">
+      <path fill="currentColor" d="M0 0C-60-7-74-61-40-116Q-24-139-16-162C-3-146 18-142 38-108C68-57 48-15 0 0Z"/>
+      <path fill="#183f31" opacity=".23" d="M0 0Q18-73-16-162C-3-146 18-142 38-108C68-57 48-15 0 0Z"/>
+      <path fill="none" stroke="#ecedac" stroke-width="2.4" stroke-linecap="round" opacity=".74"
+        d="M0 0Q16-72-10-137M5-30Q-20-42-37-65M4-66Q-22-80-28-97M2-96L-19-115M6-41Q29-56 37-78M4-77Q22-90 25-105"/>
+    </g>
+  </defs>
+  <path fill="#f5e9c8" d="M0 0H600V400H0Z"/>
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#447047" stroke-width="12" d="M273 362Q324 219 305 122"/>
+    <path stroke="#779645" stroke-width="8" d="M297 282Q259 250 222 249M300 260Q355 205 404 227M308 194Q290 162 241 153M308 198Q325 163 360 145M307 143L307 92"/>
+  </g>
+  <use href="#leaf" color="#3a7350" transform="translate(308 130) rotate(-19) scale(.68)"/>
+  <use href="#leaf" color="#86aa4a" transform="translate(310 127) rotate(41) scale(.64)"/>
+  <use href="#leaf" color="#497d40" transform="translate(261 160) rotate(-58) scale(1.09 1.03)"/>
+  <use href="#leaf" color="#5c913f" transform="translate(345 152) scale(-1 1) rotate(-59)"/>
+  <use href="#leaf" color="#316649" transform="translate(373 226) rotate(94) scale(1.04)"/>
+  <use href="#leaf" color="#649639" transform="translate(235 252) rotate(-82) scale(.93)"/>
+  <use href="#leaf" color="#8dab41" transform="translate(305 209) rotate(-24) scale(.72)"/>
+  <use href="#leaf" color="#75a346" transform="translate(315 236) rotate(33) scale(.77)"/>
+  <use href="#leaf" color="#417740" transform="translate(284 276) rotate(-119) scale(.81)"/>
+  <use href="#leaf" color="#559042" transform="translate(307 269) rotate(131) scale(-.85 .85)"/>
+</svg>

@@ -5,6 +5,17 @@ en:
   harbor: The harbor
   ui.languageMenu: Choose language
   ui.close: Close
+  walk: Walk 01 · Bellavista
+  overview: 3.2 km · 90 minutes · 4 stops
+  map: Route map
+  pier: Pilot Pier
+  market: Citrus Market
+  observatory: Hilltop Observatory
+  tram: The yellow tram
+  pier.time: 4:00 pm · 0 km
+  market.time: 4:20 pm · 0.8 km
+  observatory.time: 5:05 pm · 2.4 km
+  tram.time: 5:30 pm · 3.2 km
 fr:
   siteTitle: Balades en ville
   venue: le musée
@@ -12,3 +23,32 @@ fr:
   harbor: Le port
   ui.languageMenu: Choisir la langue
   ui.close: Fermer
+  walk: Balade 01 · Bellavista
+  overview: 3,2 km · 90 minutes · 4 étapes
+  map: Plan de la balade
+  pier: Jetée des Pilotes
+  market: Le marché aux agrumes
+  observatory: L’observatoire
+  tram: Le tram jaune
+  pier.time: 16 h · 0 km
+  market.time: 16 h 20 · 0,8 km
+  observatory.time: 17 h 05 · 2,4 km
+  tram.time: 17 h 30 · 3,2 km
+pt-BR:
+  siteTitle: Passeios pela cidade
+  venue: o museu
+  heading: "Visite {venue}"
+  harbor: O porto
+  ui.languageMenu: Escolher idioma
+  ui.close: Fechar
+  walk: Passeio 01 · Bellavista
+  overview: 3,2 km · 90 minutos · 4 paradas
+  map: Mapa do passeio
+  pier: Píer dos Práticos
+  market: Mercado das Laranjas
+  observatory: Observatório do Morro
+  tram: O bonde amarelo
+  pier.time: 16h · 0 km
+  market.time: 16h20 · 0,8 km
+  observatory.time: 17h05 · 2,4 km
+  tram.time: 17h30 · 3,2 km

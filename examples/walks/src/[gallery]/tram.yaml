@@ -1,0 +1,5 @@
+eyebrow: "04 / {tram.time}"
+title: "{tram}"
+description: "{tram.lead}"
+body: "{tram.body}"
+alt: "{tram.alt}"

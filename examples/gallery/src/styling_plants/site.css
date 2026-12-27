@@ -1,2 +1,51 @@
-:scope { --garden-accent: #b44b28; }
-.growing-tip { border-inline-start: 3px solid var(--garden-accent); padding-inline-start: 1rem; }
+:scope { --garden-accent: #b44b28 }
+.catalog .zs-intro { margin-bottom: 1.5rem; gap: .65rem }
+.catalog h2 { font-size: clamp(3.1rem, 6vw, 5.5rem) }
+.filters:not([hidden]) { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.5rem }
+.filters button {
+  font: inherit;
+  font-weight: 600;
+  font-size: .92rem;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 2rem;
+  padding: .6rem 1.1rem;
+  cursor: pointer;
+}
+.filters button:hover { border-color: var(--ink) }
+.filters button[aria-pressed=true] { color: var(--paper); background: var(--ink) }
+.filters [role=status] { margin-left: auto; font-size: .95rem; color: var(--muted) }
+.packets { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2vw, 1.75rem) }
+.packet { display: block; height: 100%; border: 1px solid var(--rule); border-radius: .85rem; overflow: hidden }
+.packet img { border-radius: 0; aspect-ratio: 3/2 }
+.packet-copy { display: grid; gap: .5rem; padding: 1.3rem; color: var(--muted) }
+.packet-copy strong { font: 400 1.8rem/1.1 var(--display); letter-spacing: -.035em; color: var(--ink) }
+.packet-copy strong span { float: right; font: 1.3rem system-ui; color: var(--garden-accent) }
+a:is(:hover, :focus-visible) .packet { background: #fff; border-color: var(--ink) }
+.profile { display: grid; grid-template-columns: 2fr 3fr; gap: var(--gap) }
+.studies { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; align-content: start }
+.studies > img { grid-column: 1 / -1 }
+.studies img { aspect-ratio: 3/2 }
+.studies figure { margin: 0 }
+.studies figcaption { text-align: center; font-size: .85rem; margin-top: .4rem }
+.profile h3 { margin-top: .5rem }
+.profile dl { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 1.4rem 0 }
+.profile dt { font-size: .88rem; color: var(--muted) }
+.profile dd { margin: 0; font: 1.3rem/1.4 var(--display) }
+.growing-tip { border-inline-start: 3px solid var(--garden-accent); padding-inline-start: 1rem }
+.profile details { margin-block: 1.3rem; padding-block: .7rem; border-block: 1px solid var(--rule) }
+.profile details p { margin-top: .6rem }
+.profile summary { cursor: pointer; font-weight: 600 }
+.profile a { font-weight: 600 }
+@media (max-width: 54rem) {
+  .packets { grid-template-columns: repeat(2, 1fr) }
+  .profile { grid-template-columns: 1fr }
+  .studies { max-width: 32rem }
+}
+@media (max-width: 35rem) {
+  .packets { grid-template-columns: 1fr }
+  .filters button { font-size: .86rem; padding: .65rem .8rem }
+  .filters [role=status] { width: 100% }
+  .profile dl { gap: 1.15rem }
+}

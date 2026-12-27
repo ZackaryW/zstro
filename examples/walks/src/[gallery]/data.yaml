@@ -1,1 +1,6 @@
+eyebrow: "{walk}"
 title: "{heading}"
+description: "{overview}"
+map: "{map}"
+previous: "{previous}"
+next: "{next}"

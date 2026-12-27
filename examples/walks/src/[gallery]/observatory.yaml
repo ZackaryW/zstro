@@ -1,0 +1,5 @@
+eyebrow: "03 / {observatory.time}"
+title: "{observatory}"
+description: "{observatory.lead}"
+body: "{observatory.body}"
+alt: "{observatory.alt}"

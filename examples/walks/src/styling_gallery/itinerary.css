@@ -1,0 +1,45 @@
+:scope { padding-top: 2rem }
+[data-zstro-part="index"] {
+  display: grid;
+  align-items: end;
+  gap: 1.5rem;
+}
+.zs-intro { margin: 0 }
+.route-tools, .stop-controls:not([hidden]) { display: flex; align-items: center; gap: .65rem }
+.route-tools { justify-content: space-between; flex-wrap: wrap }
+.stop-controls button {
+  font-size: 1.45rem;
+  width: 2.9rem;
+  height: 2.9rem;
+  cursor: pointer;
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid;
+  border-radius: 50%;
+}
+.stop-controls button:hover:enabled { background: var(--butter) }
+.stop-controls button:disabled { opacity: .35; cursor: default }
+.zs-carousel {
+  grid-column: 1 / -1;
+  grid-auto-columns: 84%;
+  gap: 1.25rem;
+  margin-inline: -.5rem;
+  scrollbar-color: var(--teal) transparent;
+}
+.zs-preview { background: #fffbef }
+.zs-preview img { border-bottom: 2px solid }
+.zs-caption { padding: 1rem 3rem 1.2rem 1rem; gap: .45rem }
+.zs-caption::after { top: 1rem; right: 1rem }
+.zs-copy .zs-lead { font-weight: 650; color: var(--teal) }
+@media (min-width: 39rem) {
+  .zs-carousel { grid-auto-columns: 45% }
+}
+@media (min-width: 55rem) {
+  [data-zstro-part="index"] { grid-template-columns: minmax(0, 1fr) auto }
+  .route-tools { gap: 2rem }
+  .zs-carousel { grid-auto-columns: calc((100% - 2.5rem) / 3) }
+  article:nth-of-type(even) .zs-media { grid-area: 1 / 1 }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zs-carousel { scroll-behavior: smooth }
+}

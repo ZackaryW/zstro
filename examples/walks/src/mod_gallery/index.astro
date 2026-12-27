@@ -1,0 +1,40 @@
+---
+const { data } = Astro.props
+---
+<header class="zs-intro">
+  <span class="zs-eyebrow">{data.eyebrow}</span>
+  <h2>{data.title}</h2>
+  <p>{data.description}</p>
+</header>
+<div class="route-tools">
+  <a class="zs-action" href="./map/">{data.map} <span aria-hidden="true">→</span></a>
+  <div class="stop-controls" hidden>
+    <button aria-controls="stops" aria-label={data.previous}>←</button>
+    <button aria-controls="stops" aria-label={data.next}>→</button>
+  </div>
+</div>
+<div class="zs-index zs-carousel" id="stops" role="group" aria-label={data.title}>
+  <slot />
+</div>
+
+<script>
+  const stops = document.getElementById('stops')
+  const controls = document.querySelector<HTMLElement>('.stop-controls')
+  if (stops && controls) {
+    const [previous, next] = controls.querySelectorAll('button')
+    const cards = stops.querySelectorAll<HTMLAnchorElement>('a')
+    function update() {
+      controls.hidden = cards.length < 2 || stops.scrollWidth <= stops.clientWidth
+      previous.disabled = stops.scrollLeft <= 1
+      next.disabled = stops.scrollLeft + stops.clientWidth >= stops.scrollWidth - 1
+    }
+    function move(direction: number) {
+      const step = cards[1].offsetLeft - cards[0].offsetLeft
+      stops.scrollBy({ left: step * direction })
+    }
+    previous.addEventListener('click', () => move(-1))
+    next.addEventListener('click', () => move(1))
+    stops.addEventListener('scroll', update)
+    new ResizeObserver(update).observe(stops)
+  }
+</script>

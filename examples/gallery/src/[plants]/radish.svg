@@ -1,5 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
-  <rect width="600" height="360" fill="#f3dfce"/>
-  <path fill="#3d7047" d="M300 170Q175 170 180 47Q303 32 300 170M300 154Q302 30 425 38Q420 144 300 154"/>
-  <path fill="#c33f33" d="M304 329Q271 294 254 287C155 237 222 103 299 154C401 111 435 250 343 284Q301 298 304 329"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <title>Two cherry radishes with leafy tops and curling roots</title>
+  <defs>
+    <g id="leaf">
+      <path fill="currentColor" d="M0 0Q-43-13-24-37Q-51-48-33-71C-78-114-24-152-5-135C30-151 62-107 28-78Q51-58 26-41Q40-15 0 0Z"/>
+      <path fill="#153b32" opacity=".21" d="M0 0Q-25-74 7-134C32-140 60-104 28-78Q51-58 26-41Q40-15 0 0Z"/>
+      <path fill="none" stroke="#d2db88" stroke-width="3" stroke-linecap="round" d="M1 0Q-13-58 0-116M-6-38L-23-58M-5-69L19-95M-5-85L-26-109M-5-26L18-51"/>
+    </g>
+    <g id="root">
+      <path fill="none" stroke="#bf553e" stroke-width="4" stroke-linecap="round" d="M0 137Q16 164-10 181T-16 202"/>
+      <path fill="#ac3727" d="M0 0C-85-21-115 110-22 137Q-7 141 3 154Q5 143 25 135C110 102 80-18 0 0Z"/>
+      <path fill="currentColor" d="M0 0C-68-17-102 87-33 117C46 151 85 45 36 7Q20-5 0 0Z"/>
+      <path fill="#faeee0" d="M-43 128Q-14 134-4 126Q8 131 19 125Q31 129 51 116Q38 130 25 135Q6 142 3 154Q-7 141-22 137Z"/>
+      <path fill="none" stroke="#ffae80" stroke-width="5" stroke-linecap="round" d="M-53 44Q-48 29-33 22M-58 60L-58 58"/>
+      <path fill="none" stroke="#ad402c" stroke-width="3" stroke-linecap="round" d="M28 82L48 76M39 89L45 86M-42 91L-29 95"/>
+    </g>
+    <g id="tops">
+      <path fill="none" stroke="#62893f" stroke-width="9" d="M0 5Q-1-38-18-62M0 4Q-20-21-58-24M4 1Q8-36 35-47"/>
+      <use href="#leaf" color="#3a724f" transform="translate(-13 -49) rotate(-15)"/>
+      <use href="#leaf" color="#87a545" transform="translate(-49 -24) rotate(-63) scale(.86)"/>
+      <use href="#leaf" color="#5c913f" transform="translate(22 -32) rotate(26) scale(.87)"/>
+    </g>
+  </defs>
+  <path fill="#e9ebd2" d="M0 0H600V400H0Z"/>
+  <g transform="translate(223 193) rotate(-18) scale(.85)">
+    <use href="#tops"/>
+    <use href="#root" color="#d64635"/>
+  </g>
+  <g transform="translate(389 194) rotate(30) scale(-.96 .96)">
+    <use href="#tops"/>
+    <use href="#root" color="#e95739"/>
+  </g>
 </svg>

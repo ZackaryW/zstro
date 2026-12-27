@@ -1,0 +1,11 @@
+---
+const { data, images } = Astro.props
+---
+<span class="packet">
+  <img src={images[0]} alt={data.alt} />
+  <span class="packet-copy">
+    <span class="zs-eyebrow">{data.light}</span>
+    <strong>{data.title} <span aria-hidden="true">↓</span></strong>
+    <span>{data.description}</span>
+  </span>
+</span>

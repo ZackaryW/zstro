@@ -1,0 +1,105 @@
+---
+interface Stop {
+  id: string
+  name: string
+  time: string
+  x: number
+  y: number
+}
+
+const { data } = Astro.props
+const stops: Stop[] = data.stops
+// Coordinates in the itinerary are percentages of the 5:4 chart.
+const route = stops.map(({ x, y }) => `${x * 5},${y * 4}`).join(' ')
+---
+<header class="zs-intro">
+  <span class="zs-eyebrow">{data.eyebrow}</span>
+  <h2>{data.title}</h2>
+  <p>{data.description}</p>
+</header>
+<div class="route">
+  <nav class="chart" aria-label={data.diagram}>
+    <svg viewBox="0 0 500 400" aria-hidden="true">
+      <defs>
+        <pattern id="blocks" width="68" height="52" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+          <rect width="68" height="52" fill="#fff9e9"/>
+          <rect width="56" height="40" x="6" y="6" rx="4" fill="#f2ddaf"/>
+          <path d="M16 14H54V38" fill="none" stroke="#e8c897" stroke-width="4"/>
+        </pattern>
+        <path id="wave" d="M0 0q8 7 16 0 8 7 16 0 8 7 16 0" stroke="#fef9ea" stroke-width="3" fill="none"/>
+      </defs>
+      <rect width="500" height="400" fill="#74c8c1"/>
+      <path d="M0 327L64 286l-10 39 31 7 13-56 184-115 71 114 147-28V0H0Z"
+        fill="url(#blocks)" stroke="#e0a76d" stroke-width="5"/>
+      <path d="M164 0l36 58 92-58M500 25l-85 54 64 101 21-13" fill="#9bb99a"/>
+      <use href="#wave" x="126" y="331"/>
+      <use href="#wave" x="380" y="304"/>
+      <use href="#wave" x="351" y="363"/>
+      <use href="#wave" x="210" y="375"/>
+      <path d="M256 310h80l-13 15h-53Z" fill="#142d44"/>
+      <path d="M293 240v64h-38Z" fill="#fff9e9"/>
+      <path d="M298 251v53h30Z" fill="#ea5e32"/>
+      <g transform="translate(54 57)">
+        <circle r="36" fill="#faf4e6" stroke="#142d44" stroke-width="2"/>
+        <path d="M0-27l6 21 18 6-18 6-6 21-6-21-18-6 18-6" fill="#142d44"/>
+        <path d="M0-27l6 21-6 6-6-6Z" fill="#ea5e32"/>
+      </g>
+      <polyline points={route} fill="none" stroke="#142d44" stroke-width="11" stroke-linejoin="round"/>
+      <polyline points={route} fill="none" stroke="#ffda72" stroke-width="4" stroke-dasharray="9 6"/>
+    </svg>
+    {stops.map(({ x, y, name, id }, index) => (
+      <a href={'../#gallery.' + id} class="pin" style={`left:${x}%;top:${y}%`} aria-label={name}>{index + 1}</a>
+    ))}
+  </nav>
+  <ol>
+    {stops.map(({ id, name, time }, index) => (
+      <li>
+        <a href={'../#gallery.' + id}>
+          <span class="number" aria-hidden="true">{index + 1}</span>
+          <span><strong>{name}</strong><small>{time}</small></span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .route { display: grid; align-items: center; gap: var(--gap) }
+  @media (min-width: 48rem) {
+    .route { grid-template-columns: 1.25fr 1fr }
+  }
+  .chart { position: relative; border: 2px solid; box-shadow: var(--shadow) }
+  svg { display: block; width: 100% }
+  .pin, .number {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    box-sizing: border-box;
+    font-weight: 800;
+    border-radius: 100%;
+    border: 2px solid;
+    background: var(--butter);
+    text-decoration: none;
+  }
+  .pin { position: absolute; transform: translate(-50%, -50%); box-shadow: 2px 3px var(--ink) }
+  .pin:is(:hover, :focus-visible), li a:is(:hover, :focus-visible) .number {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--paper);
+  }
+  ol { list-style: none; padding: 0; margin: 0; border-top: 2px solid }
+  li a {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1rem;
+    align-items: center;
+    padding-block: 1.15rem;
+    border-bottom: 1px solid var(--rule);
+    text-decoration: none;
+    font-size: 1.4rem;
+  }
+  strong { font: bold clamp(1.25rem, 2vw, 1.8rem)/1.15 var(--display) }
+  small { display: block; color: var(--muted); font-size: .95rem; font-variant-numeric: tabular-nums }
+</style>

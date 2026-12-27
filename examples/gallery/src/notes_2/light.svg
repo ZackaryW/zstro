@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" width="600" height="320">
+  <title>Morning sun shining through a window</title>
+  <path fill="#dce7d7" d="M0 0H600V320H0Z"/>
+  <path fill="#fff6dd" d="M185 32H441V239H185Z"/>
+  <path fill="#f8dfa0" d="M199 46H427V217H199Z"/>
+  <circle cx="364" cy="106" r="37" fill="#f39a36"/>
+  <path fill="none" stroke="#e9a333" stroke-width="4" stroke-linecap="round" d="M364 61V54M322 106H314M406 106H416M332 75L326 69M395 75L402 68M395 137L401 142"/>
+  <path fill="#9cb665" d="M199 161Q233 138 309 172Q360 208 427 149V217H199Z"/>
+  <path fill="#578559" d="M199 191Q277 213 347 171Q385 148 427 171V217H199Z"/>
+  <path fill="#fff6dd" d="M281 43H294V222H281ZM199 142H427V154H199ZM164 217H463V239H164Z"/>
+  <path fill="#e5bf7e" d="M164 233H463V242H164Z"/>
+  <path fill="#fff0c0" d="M199 242H281L196 291H114ZM294 242H427L335 291H209Z"/>
+</svg>

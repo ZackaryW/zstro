@@ -1,0 +1,95 @@
+.zstro {
+  --ink: #142d44;
+  --muted: #334f60;
+  --paper: #faf4e6;
+  --tint: #d6ece5;
+  --rule: #a5afa6;
+  --teal: #096567;
+  --sun: #ea5e32;
+  --butter: #ffda72;
+  --shadow: .35rem .35rem var(--ink);
+  --display: Georgia, 'Times New Roman', serif;
+}
+.zs-header { border-bottom: 2px solid }
+.zs-header h1 { font-size: 1.9rem; font-style: italic }
+.zs-header h1 a::before {
+  content: "";
+  display: inline-block;
+  width: 1.2em;
+  height: 1em;
+  margin-right: .35em;
+  vertical-align: -.08em;
+  background:
+    linear-gradient(transparent 55%, var(--paper) 55% 62%, var(--ink) 62% 72%, var(--paper) 72% 80%, var(--teal) 80% 90%, var(--paper) 90%),
+    radial-gradient(circle at 50% 56%, var(--sun) 49%, transparent 51%);
+}
+.zs-header summary { background: transparent; border: 1.5px solid }
+.zs-header summary:hover, .zs-header details[open] summary { background: var(--butter) }
+h2, h3 { font-weight: bold; letter-spacing: -.05em }
+.zs-eyebrow { color: var(--teal); font-weight: 800; letter-spacing: .12em }
+.zs-intro, .zs-copy { gap: .8rem }
+.zs-intro p, .zs-lead { text-wrap: pretty }
+.zs-back { color: var(--teal); font-weight: 700 }
+.zs-action, .zs-children a {
+  display: inline-block;
+  margin: 0;
+  padding: .8rem 1.35rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  box-shadow: .22rem .22rem var(--ink);
+  background: var(--butter);
+  color: var(--ink);
+  font-weight: 750;
+  font-size: 1rem;
+  text-decoration: none;
+}
+.zs-action:hover, .zs-children a:hover { background: var(--ink); color: var(--paper); text-decoration: none }
+.zs-preview, .zs-media img {
+  box-sizing: border-box;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+}
+.zs-media img { box-shadow: var(--shadow) }
+.zs-caption strong { font-weight: 700; letter-spacing: -.035em }
+.zs-caption > span:last-child { color: var(--muted) }
+
+.zs-hero h2 { font-size: clamp(3.2rem, 6.75vw, 6.3rem); line-height: .98 }
+.zs-hero .zs-lead { max-width: 42ch; margin-top: .5rem }
+.zs-hero .zs-copy p:last-child {
+  color: var(--ink);
+  font-weight: 700;
+  padding-top: .85rem;
+  border-top: 1px dashed var(--rule);
+}
+.zs-hero .zs-eyebrow::before, .zs-intro .zs-eyebrow::before {
+  content: "";
+  display: inline-block;
+  vertical-align: .25em;
+  width: 2.25rem;
+  height: .25rem;
+  background: var(--sun);
+  margin-right: .75rem;
+}
+@media (max-width: 48rem) {
+  .zs-header h1 { font-size: clamp(1.05rem, 4.8vw, 1.6rem); line-height: 1.1 }
+  .zs-fixed .zs-header h1 a { white-space: normal; text-wrap: balance }
+  .zs-language summary { padding-inline: .65rem }
+}
+@media (max-width: 47.99rem) {
+  #welcome { display: grid; padding-block: 2rem }
+  #welcome > article, .zs-hero { display: contents }
+  #welcome .zs-media { order: 1; margin-top: 2rem }
+}
+
+#tips { border-top: 3px double var(--ink) }
+#tips .zs-intro { margin-bottom: 1.5rem }
+#tips h2 { font-size: clamp(2.25rem, 3.5vw, 3.2rem) }
+#tips .zs-preview { background: transparent; border-width: 1px; border-top: .4rem solid var(--teal) }
+#tips zstro-modal:nth-of-type(2) .zs-preview { border-top-color: var(--sun) }
+#tips zstro-modal:nth-of-type(3) .zs-preview { border-top-color: #ecac32 }
+#tips .zs-caption::after { font-weight: 700 }
+#tips summary:hover .zs-preview { background: #fffaf0 }
+#tips dialog { border: 2px solid; border-radius: 0; box-shadow: var(--shadow) }
+#tips dialog::backdrop { background: #142d44c9 }
+#tips dialog form { background: var(--paper) }
+#tips dialog button { background: var(--butter); border: 2px solid }

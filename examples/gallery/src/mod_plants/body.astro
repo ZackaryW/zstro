@@ -1,5 +1,30 @@
 ---
-const { data } = Astro.props
+const { data, images } = Astro.props
+const [cover, ...album] = images
 ---
-<h2>{data.title}</h2>
-<p class="growing-tip">{data.body}</p>
+<div class="profile">
+  <div class="studies">
+    <img src={cover} alt={data.alt} loading="lazy" />
+    {album.map((src, i) => (
+      <figure>
+        <img src={src} alt={data.album?.[i]?.alt ?? ''} loading="lazy" />
+        {data.album?.[i] && <figcaption>{data.album[i].caption}</figcaption>}
+      </figure>
+    ))}
+  </div>
+  <div>
+    <span class="zs-eyebrow">Growing notes</span>
+    <h3>{data.title}</h3>
+    <dl>
+      <div><dt>Light</dt><dd>{data.light}</dd></div>
+      <div><dt>Pot depth</dt><dd>{data.depth}</dd></div>
+      <div><dt>First pick</dt><dd>{data.harvest}</dd></div>
+    </dl>
+    <p class="growing-tip">{data.body}</p>
+    <details>
+      <summary>{data.question}</summary>
+      <p>{data.answer}</p>
+    </details>
+    <a href="./care/">Potting guide <span aria-hidden="true">→</span></a>
+  </div>
+</div>

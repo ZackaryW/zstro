@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480">
+  <defs>
+    <filter id="paper">
+      <feTurbulence type="fractalNoise" baseFrequency=".57" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <path id="star" d="M0-15L3-3L12 0L3 3L0 15L-3 3L-12 0L-3-3Z"/>
+    <path id="pine" d="M0 0V-17Q-13-20-12-47Q-8-92 0-123Q11-89 12-36Q12-18 4-17V0Z"/>
+  </defs>
+  <path fill="#142d44" d="M0 0H720V480H0Z"/>
+  <path fill="#20536a" d="M0 156Q313 87 720 149V321H0Z"/>
+  <circle cx="144" cy="166" r="89" fill="#f5c668"/>
+  <g fill="#faf4e6">
+    <use href="#star" x="56" y="59"/>
+    <use href="#star" x="245" y="109"/>
+    <use href="#star" x="553" y="52"/>
+    <use href="#star" transform="translate(321 45) scale(.66)"/>
+    <use href="#star" transform="translate(640 102) scale(.71)"/>
+    <path stroke="#faf4e6" stroke-linecap="round" stroke-width="4" d="M28 125h1M698 72h1M272 164h1M181 47h1M482 50h1M362 125h1M610 47h1M418 83h1M90 32h1M248 28h1M594 148h1"/>
+  </g>
+  <path fill="#287890" d="M0 227L134 213L48 209L314 190L720 185V324H0Z"/>
+  <path fill="#62acb7" d="M0 252L317 219L377 243L720 209V318H0Z"/>
+  <path fill="#20536a" d="M0 236L62 253L153 296L289 253L433 281V334H0Z"/>
+  <path fill="#142d44" d="M0 262L96 288L137 311H0Z"/>
+  <path fill="#2da7a7" d="M0 311H720V480H0Z"/>
+  <path fill="#287890" d="M0 331L142 321L99 329L311 319L189 337L359 331L0 373V355L112 343L0 346ZM0 403L292 351L234 382L0 445ZM0 469L370 368V480H0Z"/>
+  <path fill="#f5c668" d="M67 314H219L147 320L185 323L107 327L137 321ZM92 342L215 331L170 342ZM41 370L199 350L140 364ZM8 399L149 371L83 392Z"/>
+
+  <!-- The dome slit faces the rising moon -->
+  <path fill="#f5c668" d="M365 244V194A106 106 0 0 1 577 194V244Z"/>
+  <path fill="#ea5e32" d="M476 88Q530 105 530 194H577Q571 95 476 88Z"/>
+  <path fill="#142d44" d="M435 194Q433 112 471 88Q405 88 392 194Z"/>
+  <g transform="translate(408 151) rotate(29)">
+    <path fill="#142d44" d="M-105-23H26V23H-105Z"/>
+    <path fill="#faf4e6" d="M-111-22H10V6H-111Z"/>
+    <path fill="#ea5e32" d="M-96-22H-82V21H-96Z"/>
+    <path fill="#ea5e32" d="M-122-30H-103V29H-122Z"/>
+  </g>
+  <path fill="#142d44" d="M349 191H592V208H349Z"/>
+  <path fill="#faf4e6" d="M364 209H579V278H364Z"/>
+  <path fill="#287890" d="M467 209H579V278H467Z"/>
+  <path fill="#142d44" d="M381 224h14v27h-14zm31 0h14v27h-14zm31 0h14v27h-14zM460 267H609V285H460Z"/>
+  <path fill="#f5c668" d="M487 224h14v27h-14zm31 0h14v27h-14zm31 0h14v27h-14z"/>
+  <g fill="#142d44">
+    <use href="#pine" transform="translate(332 287) scale(.71)"/>
+    <use href="#pine" transform="translate(638 280) scale(1.23)"/>
+    <use href="#pine" transform="translate(665 284) scale(.88)"/>
+    <use href="#pine" transform="translate(701 275) scale(1.06)"/>
+  </g>
+  <path fill="#142d44" d="M93 480L128 433L189 415L196 375L239 348L279 300L349 272L506 267L591 276L720 238V480Z"/>
+  <path fill="#20536a" d="M121 480L183 424L219 405L244 368L279 361L325 295L425 269L356 321L307 335L265 419L247 411L204 480ZM371 480L490 346L549 312L720 266L586 345L482 376L446 446Z"/>
+  <path fill="#287890" d="M238 349L281 299L362 274L312 310L290 344L285 316ZM176 443L222 401L198 452Z"/>
+  <path fill="#f5c668" d="M369 268H491L441 278L495 292L371 307L338 301L443 289L381 280Z"/>
+  <path fill="none" stroke="#f5c668" stroke-width="6" d="M339 303L390 307M331 313L382 317M324 324L376 329M316 337L371 342M308 351L365 358M299 367L359 375M288 386L351 395"/>
+  <path fill="#142d44" d="M0 430L61 448L150 461L222 403L335 430L436 404L488 419L572 387L648 378L720 321V480H0Z"/>
+  <path filter="url(#paper)" opacity=".21" style="mix-blend-mode:multiply" d="M0 0H720V480H0Z"/>
+</svg>

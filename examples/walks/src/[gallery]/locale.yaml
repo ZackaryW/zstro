@@ -1,4 +1,48 @@
 en:
   venue: the waterfront
+  previous: Previous stop
+  next: Next stop
+  pier.lead: Watch the sails from Pilot Pier.
+  pier.body: From the museum anchor, follow the blue tiles out to the brass tide gauge. Look through the gap in the breakwater for the first sail back from the islands. Turn left along the quay toward the striped awnings.
+  pier.alt: A cream sail crossing the turquoise bay.
+  market.lead: Find the last stall under the striped awnings.
+  market.body: Ask for a slice of bitter orange. The grocer keeps the peel for marmalade and sells the fruit by the half. At the flower stall, take the lift or climb the cliff steps. Turn right along the ridge to the silver dome.
+  market.alt: Baskets of citrus under orange and cream awnings.
+  observatory.lead: Catch the moon above the dome.
+  observatory.body: From the terrace, line up the notch in the stone railing with the lighthouse below. Look back for the tiny white sails near the pier. Keep the sea on your right and follow the level path to the tram bell.
+  observatory.alt: A domed observatory on a rocky cliff under the moon.
+  tram.lead: Ride above the rooftops on line 2.
+  tram.body: Wait on the sea side for the downhill tram. Sit on the left to spot the lighthouse again as the track bends. Three stops later, step off by the bronze anchor where the walk began.
+  tram.alt: A yellow streetcar on a steep street above the sea.
 fr:
   venue: les quais
+  previous: Étape précédente
+  next: Étape suivante
+  pier.lead: Guettez les voiles depuis la jetée des Pilotes.
+  pier.body: Depuis l’ancre du musée, suivez les carreaux bleus jusqu’à l’échelle de marée en laiton. Dans la passe, guettez la première voile de retour des îles. Prenez le quai à gauche vers les auvents rayés.
+  pier.alt: Une voile crème traverse la baie turquoise.
+  market.lead: Cherchez le dernier étal sous les auvents rayés.
+  market.body: Demandez un quartier d’orange amère. L’épicier garde les écorces pour la marmelade et vend les fruits par moitié. Au niveau du fleuriste, prenez l’ascenseur ou l’escalier de la falaise. En haut, longez la crête à droite jusqu’à la coupole argentée.
+  market.alt: Paniers d’agrumes sous des auvents orange et crème.
+  observatory.lead: Repérez la lune au-dessus de la coupole.
+  observatory.body: Depuis la terrasse, alignez l’encoche du parapet en pierre avec le phare en contrebas. Retrouvez les petites voiles blanches près de la jetée. Gardez la mer à droite et suivez le chemin plat jusqu’au tintement du tram.
+  observatory.alt: La coupole d’un observatoire sur une falaise rocheuse au clair de lune.
+  tram.lead: Survolez les toits à bord de la ligne 2.
+  tram.body: Attendez côté mer le tram qui descend. Installez-vous à gauche pour revoir le phare au détour d’un virage. Descendez trois arrêts plus loin, près de l’ancre en bronze du départ.
+  tram.alt: Un tram jaune dans une rue en pente au-dessus de la mer.
+pt-BR:
+  venue: a orla
+  previous: Parada anterior
+  next: Próxima parada
+  pier.lead: Observe as velas do Píer dos Práticos.
+  pier.body: Da âncora do museu, siga os azulejos azuis até a régua de marés de latão. Pela abertura no quebra-mar, procure a primeira vela que volta das ilhas. Vire à esquerda no cais e siga até os toldos listrados.
+  pier.alt: Uma vela creme atravessa a baía de águas turquesa.
+  market.lead: Procure a última banca sob os toldos listrados.
+  market.body: Peça um gomo de laranja-azeda. O feirante guarda as cascas para a geleia e vende a fruta em metades. Na floricultura, pegue o elevador ou suba a escadaria da encosta. Lá em cima, vire à direita e siga pela crista até a cúpula prateada.
+  market.alt: Cestas de frutas cítricas sob toldos em tons de laranja e creme.
+  observatory.lead: Veja a lua surgir sobre a cúpula.
+  observatory.body: Do terraço, alinhe o entalhe na mureta de pedra com o farol lá embaixo. Procure as pequenas velas brancas perto do píer. Siga pelo caminho plano com o mar à direita até ouvir o sino do bonde.
+  observatory.alt: A cúpula de um observatório no alto de uma falésia ao luar.
+  tram.lead: Passe por cima dos telhados na linha 2.
+  tram.body: Espere do lado do mar pelo bonde que desce o morro. Sente-se à esquerda para avistar o farol de novo na curva. Desça três paradas depois, junto à âncora de bronze do início do passeio.
+  tram.alt: Um bonde amarelo na ladeira acima do mar.

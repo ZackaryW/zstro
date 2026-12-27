@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <title>A seedling in well-drained soil</title>
+  <rect width="600" height="600" fill="#e4ebd6"/>
+  <circle cx="419" cy="123" r="75" fill="#f4cb61"/>
+  <path fill="#c65b34" d="M112 237H488L447 491Q445 506 428 506H172Q155 506 153 491Z"/>
+  <rect x="93" y="215" width="414" height="55" rx="10" fill="#e78651"/>
+  <path fill="#653f2f" d="M153 246Q208 222 281 238T447 241L411 472H189Z"/>
+  <path fill="#285a37" d="M299 163Q168 178 157 60Q285 60 299 163M302 203Q352 99 448 141Q404 230 302 203"/>
+  <path fill="none" stroke="#477642" stroke-width="10" stroke-linecap="round" d="M300 240Q294 161 316 103"/>
+  <path fill="#77a149" d="M307 136Q257 66 354 26Q383 101 307 136"/>
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#dfe794" stroke-width="3" d="M288 155L187 79M313 198L416 150M311 126L345 54"/>
+    <path stroke="#ffdc9b" stroke-width="5" d="M300 240Q276 300 303 344T298 443M296 330L240 354L218 392M290 294L335 312L368 356M318 302L360 288L398 307M310 366L359 382L377 418M310 402L273 409L244 393M292 276Q247 262 205 316"/>
+    <path stroke="#a07754" stroke-width="9" stroke-dasharray="3 38 1 19" d="M177 263L246 285M366 269L423 267M181 332L241 322M345 347L406 362M217 422L283 438M330 439L402 446"/>
+  </g>
+  <path fill="#f4cb61" d="M171 464L189 445L229 479H171M323 478L355 455L377 475ZM385 477L407 452L430 478Z"/>
+  <path fill="#598b90" d="M271 515Q238 564 271 564Q304 564 271 515M331 526Q302 569 331 569Q361 569 331 526"/>
+</svg>

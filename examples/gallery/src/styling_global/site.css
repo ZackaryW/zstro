@@ -1,2 +1,65 @@
-body { --garden-ink: #26462b; }
-h1 { color: var(--garden-ink); }
+body.zstro {
+  --garden-ink: #26462b;
+  --ink: var(--garden-ink);
+  --muted: #526050;
+  --tint: #e9eddb;
+  --paper: #fcfaf2;
+  --rule: #cdd3be;
+  --gap: clamp(1.25rem, 4vw, 3.75rem);
+  --clay: #a24021;
+  --display: Georgia, 'Times New Roman', serif;
+  max-width: 73rem;
+  font-family: 'Avenir Next', 'Segoe UI', sans-serif;
+}
+.zs-header { padding-block: 1.5rem }
+.zs-header h1 { color: var(--garden-ink); font-weight: normal; font-size: 1.9rem }
+.zs-header h1 a { display: inline-flex; gap: .55rem; align-items: center }
+.zs-header h1 a::before {
+  content: "";
+  width: 1.15em;
+  height: 1.15em;
+  background:
+    radial-gradient(ellipse at 100% 100%, #51833e 69%, transparent 71%) left 20% / 46% 48%,
+    radial-gradient(ellipse at 0 100%, var(--ink) 69%, transparent 71%) right top / 54% 61%,
+    linear-gradient(var(--ink) 0 0) center bottom / 2px 60%,
+    radial-gradient(ellipse at bottom, #cc673d 54%, transparent 57%) center bottom / 97% 35%;
+  background-repeat: no-repeat;
+}
+.zs-header nav { font-size: .92rem; gap: .25rem 1.25rem }
+.zs-eyebrow { color: var(--clay); font-weight: 700; letter-spacing: .17em }
+.zs-hero h2 { max-width: 9ch; font-size: clamp(3.35rem, 6.8vw, 6.1rem); line-height: .96 }
+.zs-hero .zs-lead { max-width: 37ch }
+.zs-hero .zs-media img { border-radius: 45% 45% 1rem 1rem / 47% 47% 1rem 1rem }
+#introduction .zs-children a { padding: .95rem 1.55rem }
+#introduction .zs-children span { margin-left: 1.4rem }
+#notes .zs-intro { gap: .55rem }
+#notes .zs-index { gap: 1.2rem }
+#notes .zs-preview { border: 1px solid var(--rule); background: var(--paper) }
+#notes .zs-preview img { aspect-ratio: 600 / 320 }
+#notes .zs-caption { gap: .5rem }
+#notes .zs-caption strong { font-size: clamp(1.4rem, 2.4vw, 1.85rem) }
+#notes dialog .zs-media img { aspect-ratio: 600 / 320; object-fit: cover }
+#notes dialog h3 { font-size: 2rem }
+#contact .zs-content { background: var(--ink); color: var(--paper); border-radius: 1rem }
+#contact .zs-copy { width: 100% }
+#contact .zs-eyebrow { color: #ffca76 }
+#contact p { color: #e9eddb }
+#contact a { font-weight: 600; font-size: 1.1rem }
+#care .zs-content { align-items: start }
+#care .zs-lead { color: var(--ink); font-weight: 600 }
+@media (max-width: 47.99rem) {
+  .zs-header { justify-content: center; padding-block: 1rem }
+  .zs-header nav { justify-content: center; font-size: .85rem }
+  .zs-hero h2 { max-width: 12ch }
+  #introduction { display: grid; gap: 1.25rem }
+  #introduction > article, #introduction .zs-hero { display: contents }
+  #introduction .zs-media { grid-row: 3 }
+  #introduction .zs-children { padding: 0 }
+  #notes .zs-index { grid-template-columns: 1fr }
+  #notes .zs-preview { display: grid; grid-template-columns: min(27vw, 8rem) 1fr }
+  #notes .zs-preview img { height: 100%; aspect-ratio: auto; object-fit: contain; background: #f5e8c8 }
+  #notes zstro-modal:nth-of-type(2) img { background: #dce7d7 }
+  #notes zstro-modal:nth-of-type(3) img { background: #f2dece }
+  #notes .zs-caption { padding: 1rem 2.5rem 1rem 1rem }
+  #notes .zs-caption::after { right: .8rem; top: 1rem }
+}

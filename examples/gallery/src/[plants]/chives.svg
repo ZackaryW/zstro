@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <title>A bundle of chives with three lilac flower heads</title>
+  <defs>
+    <g id="floret">
+      <path fill="currentColor" d="M0 0Q-16-17-12-29L-4-23L-1-37L5-24L13-30Q13-15 0 0Z"/>
+      <path stroke="#fff0cc" stroke-width="2" stroke-linecap="round" d="M0-12L1-22"/>
+    </g>
+    <g id="flower">
+      <circle r="38" fill="#875177"/>
+      <g color="#b7789a">
+        <use href="#floret" transform="rotate(-70) translate(0 -16)"/>
+        <use href="#floret" transform="rotate(-36) translate(0 -18)"/>
+        <use href="#floret" transform="translate(0 -19)"/>
+        <use href="#floret" transform="rotate(35) translate(0 -15)"/>
+        <use href="#floret" transform="rotate(70) translate(0 -17)"/>
+        <use href="#floret" transform="rotate(104) translate(0 -10)"/>
+        <use href="#floret" transform="rotate(-110) translate(0 -10)"/>
+      </g>
+      <g color="#dfa0b7">
+        <use href="#floret" transform="translate(-10 8) rotate(-68)"/>
+        <use href="#floret" transform="translate(-4 7) rotate(-37)"/>
+        <use href="#floret" transform="translate(4 10) rotate(8) scale(1.18)"/>
+        <use href="#floret" transform="translate(13 8) rotate(44)"/>
+        <use href="#floret" transform="translate(8 13) rotate(80) scale(.78)"/>
+      </g>
+      <g color="#a8658c">
+        <use href="#floret" transform="translate(-5 31) rotate(-43) scale(.86)"/>
+        <use href="#floret" transform="translate(0 37) rotate(-7)"/>
+        <use href="#floret" transform="translate(8 33) rotate(33)"/>
+      </g>
+    </g>
+  </defs>
+  <path fill="#e2e9dd" d="M0 0H600V400H0Z"/>
+  <path fill="#366653" d="M310 363Q246 180 93 116Q216 137 327 358ZM282 365Q325 170 489 90Q343 195 301 367ZM307 358Q315 181 270 57Q328 153 320 360Z"/>
+  <path fill="#729545" d="M323 360Q208 206 114 203Q220 190 341 354ZM268 359Q291 183 395 56Q313 213 281 363ZM271 355Q358 198 515 179Q382 212 286 363Z"/>
+  <path fill="none" stroke="#48845f" stroke-width="10" d="M328 349Q222 217 203 100M297 368Q335 203 422 156M301 369L318 84"/>
+  <path fill="#87a94f" d="M297 365Q285 168 241 111Q294 150 310 367ZM263 355Q325 190 416 110Q345 203 276 359ZM315 360Q226 233 149 155Q261 237 329 358Z"/>
+  <use href="#flower" transform="translate(196 108) rotate(-26) scale(.94)"/>
+  <use href="#flower" transform="translate(317 82) rotate(9) scale(1.04)"/>
+  <use href="#flower" transform="translate(430 151) rotate(34) scale(.87)"/>
+  <path fill="#356d48" d="M280 363Q340 214 474 212Q364 229 295 366ZM327 358Q301 207 235 160Q300 193 341 355Z"/>
+  <path fill="#d7973e" d="M253 298L348 309L346 322L254 314Z"/>
+  <path fill="none" stroke="#f3bc57" stroke-width="6" stroke-linecap="round" d="M254 314L348 302M325 313Q363 325 377 350M326 313Q366 306 397 324"/>
+</svg>

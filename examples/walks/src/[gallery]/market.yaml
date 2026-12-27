@@ -1,0 +1,5 @@
+eyebrow: "02 / {market.time}"
+title: "{market}"
+description: "{market.lead}"
+body: "{market.body}"
+alt: "{market.alt}"

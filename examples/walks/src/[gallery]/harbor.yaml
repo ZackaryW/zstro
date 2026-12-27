@@ -1,1 +1,5 @@
+eyebrow: "01 / {pier.time}"
 title: "{harbor}"
+description: "{pier.lead}"
+body: "{pier.body}"
+alt: "{pier.alt}"

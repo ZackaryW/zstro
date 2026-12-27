@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" width="600" height="320">
+  <title>Terracotta pots in two different sizes</title>
+  <defs>
+    <g id="pot">
+      <path fill="#b74e2f" d="M-104 0H104L77 153Q76 167 58 169H-58Q-76 167-77 153Z"/>
+      <path fill="currentColor" d="M-48 0H104L77 153Q76 167 58 169H-32Z"/>
+      <path fill="#a1472b" d="M-103 5H103L96 49H-96Z"/>
+      <rect x="-115" y="-13" width="230" height="48" rx="7" fill="#cf6536"/>
+      <path fill="currentColor" d="M-52-13H108Q115-13 115-6V28Q115 35 108 35H-52Z"/>
+      <ellipse cy="-9" rx="115" ry="15" fill="#f69e62"/>
+      <ellipse cy="-9" rx="98" ry="9" fill="#853e28"/>
+      <path fill="none" stroke="#ffc481" stroke-width="5" stroke-linecap="round" d="M52 66L46 106M44 119L44 122"/>
+    </g>
+  </defs>
+  <path fill="#f2dece" d="M0 0H600V320H0Z"/>
+  <ellipse cx="309" cy="257" rx="209" ry="18" fill="#deb697"/>
+  <use href="#pot" color="#df7741" transform="translate(357 90)"/>
+  <use href="#pot" color="#ed9257" transform="translate(208 153) scale(.68)"/>
+</svg>

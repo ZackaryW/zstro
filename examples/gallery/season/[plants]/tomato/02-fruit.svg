@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <title>Small green tomatoes swelling beneath their star-shaped sepals</title>
+  <defs>
+    <g id="fruit">
+      <path fill="#5f873e" d="M0-58C50-75 84-18 62 32C36 90-45 83-65 22C-83-33-37-74 0-58Z"/>
+      <path fill="#92b94e" d="M0-58C38-72 70-35 57 9C45 60-25 70-55 27C-86-14-46-76 0-58Z"/>
+      <path fill="#e4ed99" d="M-51-10Q-44-32-29-30Q-20-28-41-7Q-51-2-51-10Z"/>
+      <circle fill="#e4ed99" cx="-47" cy="5" r="3.5"/>
+      <path fill="#325c3b" d="M-7-59Q-30-80-70-53Q-39-62-22-50Q-33-46-43-19Q-26-33-7-38Q6-29 5-9Q23-26 12-46Q25-53 58-29Q42-61 19-62L42-87Q21-83 4-69L6-83L-7-82Z"/>
+    </g>
+  </defs>
+  <path fill="#f2e4c4" d="M0 0H600V400H0Z"/>
+  <path fill="#467348" d="M239 111Q197 125 178 86L165 94L150 70Q123 79 98 33L153 37L147 48Q175 35 209 55L201 62L233 65Q251 79 239 111Z"/>
+  <path stroke="#cdd884" stroke-width="2.5" fill="none" d="M240 111L125 45M209 93L194 67M168 70L147 69"/>
+  <g stroke-linecap="round" fill="none">
+    <path stroke="#376444" stroke-width="13" d="M222 48Q237 103 305 155"/>
+    <path stroke="#527f40" stroke-width="9" d="M251 105Q203 113 178 179M285 133Q302 168 310 239M289 146Q360 94 425 155M293 141Q315 43 397 72"/>
+  </g>
+  <path fill="#a2b747" d="M383 67Q430 37 476 106Q396 112 383 67Z"/>
+  <path fill="#3d6c3c" d="M379 71Q391 37 438 57L409 60Q417 68 435 74Q401 72 398 82L413 100Q378 88 379 71Z"/>
+  <use href="#fruit" transform="translate(151 250) rotate(20) scale(1.15)"/>
+  <use href="#fruit" transform="translate(321 293) rotate(-7) scale(.97)"/>
+  <use href="#fruit" transform="translate(452 201) rotate(-30) scale(.89)"/>
+</svg>

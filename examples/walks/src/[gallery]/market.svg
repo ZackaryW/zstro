@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480">
+  <defs>
+    <filter id="paper">
+      <feTurbulence type="fractalNoise" baseFrequency=".57" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <g id="fruit">
+      <circle r="27"/>
+      <path fill="#142d44" opacity=".2" d="M-22-16Q-30 18 16 22A27 27 0 0 1-22-16"/>
+      <path fill="#faf4e6" d="M7-20Q21-15 21-4Q16-14 7-15Z"/>
+    </g>
+    <path id="leaf" d="M0 0Q4-31 49-24Q28 4 0 0"/>
+    <g id="basket">
+      <use href="#fruit" x="20" y="5"/>
+      <use href="#fruit" x="76" y="-5"/>
+      <use href="#fruit" x="130" y="4"/>
+      <use href="#fruit" x="162" y="33"/>
+      <use href="#fruit" x="106" y="32"/>
+      <use href="#fruit" x="49" y="35"/>
+      <use href="#fruit" x="-7" y="38"/>
+      <use href="#leaf" transform="translate(77 -30) rotate(-5)" fill="#2da7a7"/>
+      <use href="#leaf" transform="translate(77 -30) rotate(220) scale(.73)" fill="#20536a"/>
+      <use href="#leaf" transform="translate(50 10) rotate(163) scale(.8)" fill="#20536a"/>
+      <path fill="#142d44" d="M-50 45H207V133H-50Z"/>
+      <path fill="#b34430" d="M-45 55H202V80H-45ZM-45 90H202V116H-45Z"/>
+      <path fill="#ea8551" d="M-45 53H202V61H-45ZM-45 89H202V96H-45ZM-34 53H-19V117H-34ZM179 53H194V117H179Z"/>
+    </g>
+    <g id="light">
+      <path stroke="#142d44" stroke-width="6" d="M0 0V-167"/>
+      <circle r="20" fill="#faf4e6"/>
+      <path fill="#f5c668" d="M-42 0L-14-22V-31H14V-22L42 0Z"/>
+    </g>
+    <g id="stripe">
+      <path fill="#ea5e32" d="M0-45H176V111H0Z"/>
+      <path fill="#faf4e6" d="M67-45H155L88 111H0Z"/>
+      <path fill="#f5c668" d="M0 111H88A44 44 0 0 1 0 111"/>
+      <path fill="#b34430" d="M88 111H176A44 44 0 0 1 88 111"/>
+    </g>
+  </defs>
+
+  <!-- Arch overlooking the waterfront -->
+  <path fill="#f5c668" d="M0 0H720V480H0Z"/>
+  <path fill="#ea8551" d="M418 0H720V371H666V194A112 112 0 0 0 442 194V371H418Z"/>
+  <path fill="#90ced4" d="M436 354V207A104 104 0 0 1 644 207V354Z"/>
+  <path fill="#faf4e6" d="M443 222Q470 190 513 221L631 232L457 242ZM444 260H636V306H444Z"/>
+  <path fill="#287890" d="M444 252L532 280L624 244V316H444Z"/>
+  <path fill="#2da7a7" d="M445 294H639V340H445Z"/>
+  <path fill="#faf4e6" d="M523 313L546 263V313ZM550 276L568 313H550ZM472 303H522L484 307ZM572 301H628L577 307Z"/>
+  <path fill="#142d44" d="M514 317H577L563 324H526Z"/>
+  <path fill="#faf4e6" d="M355 339H686L720 480H241Z"/>
+  <path fill="#f5c668" d="M564 339H645L720 480H675L606 424L533 402L580 395L508 381L600 370Z"/>
+  <path fill="#20536a" d="M601 264H720V417L577 380V354H601Z"/>
+  <path fill="#142d44" d="M637 254H720V351L637 335ZM573 353L720 381V435L573 381Z"/>
+  <use href="#basket" transform="translate(594 335) skewY(9) scale(.38)" fill="#f5c668"/>
+  <use href="#basket" transform="translate(693 350) skewY(9) scale(.43)" fill="#ea5e32"/>
+  <path fill="#2da7a7" d="M574 268L623 209L720 171V282Z"/>
+  <path fill="#faf4e6" d="M604 270L644 201L667 192L638 274ZM679 278L692 182L720 171V282Z"/>
+  <path fill="#287890" d="M574 268L720 282V300L574 282Z"/>
+
+  <!-- Shaded stall, lamps and scalloped canvas -->
+  <path fill="#20536a" d="M0 41H438V355H0Z"/>
+  <path fill="#142d44" d="M0 106H431L0 244ZM0 297L417 220V389H0ZM384 38H433V377H384ZM454 75H476V395H454Z"/>
+  <path fill="#b34430" d="M432 92H460V386H432Z"/>
+  <use href="#light" transform="translate(137 214) scale(1.07)"/>
+  <use href="#light" transform="translate(366 194) scale(.77)"/>
+  <g transform="translate(-48 40) skewY(-5)">
+    <use href="#stripe"/>
+    <use href="#stripe" x="176"/>
+    <use href="#stripe" x="352"/>
+  </g>
+  <path fill="#b34430" d="M476 107V-4L551 97Z"/>
+
+  <!-- Citrus and greenery -->
+  <use href="#basket" transform="translate(6 291) skewY(-6) scale(.86)" fill="#f5c668"/>
+  <use href="#basket" transform="translate(223 271) skewY(-6) scale(.86)" fill="#ea5e32"/>
+  <path fill="#142d44" d="M0 355L364 338L493 371V454L450 480H0Z"/>
+  <g fill="#2da7a7">
+    <use href="#leaf" transform="translate(423 367) rotate(-50) scale(1.9)"/>
+    <use href="#leaf" transform="translate(420 368) rotate(-110) scale(1.7)"/>
+    <use href="#leaf" transform="translate(423 367) rotate(1) scale(1.5)"/>
+  </g>
+  <use href="#basket" transform="translate(46 398) skewY(-7) scale(1.09)" fill="#ea5e32"/>
+  <use href="#basket" transform="translate(316 366) skewY(-7) scale(.97)" fill="#f5c668"/>
+  <path fill="#142d44" d="M720 387L572 423L470 455L501 461L422 480H720Z"/>
+  <path filter="url(#paper)" opacity=".21" style="mix-blend-mode:multiply" d="M0 0H720V480H0Z"/>
+</svg>

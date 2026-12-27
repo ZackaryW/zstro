@@ -1,0 +1,52 @@
+---
+const { data, items } = Astro.props
+const lights = items.map(item => item.data.light)
+---
+<div class="catalog">
+  <div class="zs-intro">
+    <span class="zs-eyebrow">{data.eyebrow}</span>
+    <h2>{data.title}</h2>
+    <p>{data.description}</p>
+  </div>
+  <div class="filters" role="group" aria-label="Filter by light" data-lights={JSON.stringify(lights)} hidden>
+    <button type="button" data-filter="" aria-pressed="true">All crops</button>
+    {Array.from(new Set(lights)).map(light => (
+      <button type="button" data-filter={light} aria-pressed="false">{light}</button>
+    ))}
+    <span role="status">{items.length} crops</span>
+  </div>
+  <div class="packets"><slot /></div>
+</div>
+<script>
+  const filters = document.querySelector<HTMLElement>('.catalog .filters')!
+  const buttons = filters.querySelectorAll('button')
+  const lights: string[] = JSON.parse(filters.dataset.lights!)
+  const cards = Array.from(document.querySelectorAll<HTMLAnchorElement>('.packets > a'), (link, i) => ({
+    link,
+    light: lights[i],
+    profile: document.getElementById(decodeURIComponent(link.hash.slice(1)))!,
+  }))
+
+  function select(selected: HTMLButtonElement) {
+    const light = selected.dataset.filter
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button === selected))
+    for (const card of cards) {
+      const hide = !!light && card.light !== light
+      card.link.hidden = hide
+      card.profile.hidden = hide
+    }
+    const count = cards.filter(card => !card.link.hidden).length
+    filters.querySelector('[role=status]')!.textContent = count + (count === 1 ? ' crop' : ' crops')
+  }
+
+  filters.hidden = false
+  for (const button of buttons) button.addEventListener('click', () => select(button))
+  // Browser history can point back to a crop the current filter hides.
+  window.addEventListener('hashchange', () => {
+    const target = cards.find(card => card.link.hash === location.hash)?.profile
+    if (target?.hidden) {
+      select(buttons[0])
+      target.scrollIntoView()
+    }
+  })
+</script>

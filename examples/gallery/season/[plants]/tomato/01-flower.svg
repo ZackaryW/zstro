@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <title>Yellow stars open on a tomato vine</title>
+  <defs>
+    <g id="petal">
+      <path fill="#edab31" d="M0 0Q-39-33-3-100Q32-45 0 0Z"/>
+      <path fill="#ffda56" d="M0 0Q-47-26-3-100Q-14-56 0 0Z"/>
+      <path fill="#668c47" d="M0 0Q-46-13-48-60Q-26-26 0 0Z"/>
+    </g>
+    <g id="flower">
+      <use href="#petal"/>
+      <use href="#petal" transform="rotate(72)"/>
+      <use href="#petal" transform="rotate(144)"/>
+      <use href="#petal" transform="rotate(216)"/>
+      <use href="#petal" transform="rotate(288)"/>
+      <circle r="24" fill="#da7828"/>
+      <circle r="16" fill="#f5bb42"/>
+      <path fill="#ffdf72" d="M-11-8Q-8-15 5-11L-2-3Z"/>
+      <path fill="#a54a29" d="M-5 10L-20 27Q-25 29-24 23L-12 4Z"/>
+    </g>
+  </defs>
+  <path fill="#dae6db" d="M0 0H600V400H0Z"/>
+  <path fill="#467348" d="M239 111Q197 125 178 86L165 94L150 70Q123 79 98 33L153 37L147 48Q175 35 209 55L201 62L233 65Q251 79 239 111Z"/>
+  <path stroke="#cdd884" stroke-width="2.5" fill="none" d="M240 111L125 45M209 93L194 67M168 70L147 69"/>
+  <g stroke-linecap="round" fill="none">
+    <path stroke="#376444" stroke-width="13" d="M222 48Q237 103 305 155"/>
+    <path stroke="#527f40" stroke-width="9" d="M251 105Q171 125 151 224M285 133Q324 192 303 270M289 146Q360 94 449 178M293 141Q315 43 397 72"/>
+  </g>
+  <path fill="#a2b747" d="M383 67Q430 37 476 106Q396 112 383 67Z"/>
+  <path fill="#3d6c3c" d="M379 71Q391 37 438 57L409 60Q417 68 435 74Q401 72 398 82L413 100Q378 88 379 71Z"/>
+  <use href="#flower" transform="translate(160 233) rotate(-12)"/>
+  <use href="#flower" transform="translate(316 278) rotate(16) scale(.91)"/>
+  <use href="#flower" transform="translate(442 193) rotate(27) scale(.88)"/>
+</svg>

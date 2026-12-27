@@ -5,14 +5,18 @@ import { basename, join } from 'node:path'
 import { test } from 'node:test'
 import { chrome, install, project, run, serve, startDev } from '../support.mjs'
 
-test('the packed CLI serves and builds a standalone site', { timeout: 90_000 }, async t => {
-  const root = install('garden')
+function installExample(t, name) {
+  const root = install(name)
   t.after(() => rmSync(root, { recursive: true, force: true }))
-  cpSync(join(project, 'examples/gallery'), root, {
+  cpSync(join(project, 'examples', name), root, {
     recursive: true,
     filter: path => !['.astro', 'dist', 'node_modules'].includes(basename(path)),
   })
-  const cli = join(root, 'node_modules/zstro/dist/cli.js')
+  return { root, cli: join(root, 'node_modules/zstro/dist/cli.js') }
+}
+
+test('the packed CLI serves and builds the kitchen garden', { timeout: 90_000 }, async t => {
+  const { root, cli } = installExample(t, 'gallery')
   assert.ok(existsSync(join(root, 'node_modules/.bin/zstro')))
   assert.match(run(root, process.execPath, [cli, 'check']), /5 modules/)
   const browser = await chrome()
@@ -108,13 +112,8 @@ test('the packed CLI serves and builds a standalone site', { timeout: 90_000 }, 
 })
 
 test('City walks links the carousel, translations, street map and tips', { timeout: 90_000 }, async t => {
-  const root = install('city')
-  t.after(() => rmSync(root, { recursive: true, force: true }))
-  cpSync(join(project, 'examples/walks'), root, {
-    recursive: true,
-    filter: path => !['.astro', 'dist', 'node_modules'].includes(basename(path)),
-  })
-  run(root, process.execPath, [join(root, 'node_modules/zstro/dist/cli.js'), 'build'])
+  const { root, cli } = installExample(t, 'walks')
+  run(root, process.execPath, [cli, 'build'])
   const server = await serve(join(root, 'dist'))
   t.after(server.close)
   const browser = await chrome()
@@ -124,6 +123,7 @@ test('City walks links the carousel, translations, street map and tips', { timeo
   await page.goto(server.url + '/en/')
   assert.equal(await page.locator('#tips summary').count(), 3)
   await page.locator('#welcome .zs-children a').tap()
+  await page.waitForURL('**/en/gallery/')
   const cards = page.locator('#gallery .zs-carousel a')
   assert.equal(await cards.count(), 4)
   const controls = page.locator('#gallery button[aria-controls="stops"]')
@@ -141,6 +141,7 @@ test('City walks links the carousel, translations, street map and tips', { timeo
   await page.locator('#map a[href="../#gallery.market"]').first().tap()
   await page.waitForURL('**/fr/gallery/#gallery.market')
   await page.locator('header h1 a').tap()
+  await page.waitForURL('**/fr/')
   await page.locator('#tips summary').first().tap()
   await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).tap()
   const plain = await browser.newPage({ javaScriptEnabled: false })

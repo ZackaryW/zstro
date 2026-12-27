@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480">
+  <defs>
+    <filter id="paper">
+      <feTurbulence type="fractalNoise" baseFrequency=".57" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <path id="gull" d="M0 0Q29-11 43 7Q54-12 94-10Q56-4 45 18Q27 0 0 0"/>
+  </defs>
+  <path fill="#4b9cb6" d="M0 0H720V480H0Z"/>
+  <circle cx="572" cy="137" r="88" fill="#f5c668"/>
+  <path fill="#a7d9d5" d="M0 128Q31 113 68 148H238L99 157Q155 157 193 183L720 146V302H0Z"/>
+  <path fill="#faf4e6" d="M720 123L526 134L720 138ZM720 183Q681 147 633 181L470 190L599 193Q552 207 547 221L183 213Q133 182 110 194Q37 147 0 180V277H720Z"/>
+  <g fill="#142d44">
+    <use href="#gull" transform="translate(61 81) rotate(-11)"/>
+    <use href="#gull" transform="translate(161 108) scale(.55) rotate(6)"/>
+    <use href="#gull" transform="translate(119 125) scale(.36)"/>
+  </g>
+  <path fill="#62acb7" d="M0 212L173 244L293 292L562 239L655 229L720 196V300H0Z"/>
+  <path fill="#20536a" d="M0 192L68 226L156 258L267 289H0ZM720 234L650 247L594 274L509 285L491 296H720Z"/>
+  <path fill="#f5c668" d="M0 234H21V273H0ZM27 244H48V274H27ZM57 249H82V278H57ZM89 262H113V281H89ZM122 268H145V284H122Z"/>
+  <path fill="#142d44" d="M5 244h5v11H5zm26 5h4v10h-4zm8 0h4v10h-4zm23 6h4v10h-4zm10 0h4v10h-4zM0 266L206 282L220 292H0ZM608 291L650 278L720 265V296Z"/>
+  <path fill="#2da7a7" d="M0 291H720V480H0Z"/>
+  <path fill="#75d0c6" d="M0 292H720V304L495 312L720 319V330L378 340L490 325L0 340V320L308 308L0 305Z"/>
+  <path fill="#287890" d="M0 367L171 356L48 377L366 365L720 340V368L520 396L720 380V480H0Z"/>
+  <path fill="#faf4e6" d="M0 299H192L21 304ZM76 316H254L139 324ZM455 303H702L612 310ZM490 329L629 319L591 327ZM583 347L720 330V336Z"/>
+
+  <!-- A cutter rounds the headland -->
+  <path fill="#142d44" d="M109 321L220 316L202 330H124ZM164 185H168V325H164Z"/>
+  <path fill="#faf4e6" d="M160 192L121 310L160 313Z"/>
+  <path fill="#ea5e32" d="M172 201Q214 255 209 305L172 311ZM164 185L123 193L164 198Z"/>
+  <path fill="#20536a" d="M91 339H213L151 343L195 348H124L151 344Z"/>
+
+  <!-- A close view of the mainsail, jib and rigging -->
+  <path fill="none" stroke="#142d44" stroke-width="4" d="M204 368L244 327M374 44L595 360M227 336L374 350"/>
+  <path fill="#142d44" d="M370 23H379V379H370Z"/>
+  <path fill="#ea5e32" d="M371 23L270 38L371 49Z"/>
+  <path fill="#faf4e6" d="M361 67Q255 159 244 328L361 342ZM389 88L564 325L389 344Z"/>
+  <path fill="#f5c668" d="M361 67Q264 183 302 316L361 342L244 328Q255 159 361 67ZM389 88Q498 260 488 320L389 344L564 325Z"/>
+  <path fill="#ea5e32" d="M257 241L284 250L361 263V290L291 278L250 264Z"/>
+  <path fill="#142d44" d="M298 366L314 347H359V374ZM393 363V339H426L452 360Z"/>
+  <path fill="#142d44" d="M182 352Q354 387 621 340L551 400L235 395Z"/>
+  <path fill="#ea5e32" d="M193 361Q354 396 606 353L594 363Q431 398 209 373Z"/>
+  <path fill="#20536a" d="M131 407L582 393L514 419L630 411L492 438L217 449L347 428L18 443Z"/>
+  <path fill="#142d44" d="M0 472L252 454L131 479L390 460L720 418V480H0Z"/>
+  <path fill="#75d0c6" d="M0 397L177 378L104 400ZM288 437L447 429L379 445ZM606 389L720 374V384ZM463 459L720 425L720 439Z"/>
+  <path fill="#faf4e6" d="M0 344L94 340L45 346ZM35 411L227 387L191 401L367 391L237 408ZM403 401L547 390L587 373L665 372L607 383L662 385L555 402ZM0 455L196 427L73 451ZM468 432L678 412L563 433Z"/>
+  <path filter="url(#paper)" opacity=".21" style="mix-blend-mode:multiply" d="M0 0H720V480H0Z"/>
+</svg>
