@@ -1,0 +1,31 @@
+---
+import type { SitePlan } from '../core/index.js'
+import './navigation.css'
+
+interface Props {
+  plan: SitePlan
+  urls: Record<string, string>
+}
+
+const { plan, urls } = Astro.props
+const locales = plan.localization?.locales
+---
+{locales && Object.keys(locales).length > 1 && (
+  <details class="zs-language" name="zs-navigation">
+    <summary aria-label={plan.ui?.languageMenu} title={locales[plan.lang].label}>
+      <span>{locales[plan.lang].shortLabel}</span>
+    </summary>
+    <ul>
+      {Object.entries(locales).map(([lang, locale]) => (
+        <li>
+          <a href={urls[lang]} lang={lang} hreflang={lang} aria-current={lang === plan.lang ? 'page' : undefined}>
+            {locale.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </details>
+)}
+<script>
+  import '../runtime/navigation.js'
+</script>

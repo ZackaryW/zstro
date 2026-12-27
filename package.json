@@ -17,6 +17,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./LanguageSelector.astro": "./dist/std/LanguageSelector.astro",
     "./core": {
       "types": "./dist/core/index.d.ts",
       "import": "./dist/core/index.js"

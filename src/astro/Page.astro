@@ -2,6 +2,7 @@
 import { plan, plans } from 'virtual:zstro'
 import type { SitePlan } from '../core/index.js'
 import { slug, title } from '../std/site.js'
+import LanguageSelector from '../std/LanguageSelector.astro'
 import '../std/site.css'
 import Entry from './Entry.astro'
 import Module from './Module.astro'
@@ -42,10 +43,14 @@ const suffix = current ? slug(site, current) + '/' : ''
 const alternates = locales.length > 1 && Object.fromEntries(
   locales.map(tag => [tag, root + tag.toLowerCase() + '/' + suffix]))
 const base = alternates ? root + lang.toLowerCase() + '/' : root
+const sections = site.roots.map(id => ({
+  href: (current ? base : '') + '#' + id,
+  label: title(site.modules[id]),
+}))
 const back = parent && (parent.parent ? base + slug(site, parent) + '/' : base + '#' + parent.id)
 ---
 <!doctype html>
-<html lang={site.lang}>
+<html lang={site.lang} class:list={{ "zs-fixed": alternates && !entry }}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -58,8 +63,19 @@ const back = parent && (parent.parent ? base + slug(site, parent) + '/' : base +
         <header class="zs-header">
           <h1><a href={base}>{site.title}</a></h1>
           <nav>
-            {site.roots.map(id => <a href={(current ? base : '') + '#' + id}>{title(site.modules[id])}</a>)}
+            {sections.map(link => <a href={link.href}>{link.label}</a>)}
           </nav>
+          {alternates && (
+            <>
+              <details class="zs-sections" name="zs-navigation">
+                <summary aria-label={site.title}>☰</summary>
+                <nav>
+                  {sections.map(link => <a href={link.href}>{link.label}</a>)}
+                </nav>
+              </details>
+              <LanguageSelector plan={site} urls={alternates} />
+            </>
+          )}
         </header>
         <main>
           {parent && <a class="zs-back" href={back}><span aria-hidden="true">←</span> {title(parent)}</a>}
