@@ -7,12 +7,14 @@ import { bindings } from './bindings.js'
 export interface ZstroOptions {
   /** Disable automatic routes in hosts that supply their own pages. */
   routes?: boolean
+  /** Show field-level translation warnings in static previews. Always on in dev. */
+  debug?: boolean
 }
 
 const virtual = 'virtual:zstro'
 const resolved = '\0' + virtual
 
-export function zstro({ routes = true }: ZstroOptions = {}): AstroIntegration {
+export function zstro({ routes = true, debug = false }: ZstroOptions = {}): AstroIntegration {
   return {
     name: 'zstro',
     hooks: {
@@ -27,9 +29,10 @@ export function zstro({ routes = true }: ZstroOptions = {}): AstroIntegration {
           }`,
         })
       },
-      'astro:config:setup'({ config, injectRoute, updateConfig, addWatchFile }) {
+      'astro:config:setup'({ config, command, injectRoute, updateConfig, addWatchFile }) {
         const root = fileURLToPath(config.root)
-        const initial = loadSitePlans(root, { routes })
+        const load = () => loadSitePlans(root, { routes, debug: command === 'dev' || debug })
+        const initial = load()
         const { sources, localization } = initial.plan
         const dictionary = localization && join(root, 'locale.yaml')
         const scope = new Map<string, string>()
@@ -71,7 +74,7 @@ export function zstro({ routes = true }: ZstroOptions = {}): AstroIntegration {
                   if (event === 'change' && !file.endsWith('.yaml')) return
                   if (file !== dictionary && !sources.some(dir => file.startsWith(dir + sep))) return
                   try {
-                    source = compile(loadSitePlans(root, { routes }))
+                    source = compile(load())
                     server.moduleGraph.invalidateAll()
                     server.ws.send({ type: 'full-reload' })
                   } catch (err) {

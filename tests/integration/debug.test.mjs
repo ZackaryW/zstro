@@ -88,6 +88,10 @@ async function inspectDialog(page, url) {
   assert.ok(await language.isVisible())
   assert.ok(await header.locator('a[hreflang="en"]').isHidden())
   await page.keyboard.press('Escape')
+  await language.tap()
+  const list = await header.locator('a[hreflang="en"]').boundingBox()
+  assert.ok(list && list.x >= 0 && list.x + list.width <= page.viewportSize().width)
+  await page.keyboard.press('Escape')
   const modal = page.locator('#notes')
   const dialog = modal.getByRole('dialog')
   const tooltip = page.getByRole('tooltip')
@@ -148,7 +152,7 @@ test('CLI and Astro debug builds expose the same warnings and a normal rebuild s
   const dist = join(root, 'dist')
   const browser = await chrome()
   t.after(() => browser.close())
-  const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 800 } })
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 320, height: 800 } })
   page.setDefaultTimeout(6000)
 
   function buildCLI(...args) {

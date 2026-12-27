@@ -1,4 +1,4 @@
-import type { Item, SiteModule, SitePlan } from '../core/index.js'
+import type { Item, SiteModule, SitePlan, Warnings } from '../core/index.js'
 
 /** The root of each branch is a section on the homepage. */
 export function slug(site: SitePlan, current: SiteModule): string {
@@ -12,6 +12,15 @@ export function slug(site: SitePlan, current: SiteModule): string {
 
 export function title({ data, id }: Item): string {
   return typeof data.title === 'string' && data.title.trim() ? data.title : id.replace(/[-_]/g, ' ')
+}
+
+// Standard parts can identify individual fields. A custom part can only
+// identify its owner, so it receives all of that owner's diagnostics.
+export function fallback(warnings?: Warnings, ...fields: string[]) {
+  if (!warnings) return
+  if (!fields.length) return JSON.stringify(warnings)
+  const affected = fields.filter(field => Object.hasOwn(warnings, field))
+  if (affected.length) return JSON.stringify(Object.fromEntries(affected.map(field => [field, warnings[field]])))
 }
 
 export function viewProps(mod: SiteModule, item?: Item) {

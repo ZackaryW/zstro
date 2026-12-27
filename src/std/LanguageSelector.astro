@@ -1,5 +1,6 @@
 ---
 import type { SitePlan } from '../core/index.js'
+import { fallback } from './site.js'
 import './navigation.css'
 
 interface Props {
@@ -15,7 +16,8 @@ if (locales && Object.keys(locales).length > 1 && plan.ui?.languageMenu === unde
 ---
 {locales && Object.keys(locales).length > 1 && (
   <details class="zs-language" name="zs-navigation">
-    <summary aria-label={plan.ui?.languageMenu} title={locales[plan.lang].label}>
+    <summary aria-label={plan.ui?.languageMenu} title={locales[plan.lang].label}
+      data-zstro-fallback={fallback(plan.warnings, 'ui.languageMenu')}>
       <span>{locales[plan.lang].shortLabel}</span>
     </summary>
     <ul>

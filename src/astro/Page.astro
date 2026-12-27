@@ -1,9 +1,11 @@
 ---
 import { plan, plans } from 'virtual:zstro'
 import type { SitePlan } from '../core/index.js'
-import { slug, title } from '../std/site.js'
+import { fallback, slug, title } from '../std/site.js'
 import LanguageSelector from '../std/LanguageSelector.astro'
 import '../std/site.css'
+import warningScript from '../runtime/warnings.js?raw'
+import warningStyles from '../std/warnings.css?raw'
 import Entry from './Entry.astro'
 import Module from './Module.astro'
 
@@ -46,7 +48,10 @@ const base = alternates ? root + lang.toLowerCase() + '/' : root
 const sections = site.roots.map(id => ({
   href: (current ? base : '') + '#' + id,
   label: title(site.modules[id]),
+  warning: fallback(site.modules[id].warnings, 'title'),
 }))
+const debug = site.warnings || Object.values(site.modules).some(mod =>
+  mod.warnings || mod.items.some(item => item.warnings))
 const back = parent && (parent.parent ? base + slug(site, parent) + '/' : base + '#' + parent.id)
 ---
 <!doctype html>
@@ -56,21 +61,22 @@ const back = parent && (parent.parent ? base + slug(site, parent) + '/' : base +
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{current ? title(current) + ' — ' + site.title : site.title}</title>
     {alternates && locales.map(tag => <link rel="alternate" hreflang={tag} href={alternates[tag]} />)}
+    {debug && <style is:inline set:html={warningStyles} />}
   </head>
   <body class="zstro">
     {entry && alternates ? <Entry site={site} alternates={alternates} /> : (
       <>
         <header class="zs-header">
-          <h1><a href={base}>{site.title}</a></h1>
+          <h1><a href={base} data-zstro-fallback={fallback(site.warnings, 'title')}>{site.title}</a></h1>
           <nav>
-            {sections.map(link => <a href={link.href}>{link.label}</a>)}
+            {sections.map(link => <a href={link.href} data-zstro-fallback={link.warning}>{link.label}</a>)}
           </nav>
           {alternates && (
             <>
               <details class="zs-sections" name="zs-navigation">
-                <summary aria-label={site.title}>☰</summary>
+                <summary aria-label={site.title} data-zstro-fallback={fallback(site.warnings, 'title')}>☰</summary>
                 <nav>
-                  {sections.map(link => <a href={link.href}>{link.label}</a>)}
+                  {sections.map(link => <a href={link.href} data-zstro-fallback={link.warning}>{link.label}</a>)}
                 </nav>
               </details>
               <LanguageSelector plan={site} urls={alternates} />
@@ -78,10 +84,11 @@ const back = parent && (parent.parent ? base + slug(site, parent) + '/' : base +
           )}
         </header>
         <main>
-          {parent && <a class="zs-back" href={back}><span aria-hidden="true">←</span> {title(parent)}</a>}
+          {parent && <a class="zs-back" href={back} data-zstro-fallback={fallback(parent.warnings, 'title')}><span aria-hidden="true">←</span> {title(parent)}</a>}
           {ids.map(id => <Module site={site} module={site.modules[id]} base={base} />)}
         </main>
       </>
     )}
+    {debug && <script is:inline type="module" set:html={warningScript} />}
   </body>
 </html>

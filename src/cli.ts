@@ -6,10 +6,14 @@ import { loadSite, zstro } from './index.js'
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { port: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
+    options: {
+      port: { type: 'string' },
+      debug: { type: 'boolean' },
+      help: { type: 'boolean', short: 'h' },
+    },
   })
   const [command, directory = '.'] = positionals
-  const usage = 'Usage: zstro <check|dev|build> [directory] [--port 4321]'
+  const usage = 'Usage: zstro <check|dev|build> [directory] [--port 4321] [--debug]'
   if (values.help) return console.log(usage)
   if (!['dev', 'build', 'check'].includes(command) || positionals.length > 2) throw Error(usage)
 
@@ -22,7 +26,7 @@ async function main() {
   const { build, dev } = await import('astro')
   const config = {
     root, configFile: false as const,
-    integrations: [zstro()],
+    integrations: [zstro({ debug: values.debug })],
     devToolbar: { enabled: false },
   }
   if (command === 'build') return build(config)

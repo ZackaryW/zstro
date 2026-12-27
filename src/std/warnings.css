@@ -1,0 +1,64 @@
+[data-zstro-fallback]:not(nav, article, div), .zs-warning {
+  color: #bc1728 !important;
+  background-color: #fff7f4 !important;
+}
+[data-zstro-part][data-zstro-fallback], img[data-zstro-fallback] {
+  outline: 2px solid #bc1728;
+  outline-offset: -2px;
+}
+.zs-warning {
+  cursor: help;
+  flex: none;
+  font: bold 1.25rem/1 system-ui, sans-serif;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+}
+.zs-warning-message {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: min(22rem, 100vw - 1rem);
+  max-height: 45dvh;
+  overflow: auto;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  padding: .75rem 1rem;
+  color: #fff;
+  background: #4e1119;
+  font: 500 .95rem/1.45 system-ui, sans-serif;
+  border: 0;
+  border-radius: .5rem;
+}
+.zs-warning-field, .zs-header h1:has(> .zs-warning) {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+/* A marker after the language picker moves its trigger away from the edge.
+   Align the list with the bar instead so it still fits a narrow screen. */
+.zs-header .zs-language:has(+ .zs-warning) { position: static }
+.zs-header .zs-language:has(+ .zs-warning) ul { inset-inline-end: var(--gap) }
+.zs-back + .zs-warning { margin-inline-start: .4rem }
+@media (min-width: 48.01rem) {
+  .zs-sections + .zs-warning { display: none }
+}
+.zs-media:has(> .zs-warning), .zs-warning-card { position: relative }
+.zs-media > .zs-warning { position: absolute; top: .5rem; left: .5rem }
+.zs-warning-card > a { display: block; height: 100% }
+@supports (anchor-name: --field) {
+  .zs-warning-card .zs-caption { padding-inline-end: 5.5rem }
+  .zs-warning-card .zs-caption [data-zstro-fallback] { min-height: 2rem }
+  .zs-warning-card > .zs-warning {
+    position: absolute;
+    top: anchor(top);
+    left: anchor(right);
+  }
+  .zs-warning-card > .zs-warning-overlay {
+    top: calc(anchor(top) + .5rem);
+    left: calc(anchor(left) + .5rem);
+  }
+}

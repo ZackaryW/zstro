@@ -1,30 +1,32 @@
 ---
-import { title, type ViewProps } from './site.js'
+import { fallback, title, type ViewProps } from './site.js'
 
 const { module: mod, item, data, images }: ViewProps = Astro.props
 const hero = !item && mod.template === 'std/hero'
 const Heading = item ? 'h3' : 'h2'
 const body = data.body ?? data.text
+const { warnings } = item ?? mod
 const alt = typeof data.alt === 'string' ? data.alt : ''
 const href = typeof data.href === 'string' && /^(https?:\/\/|mailto:|tel:|\/|#|\.\.?\/)/i.test(data.href)
   ? data.href : undefined
 ---
 <div class:list={['zs-content', { 'zs-hero': hero, 'zs-illustrated': images.length > 0 }]}>
   <div class="zs-copy">
-    {typeof data.eyebrow === 'string' && <span class="zs-eyebrow">{data.eyebrow}</span>}
-    <Heading>{title(item ?? mod)}</Heading>
-    {typeof data.description === 'string' && <p class="zs-lead">{data.description}</p>}
-    {typeof body === 'string' && <p>{body}</p>}
-    {typeof data.email === 'string' && <a href={'mailto:' + data.email}>{data.email}</a>}
-    {typeof data.phone === 'string' && <a href={'tel:' + data.phone}>{data.phone}</a>}
-    {href && <a class="zs-action" href={href}>
+    {typeof data.eyebrow === 'string' && <span class="zs-eyebrow" data-zstro-fallback={fallback(warnings, 'eyebrow')}>{data.eyebrow}</span>}
+    <Heading data-zstro-fallback={fallback(warnings, 'title')}>{title(item ?? mod)}</Heading>
+    {typeof data.description === 'string' && <p class="zs-lead" data-zstro-fallback={fallback(warnings, 'description')}>{data.description}</p>}
+    {typeof body === 'string' && <p data-zstro-fallback={fallback(warnings, data.body == null ? 'text' : 'body')}>{body}</p>}
+    {typeof data.email === 'string' && <a href={'mailto:' + data.email} data-zstro-fallback={fallback(warnings, 'email')}>{data.email}</a>}
+    {typeof data.phone === 'string' && <a href={'tel:' + data.phone} data-zstro-fallback={fallback(warnings, 'phone')}>{data.phone}</a>}
+    {href && <a class="zs-action" href={href} data-zstro-fallback={fallback(warnings, 'label', 'href')}>
       {typeof data.label === 'string' ? data.label : href} <span aria-hidden="true">→</span>
     </a>}
   </div>
   {images.length > 0 && (
     <div class="zs-media">
       {images.map((src, i) => (
-        <img src={src} alt={i ? '' : alt} loading={hero && !i ? 'eager' : 'lazy'} />
+        <img src={src} alt={i ? '' : alt} data-zstro-fallback={i ? undefined : fallback(warnings, 'alt')}
+          loading={hero && !i ? 'eager' : 'lazy'} />
       ))}
     </div>
   )}
