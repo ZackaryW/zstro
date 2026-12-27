@@ -1,8 +1,11 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
+import { once } from 'node:events'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
+import { createServer as createProbe } from 'node:net'
 import { extname, join, resolve, sep } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from 'playwright'
 
 export const project = resolve(import.meta.dirname, '..')
@@ -31,6 +34,31 @@ export function install(name) {
   writeFileSync(join(root, 'package.json'), JSON.stringify({ name, private: true, type: 'module' }))
   run(root, 'npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--prefer-offline', './' + tar])
   return root
+}
+
+export async function startDev(root, cli) {
+  const probe = createProbe().listen(0, '127.0.0.1')
+  await once(probe, 'listening')
+  const port = probe.address().port
+  probe.close()
+  await once(probe, 'close')
+  const child = spawn(process.execPath, [cli, 'dev', '--port', String(port)], {
+    cwd: root, env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
+  })
+  const url = 'http://127.0.0.1:' + port
+  let log = ''
+  for (const stream of [child.stdout, child.stderr]) stream.on('data', data => log += data)
+  for (let tries = 0; tries < 100 && child.exitCode === null; tries++) {
+    const response = await fetch(url).catch(() => null)
+    if (response?.ok) {
+      await response.text()
+      return { url, child }
+    }
+    if (response) log += (await response.text()).slice(0, 250)
+    await delay(100)
+  }
+  child.kill()
+  throw Error('Could not start development server\n' + log.slice(-1800))
 }
 
 export function chrome() {
