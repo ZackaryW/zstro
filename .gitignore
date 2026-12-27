@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.work/
+coverage/
+*.tgz
+.DS_Store
+test-results/
+
+# Active OpenSpec plans stay local. Archived changes remain eligible for tracking.
+/openspec/changes/*/
+!/openspec/changes/archive/
