@@ -1,2 +1,66 @@
-# zstro
-zack's astro static engine
+# Zstro
+
+Build a static Astro site from a list of modules and folders of content. Zstro supplies the pages, cards, links and dialogs. A site can replace just one view, or own its entire layout.
+
+## Try the garden
+
+Use Node.js 24 or newer. From this checkout, run `npm ci` and `npm run demo`. Open the printed address, follow **Plant guide** and select a crop. [The example](examples/gallery) also contains a watering note that opens in a dialog.
+
+```sh
+npm run build
+node dist/cli.js check examples/gallery
+node dist/cli.js build examples/gallery
+```
+
+The static site lands in `examples/gallery/dist/`. To use the CLI in another project, run `npm pack` here and install the resulting tarball with `npm install /path/to/zstro-0.1.0.tgz` there. Use `npx zstro check`, `npx zstro dev` or `npx zstro build` from the site root. An optional directory selects another site.
+
+## Declare the site
+
+Start with `zstro.yaml` and a `src/` directory. This example works with just YAML and images.
+
+```yaml
+version: 1
+title: The kitchen garden
+sources: [src]
+modules:
+  introduction: std/hero
+  plants:
+    template: std/gallery
+    parent: introduction
+  notes: std/modal
+  contact: std/contact
+```
+
+A module with a missing or null parent is a section on the homepage. Declaration order controls the sequence of sections and child links. The introduction links to `/plants/`. A child of plants named care would appear at `/plants/care/`. Module names are independent of templates.
+
+| Inside a source folder | Effect |
+| --- | --- |
+| `introduction/data.yaml` | Set fields such as `title`, `eyebrow`, `description` and `body`. Place images alongside. |
+| `[plants]/data.yaml` | Title and description for the collection. |
+| `[plants]/lettuce.yaml`, `[plants]/lettuce.jpg` | One item with a cover. The card links to `#plants.lettuce`. Put more photos in `[plants]/lettuce/`. |
+| `notes_1/data.yaml`, `notes_2/data.yaml` | Explicit numbered items within notes, ordered numerically. |
+| `mod_plants/body.astro` | Replace the item body. The standard index and cards stay in use. |
+| `styling_global/*.css` | Site-wide rules. |
+| `styling_plants/*.css` | Rules scoped to the plants section. Use `:scope` for the section itself. |
+| `plants_mobile/` | Reserved placeholder. Its contents have no effect in this release. |
+
+Use `std/hero`, `std/article` or `std/contact` for scrolling sections. Use `std/gallery` or `std/carousel` for collections. A collection renders an index of cards and the corresponding bodies. A `std/modal` card opens a dialog and falls back to a native disclosure without JavaScript. Contact fields include `email` and `phone`.
+
+A local `index.astro`, `card.astro` or `body.astro` in `mod_<id>/` overrides the matching part. The index receives `items` and renders the cards through `<slot />`. Views receive `module`, `data`, `images` and, for items, `item`. Linked items also receive `href`. Use `template: local` to supply your own `card.astro`.
+
+## Use inside Astro
+
+```js
+// astro.config.mjs
+import { defineConfig } from 'astro/config'
+import { zstro } from 'zstro'
+
+export default defineConfig({ integrations: [zstro()] })
+```
+
+For a host that already owns routing, use `zstro({ routes: false })`. Import `{ plan, templates }` from `virtual:zstro` in Astro frontmatter. Use `plan.roots` and each module’s `children` to compose the layout. Render `templates[id].card` with the props your view expects. For scripts outside Astro, `loadSite(root)` from `zstro/core` returns the same validated structure with filesystem paths.
+
+## Verify
+
+- `npm test` builds the package and runs the discovery and validation tests.
+- `npm run test:integration` installs the packed package into temporary projects. It checks the standalone garden in local Chrome and builds an Astro site that owns its routes. Both examples use only files in this repository.
