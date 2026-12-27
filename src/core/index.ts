@@ -2,10 +2,14 @@ import { join, resolve } from 'node:path'
 import { discover } from './discover.js'
 import { checkKeys, mapping, readData, sourceDirectories } from './files.js'
 import { readCatalogs, type Localization } from './locales.js'
+import { localize, type LocaleOptions, type Warnings } from './resolve.js'
+
+export type { LocaleOptions, Warnings } from './resolve.js'
 
 export type { Localization } from './locales.js'
 
 export interface Item {
+  warnings?: Warnings
   id: string
   data: Record<string, unknown>
   images: string[]
@@ -25,6 +29,8 @@ export interface SitePlan {
   title: string
   lang: string
   localization?: Localization
+  ui?: { languageMenu?: string; close?: string }
+  warnings?: Warnings
   roots: string[]
   modules: Record<string, SiteModule>
   styles: string[]
@@ -76,7 +82,14 @@ function connect(modules: SitePlan['modules']) {
 }
 
 /** Compile the entire site without importing the project's Astro components. */
-export function loadSite(root: string): SitePlan {
+export function loadSite(root: string, options?: LocaleOptions): SitePlan {
+  return loadSitePlans(root, options).plan
+}
+
+export function loadSitePlans(root: string, options: LocaleOptions = {}): {
+  plan: SitePlan
+  plans: Record<string, SitePlan>
+} {
   const dir = resolve(root)
   const config = readData(join(dir, 'zstro.yaml'))
   checkKeys(config, ['version', 'title', 'lang', 'localization', 'sources', 'modules'], 'zstro.yaml')
@@ -96,5 +109,8 @@ export function loadSite(root: string): SitePlan {
     plan.lang = catalogs.config.default
   }
   discover(plan, catalogs)
-  return plan
+  if (!catalogs) return { plan, plans: { [lang]: plan } }
+  const plans = Object.fromEntries(Object.keys(catalogs.config.locales).map(tag =>
+    [tag, localize(dir, plan, catalogs, tag, options)]))
+  return { plan: plans[plan.lang], plans }
 }

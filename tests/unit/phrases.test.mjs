@@ -71,6 +71,7 @@ test('numbered records use ordinary module dictionaries without inheriting paren
 test('only missing terms fall back, and cached chains warn at every affected field', t => {
   const { put, load, messages, warnings, root } = walks(t)
   messages.en.extra = 'global'
+  messages.en.ride = 'See {extra}'
   messages.fr.ride = 'Voir {extra}'
   messages.en.trip = 'Walk to {venue}'
   put('src/[gallery]/locale.yaml', {
