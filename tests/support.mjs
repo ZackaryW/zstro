@@ -48,7 +48,9 @@ export async function startDev(root, cli) {
   const url = 'http://127.0.0.1:' + port
   let log = ''
   for (const stream of [child.stdout, child.stderr]) stream.on('data', data => log += data)
-  for (let tries = 0; tries < 100 && child.exitCode === null; tries++) {
+  // Several packed consumers can be starting Astro concurrently on a cold install.
+  const deadline = Date.now() + 30_000
+  while (Date.now() < deadline && child.exitCode === null && child.signalCode === null) {
     const response = await fetch(url).catch(() => null)
     if (response?.ok) {
       await response.text()
@@ -57,8 +59,9 @@ export async function startDev(root, cli) {
     if (response) log += (await response.text()).slice(0, 250)
     await delay(100)
   }
+  const reason = child.exitCode ?? child.signalCode ?? 'startup timeout'
   child.kill()
-  throw Error('Could not start development server\n' + log.slice(-1800))
+  throw Error(`Could not start development server (${reason})\n` + log.slice(-1800))
 }
 
 export function chrome() {
