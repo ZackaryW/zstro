@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
+import { parse } from 'yaml'
 import { chrome, run, serve } from '../support.mjs'
 import { walks } from '../walks.mjs'
 
@@ -100,6 +101,9 @@ test('explicit single-language sites retain unprefixed paths and omit the select
 
 test('an Astro host can render a French card at a custom URL and keep the default plan', t => {
   const { root, build, write } = walks(t)
+  const dictionary = parse(readFileSync(join(root, 'locale.yaml'), 'utf8'))
+  for (const messages of Object.values(dictionary)) delete messages['ui.languageMenu']
+  write('locale.yaml', dictionary)
   write('astro.config.mjs', `import zstro from 'zstro'
 export default { integrations: [zstro({ routes: false })] }`)
   write('src/pages/visite.astro', `---

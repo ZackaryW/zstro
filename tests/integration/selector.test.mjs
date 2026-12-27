@@ -128,6 +128,20 @@ test('switch languages from the fixed header on a packed site', async t => {
     assert.deepEqual(errors, [])
   })
 
+  await t.test('mobile section links leave the target visible without scripts', async () => {
+    const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 568 } })
+    await page.goto(base + 'en/')
+    const trigger = page.locator('header details:has(nav) summary')
+    if (await trigger.isVisible()) await trigger.click()
+    await page.locator('header nav:visible a[href="#welcome"]').click()
+    await page.waitForURL(base + 'en/#welcome')
+    const heading = page.locator('#welcome h2')
+    assert.ok(await heading.evaluate(el => {
+      const box = el.getBoundingClientRect()
+      return el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + 12))
+    }), 'The navigation covers the section heading')
+  })
+
   await t.test('real links reach the equivalent page without scripts', async () => {
     const page = await browser.newPage({ javaScriptEnabled: false })
     await page.goto(base + deep)
