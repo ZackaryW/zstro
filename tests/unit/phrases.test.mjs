@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -10,16 +10,30 @@ import * as core from '../../dist/core/index.js'
 function walks(t) {
   const root = mkdtempSync(join(tmpdir(), 'zstro-phrases-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
-  cpSync('examples/walks', root, { recursive: true })
+  mkdirSync(join(root, 'src/welcome'), { recursive: true })
+  mkdirSync(join(root, 'src/[gallery]'))
   const read = name => parse(readFileSync(join(root, name), 'utf8'))
   const put = (name, data) => writeFileSync(join(root, name), stringify(data))
-  const config = read('zstro.yaml')
-  put('zstro.yaml', { ...config, title: '{siteTitle}' })
+  put('zstro.yaml', {
+    version: 1, title: '{siteTitle}', sources: ['src'],
+    localization: { default: 'en', locales: { en: { label: 'English' }, fr: { label: 'Français' } } },
+    modules: { welcome: 'std/hero', gallery: { template: 'std/gallery', parent: 'welcome' } },
+  })
   put('src/welcome/data.yaml', { title: '{heading}' })
   put('src/[gallery]/data.yaml', { title: '{heading}' })
   put('src/[gallery]/harbor.yaml', { title: '{harbor}' })
-  const messages = read('locale.yaml')
-  messages.en['tour.name'] = '{venue}'
+  put('src/[gallery]/locale.yaml', { en: { venue: 'the waterfront' }, fr: { venue: 'les quais' } })
+  const messages = {
+    en: {
+      siteTitle: 'City walks', heading: 'Visit {venue}', venue: 'the museum', harbor: 'The harbor',
+      'ui.languageMenu': 'Choose language', 'ui.close': 'Close', 'tour.name': '{venue}',
+    },
+    fr: {
+      siteTitle: 'Balades en ville', heading: 'Visiter {venue}', venue: 'le musée', harbor: 'Le port',
+      'ui.languageMenu': 'Choisir la langue', 'ui.close': 'Fermer',
+    },
+  }
+  put('locale.yaml', messages)
   const warnings = []
   const load = (debug = false) => {
     put('locale.yaml', messages)
