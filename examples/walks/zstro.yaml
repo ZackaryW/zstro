@@ -1,5 +1,5 @@
 version: 1
-title: City walks
+title: "{siteTitle}"
 sources: [src]
 localization:
   default: en

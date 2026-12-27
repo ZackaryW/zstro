@@ -71,7 +71,7 @@ Start with [City walks](examples/walks). Keep a single module tree for all langu
 
 ```yaml
 version: 1
-title: City walks
+title: "{siteTitle}"
 sources: [src]
 localization:
   default: en
@@ -91,3 +91,40 @@ Before enabling localization, rename any collection item called `locale.yaml` an
 npm run build
 node dist/cli.js check examples/walks
 ```
+
+### Reuse a phrase in two modules
+
+In the shared `locale.yaml`, a phrase can refer to another key.
+
+```yaml
+en:
+  siteTitle: City walks
+  venue: the museum
+  heading: "Visit {venue}"
+  harbor: The harbor
+  ui.languageMenu: Choose language
+fr:
+  siteTitle: Balades en ville
+  venue: le musée
+  heading: "Visiter {venue}"
+  harbor: Le port
+  ui.languageMenu: Choisir la langue
+```
+
+Use `title: "{heading}"` in both modules’ `data.yaml` files and `title: "{harbor}"` in `src/[gallery]/harbor.yaml`. Override just the venue in `src/[gallery]/locale.yaml`.
+
+```yaml
+en: { venue: the waterfront }
+fr: { venue: les quais }
+```
+
+| Language | Welcome | Gallery | Gallery item |
+| --- | --- | --- | --- |
+| English | Visit the museum | Visit the waterfront | The harbor |
+| French | Visiter le musée | Visiter les quais | Le port |
+
+References work inside lists and mappings too. Use letters, digits, underscores, hyphens and dots in keys. Dots are literal. Write `{{heading}}` to display `{heading}`. Messages are plain text.
+
+Each reference checks the module, then the shared dictionary in the requested language. The same order applies in the default language if both miss. Child modules have their own scope. The site title and framework controls use only the shared file.
+
+Remove French `harbor` from the sample and run `node dist/cli.js check examples/walks`. The check succeeds and reports where French will display “The harbor”. A missing term inside a French phrase replaces just that term. If a whole phrase falls back to English, its terms resolve in English too. Remove the English key as well and the command fails. Cycles also fail. Restore both keys before continuing.
