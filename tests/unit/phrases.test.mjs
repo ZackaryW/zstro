@@ -125,6 +125,21 @@ test('reject cycles across scopes, invalid defaults and excessive expansion', t 
   assert.throws(load, /limit|excessive/i)
 })
 
+test('cached references still count towards expansion depth', t => {
+  const { messages, load } = walks(t)
+  for (let i = 0; i < 64; i++) messages.fr['k' + i] = '{k' + (i + 1) + '}'
+  messages.fr.k64 = 'x'
+  messages.fr.harbor = '{k2}{k1}'
+  assert.throws(load, /depth limit/)
+})
+
+test('trailing literals count towards expanded output size', t => {
+  const { messages, put, load } = walks(t)
+  put('src/[gallery]/harbor.yaml', { title: '{harbor}!' })
+  messages.fr.harbor = 'x'.repeat(1_000_000)
+  assert.throws(load, /expansion limit/)
+})
+
 test('check inspects non-default languages and returns nonzero for a broken chain', t => {
   const { root, put, messages } = walks(t)
   const check = () => {

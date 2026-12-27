@@ -48,7 +48,7 @@ test('normalize tags, keep declaration order and reserve only the dictionary in 
 test('reject invalid declarations before reading dictionaries', t => {
   const { config, load } = site(t)
   for (const [update, reason] of [
-    [c => c.default = 'fr', /default/i],
+    [c => c.default = 'fr', /default.*fr/i],
     [c => c.locales = {}, /locales/i],
     [c => c.locales['pt-BR'] = { label: 'Duplicate' }, /duplicate/i],
     [c => c.locales.pt_br = { label: 'Invalid' }, /pt_br/],
@@ -63,7 +63,7 @@ test('reject invalid declarations before reading dictionaries', t => {
     config.localization = original
   }
   config.lang = 'en'
-  assert.throws(load, /lang.*default/i)
+  assert.throws(load, /lang.*en.*default.*pt-BR/i)
 })
 
 test('require a regular shared file and flat dictionaries for declared languages', t => {
