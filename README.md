@@ -127,4 +127,29 @@ References work inside lists and mappings too. Use letters, digits, underscores,
 
 Each reference checks the module, then the shared dictionary in the requested language. The same order applies in the default language if both miss. Child modules have their own scope. The site title and framework controls use only the shared file.
 
-Remove French `harbor` from the sample and run `node dist/cli.js check examples/walks`. The check succeeds and reports where French will display “The harbor”. A missing term inside a French phrase replaces just that term. If a whole phrase falls back to English, its terms resolve in English too. Remove the English key as well and the command fails. Cycles also fail. Restore both keys before continuing.
+Remove French `harbor` from the sample and run `node dist/cli.js check examples/walks`. The check succeeds and reports where French will display “The harbor”. A missing term inside a French phrase replaces just that term. If a whole phrase falls back to English, its terms resolve in English too. Remove the English key as well and the command fails. Cycles also fail. Keep references within 64 levels and expanded fields within one million characters. Restore both keys before continuing.
+
+### Publish localized pages
+
+Publishing a second language adds a lowercase prefix to every page, including the default language. With Astro’s `base: '/guide/'`, the English and French galleries are at `/guide/en/gallery/` and `/guide/fr/gallery/`. Both use the same `#gallery.harbor` anchor. A regional tag such as `pt-BR` gives you `/guide/pt-br/` with `lang="pt-BR"`.
+
+The entry page at `/guide/` links to each homepage. With JavaScript it keeps the query and fragment and chooses an exact browser language, then a matching base language, then the configured default. Direct localized links always win. A single language keeps the original unprefixed paths. When adding languages, redirect old child URLs to their prefixed equivalents or keep those URLs with your own Astro routes.
+
+### Choose a language in a host page
+
+With `zstro({ routes: false })`, Zstro supplies the plans and views. Your host owns the URLs, layout and language selection. For example, render the French welcome card at `/visite/` by saving this page as `src/pages/visite.astro`.
+
+```astro
+---
+import { plans, templates } from 'virtual:zstro'
+const site = plans.fr
+const welcome = site.modules.welcome
+const Card = templates.welcome.card
+---
+<html lang={site.lang}>
+  <head><title>{site.title}</title></head>
+  <body><Card module={welcome} data={welcome.data} images={welcome.images} /></body>
+</html>
+```
+
+The existing `plan` export still selects the default language. Use canonical tags such as `plans['pt-BR']` to access other languages. Each plan uses the same templates and image URLs.
