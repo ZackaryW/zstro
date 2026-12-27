@@ -155,9 +155,9 @@ With two or more languages, automatic pages keep the site title, section links a
 
 Supply `ui.languageMenu` in the shared `locale.yaml` for the selector's accessible name. Supply `ui.close` there for the close button on any `std/modal` dialog. For example, use `"Choisir la langue"` and `"Fermer"` in French.
 
-From `/en/gallery/?view=grid#gallery.harbor`, choose **Français** to open `/fr/gallery/?view=grid#gallery.harbor`. The links work without JavaScript and lead to the same page in the chosen language. JavaScript carries over the query and matching section or item fragment.
+From `/en/gallery/?view=grid#gallery.harbor`, choose **Français** to open `/fr/gallery/?view=grid#gallery.harbor`. The links work without JavaScript and lead to the same page in the chosen language. JavaScript carries over the query and matching section or item fragment. On small screens without scripts, the section links scroll horizontally within the bar.
 
-With `routes: false`, place the selector wherever you want it. Pass the active plan and your own page URLs keyed by language tag. This French page offers an English version at `/walks/` without adding a site header.
+With `routes: false`, you can omit `ui.languageMenu` if the host supplies its own navigation. To use the built-in selector, include that key and place the component wherever you want it. Pass the active plan and your own page URLs keyed by language tag. This French page offers an English version at `/walks/` without adding a site header.
 
 ```astro
 ---
@@ -169,7 +169,17 @@ const urls = { en: '/walks/', fr: '/balades/' }
 <LanguageSelector plan={plans.fr} urls={urls} />
 ```
 
+### Inspect missing translations
+
+In this checkout, remove the French `harbor` entry from `examples/walks/locale.yaml` and run `node dist/cli.js dev examples/walks`. On `/fr/gallery/` the card displays **The harbor** in red. Hover over, focus or tap the warning symbol to see which translation is missing (`fr`), which language supplied it (`en`) and where it was used (`title` in `src/[gallery]/harbor.yaml`). Escape dismisses the explanation and keeps focus on the warning. Restore the translation and the warning disappears on reload.
+
+The warning also shows the chain of keys for a missing term inside a phrase. For an image description or accessible label, look beside the image or control. A custom view gets a warning at the edge of the affected part.
+
+For a static preview, run `node dist/cli.js build examples/walks --debug`. Installed projects can use `npx zstro build --debug` or `zstro({ debug: true })`. With `routes: false`, hosts can read `warnings` on the plan, module or item in development and debug builds. Each affected field maps to a list of messages.
+
+Before publishing, rebuild without `--debug` or remove the integration’s `debug` option. For the sample, run `node dist/cli.js build examples/walks`. The normal build still reports missing translations and displays fallback text. It omits warning controls, diagnostic scripts, styles and source paths.
+
 ## Verify
 
 - `npm test` builds the package and checks discovery, validation, translation and route helpers.
-- `npm run test:integration` installs the tarball into temporary projects and runs local Chrome. It covers the garden, localized pages, language switching and host-controlled routes. The fixtures are self-contained.
+- `npm run test:integration` installs the tarball into temporary projects and runs local Chrome. It covers the garden, localized pages, language switching, debug warnings and host-controlled routes. The fixtures are self-contained.
