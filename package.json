@@ -28,7 +28,7 @@
     "prepack": "npm run build",
     "test": "npm run build && node --test tests/unit/*.test.mjs",
     "test:integration": "npm run build && node --test tests/integration/*.test.mjs",
-    "demo": "npm run build && node dist/cli.js dev examples/gallery"
+    "demo": "npm run build && node scripts/demo.mjs"
   },
   "dependencies": {
     "astro": "7.3.2",

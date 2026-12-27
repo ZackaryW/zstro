@@ -1,0 +1,26 @@
+import { spawnSync } from 'node:child_process'
+
+const usage = 'Usage: npm run demo -- [gallery|walks] [--port 4321] [--debug]'
+
+export function demoArgs(args) {
+  const named = args.length > 0 && !args[0].startsWith('-')
+  const name = named ? args[0] : 'gallery'
+  if (name !== 'gallery' && name !== 'walks') throw Error(`Unknown demo "${name}". ${usage}`)
+  return ['dev', 'examples/' + name, ...args.slice(named ? 1 : 0)]
+}
+
+if (process.argv[1] === import.meta.filename) {
+  const args = process.argv.slice(2)
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log(usage)
+  } else {
+    try {
+      const result = spawnSync(process.execPath, ['dist/cli.js', ...demoArgs(args)], { stdio: 'inherit' })
+      if (result.error) throw result.error
+      process.exitCode = result.status ?? 1
+    } catch (error) {
+      console.error(error.message)
+      process.exitCode = 1
+    }
+  }
+}
