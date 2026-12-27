@@ -1,0 +1,17 @@
+---
+const { label } = Astro.props
+---
+<zstro-modal>
+  <details>
+    <summary data-zstro-part="card"><slot name="card" /></summary>
+    <article data-zstro-part="body"><slot /></article>
+  </details>
+  <dialog aria-label={label}>
+    <form method="dialog">
+      <button aria-label="Close" autofocus>×</button>
+    </form>
+  </dialog>
+</zstro-modal>
+<script>
+  import '../runtime/modal.js'
+</script>

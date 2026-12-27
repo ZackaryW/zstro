@@ -1,0 +1,15 @@
+---
+import { title, type ViewProps } from './site.js'
+
+const { module: mod, data }: ViewProps = Astro.props
+---
+{mod.items.length > 0 && (
+  <header class="zs-intro">
+    {typeof data.eyebrow === 'string' && <span class="zs-eyebrow">{data.eyebrow}</span>}
+    <h2>{title(mod)}</h2>
+    {typeof data.description === 'string' && <p>{data.description}</p>}
+  </header>
+)}
+<div class:list={['zs-index', { 'zs-carousel': mod.template === 'std/carousel' }]}>
+  <slot />
+</div>

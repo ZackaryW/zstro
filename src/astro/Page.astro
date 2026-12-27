@@ -1,0 +1,43 @@
+---
+import { plan } from 'virtual:zstro'
+import type { SitePlan } from '../core/index.js'
+import { slug, title } from '../std/site.js'
+import '../std/site.css'
+import Module from './Module.astro'
+
+export function getStaticPaths() {
+  const site: SitePlan = plan
+  const children = Object.values(site.modules).filter(mod => mod.parent !== null)
+  return [
+    { params: { slug: undefined }, props: { ids: site.roots } },
+    ...children.map(mod => ({ params: { slug: slug(site, mod) }, props: { ids: [mod.id] } })),
+  ]
+}
+
+const site: SitePlan = plan
+const ids: string[] = Astro.props.ids
+const current = Astro.params.slug ? site.modules[ids[0]] : undefined
+const parent = current?.parent ? site.modules[current.parent] : undefined
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+const back = parent && (parent.parent ? base + slug(site, parent) + '/' : base + '#' + parent.id)
+---
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{current ? title(current) + ' — ' + site.title : site.title}</title>
+  </head>
+  <body class="zstro">
+    <header class="zs-header">
+      <h1><a href={base}>{site.title}</a></h1>
+      <nav>
+        {site.roots.map(id => <a href={(current ? base : '') + '#' + id}>{title(site.modules[id])}</a>)}
+      </nav>
+    </header>
+    <main>
+      {parent && <a class="zs-back" href={back}><span aria-hidden="true">←</span> {title(parent)}</a>}
+      {ids.map(id => <Module module={site.modules[id]} base={base} />)}
+    </main>
+  </body>
+</html>

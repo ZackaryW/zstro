@@ -1,0 +1,145 @@
+/* Keep site-level and module-level overrides independent of import order. */
+@layer zstro {
+  .zstro {
+    --ink: #193b32;
+    --muted: #4a6459;
+    --paper: #fbfbf6;
+    --tint: #e9efe4;
+    --rule: #cbd6c8;
+    --display: Georgia, 'Times New Roman', serif;
+    --gap: clamp(1.25rem, 4vw, 4rem);
+    max-width: 76rem;
+    margin: auto;
+    padding: 0 var(--gap) var(--gap);
+    color: var(--ink);
+    background: var(--paper);
+    font: 1rem/1.6 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+  }
+  .zstro :where(a) { color: inherit; text-underline-offset: .2em }
+  .zstro :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px }
+  .zstro :where(h1, h2, h3, p) { margin: 0 }
+  .zstro :where(h2, h3) { font: 400 clamp(2.1rem, 4vw, 3.7rem)/1.07 var(--display); letter-spacing: -.035em; text-wrap: balance }
+  .zstro p { max-width: 65ch; color: var(--muted); white-space: pre-line }
+  .zstro img { display: block; width: 100%; height: auto; border-radius: .75rem }
+  .zs-header, .zs-header nav, .zs-children {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem 1.6rem;
+  }
+  .zs-header { justify-content: space-between; padding-block: 1.25rem; border-bottom: 1px solid var(--rule) }
+  .zs-header h1 { font: 600 1.5rem/1.2 var(--display); letter-spacing: -.03em }
+  .zs-header nav, .zs-back, .zs-children { font-size: .92rem; font-weight: 550 }
+  .zs-header a, .zs-back, .zs-children a { text-decoration: none }
+  .zs-header a:hover, .zs-back:hover, .zs-children a:hover { text-decoration: underline }
+  .zs-children { padding-top: 1.5rem }
+  .zs-children span, .zs-action span { margin-inline-start: .5rem }
+  .zs-back { display: inline-block; margin-top: 1.5rem }
+
+  [data-zstro-module] { padding-block: var(--gap) }
+  [data-zstro-module] + [data-zstro-module] { border-top: 1px solid var(--rule) }
+  .zs-copy, .zs-intro { display: grid; justify-items: start; gap: 1rem }
+  .zs-intro { margin-bottom: 2rem }
+  .zs-eyebrow {
+    font: 650 .76rem/1.5 system-ui, sans-serif;
+    color: var(--muted);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .zs-lead, .zs-intro p { font-size: clamp(1rem, 1.4vw, 1.23rem) }
+  .zs-content { display: grid; align-items: center; gap: var(--gap) }
+  .zs-hero h2 { font-size: clamp(2.75rem, 6vw, 5.6rem); line-height: 1 }
+  .zs-media { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem }
+  .zs-media img:first-child { grid-column: 1 / -1 }
+  .zs-hero .zs-media img:first-child { aspect-ratio: 5 / 4; object-fit: cover }
+  @media (min-width: 48rem) {
+    .zs-illustrated { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    /* Align the section links with the copy beside the hero image. */
+    [data-zstro-template="std/hero"]:has(.zs-hero.zs-illustrated):has(.zs-children) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--gap);
+      > article, .zs-hero { display: contents }
+      .zs-copy { align-self: end }
+      .zs-media { grid-area: 1 / 2 / 3; align-self: center }
+      .zs-children { align-self: start }
+    }
+  }
+  .zs-action { margin-top: .75rem }
+  .zs-action, [data-zstro-template="std/hero"] .zs-children a {
+    padding: .8rem 1.35rem;
+    border-radius: 2rem;
+    color: var(--paper);
+    background: var(--ink);
+    font-weight: 550;
+    text-decoration: none;
+  }
+  .zs-action:hover, [data-zstro-template="std/hero"] .zs-children a:hover { background: var(--muted) }
+  [data-zstro-template="std/contact"] .zs-content { background: var(--tint); padding: var(--gap); border-radius: .75rem }
+
+  .zs-index { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem }
+  .zs-carousel {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(85%, 22rem);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: .5rem .5rem 1rem;
+  }
+  .zs-carousel > * { scroll-snap-align: start; scroll-margin: .5rem }
+  [data-zstro-part="card"] { text-decoration: none }
+  .zs-preview {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--tint);
+    border-radius: .75rem;
+    overflow: hidden;
+  }
+  .zs-preview img { aspect-ratio: 3 / 2; object-fit: cover; border-radius: 0 }
+  .zs-caption { position: relative; display: grid; gap: .65rem; padding: 1.35rem; padding-inline-end: 3.5rem }
+  .zs-caption::after {
+    content: "↓" / "";
+    position: absolute;
+    top: 1.35rem;
+    inset-inline-end: 1.35rem;
+    font: 1.5rem/1 system-ui;
+  }
+  zstro-modal .zs-caption::after { content: "+" / "" }
+  zstro-modal details[open] .zs-caption::after { content: "−" / "" }
+  .zs-caption strong { font: 400 1.75rem/1.1 var(--display) }
+  .zs-preview:hover strong { text-decoration: underline; text-underline-offset: .15em }
+  article[data-zstro-part="body"][id] {
+    border-top: 1px solid var(--rule);
+    margin-top: var(--gap);
+    padding-top: var(--gap);
+  }
+  zstro-modal { display: block }
+  zstro-modal summary { list-style: none; cursor: pointer }
+  zstro-modal summary::-webkit-details-marker { display: none }
+  zstro-modal details[open] article { margin-top: 1rem }
+  zstro-modal dialog {
+    width: min(48rem, 85vw);
+    max-height: 80dvh;
+    color: inherit;
+    background: var(--paper);
+    border: 0;
+    border-radius: 1rem;
+    padding: 0;
+    overscroll-behavior: contain;
+  }
+  zstro-modal dialog::backdrop { background: #10251ecc }
+  zstro-modal dialog article { padding: 0 var(--gap) var(--gap) }
+  zstro-modal dialog > form { display: flex; justify-content: end; padding: 1rem; position: sticky; top: 0 }
+  zstro-modal dialog > form > button {
+    cursor: pointer;
+    color: var(--ink);
+    background: var(--tint);
+    font-size: 1.6rem;
+    border-radius: 50%;
+    border: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
