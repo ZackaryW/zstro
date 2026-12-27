@@ -60,11 +60,6 @@ export default defineConfig({ integrations: [zstro()] })
 
 For a host that already owns routing, use `zstro({ routes: false })`. Import `{ plan, templates }` from `virtual:zstro` in Astro frontmatter. Use `plan.roots` and each module’s `children` to compose the layout. Render `templates[id].card` with the props your view expects. For scripts outside Astro, `loadSite(root)` from `zstro/core` returns the same validated structure with filesystem paths.
 
-## Verify
-
-- `npm test` builds the package and runs the discovery and validation tests.
-- `npm run test:integration` installs the packed package into temporary projects. It checks the standalone garden in local Chrome and builds an Astro site that owns its routes. Both examples use only files in this repository.
-
 ## Publish in more than one language
 
 Start with [City walks](examples/walks). Keep a single module tree for all languages. In `zstro.yaml`, list the languages in display order and choose a default.
@@ -152,4 +147,29 @@ const Card = templates.welcome.card
 </html>
 ```
 
-The existing `plan` export still selects the default language. Use canonical tags such as `plans['pt-BR']` to access other languages. Each plan uses the same templates and image URLs.
+The existing `plan` export still selects the default language. Use canonical tags such as `plans['pt-BR']` to access other languages. Each plan uses the same templates and image URLs. Outside Astro, import `loadSitePlans` from `zstro/core` and call `const { plan, plans } = loadSitePlans(root)` to get the same languages with local media paths.
+
+### Switch languages
+
+With two or more languages, automatic pages keep the site title, section links and current language in a fixed header. The selector shows the active `shortLabel` (or `label` when omitted). Open it to see the full labels in declaration order. Escape closes the list and returns focus to the control.
+
+Supply `ui.languageMenu` in the shared `locale.yaml` for the selector's accessible name. Supply `ui.close` there for the close button on any `std/modal` dialog. For example, use `"Choisir la langue"` and `"Fermer"` in French.
+
+From `/en/gallery/?view=grid#gallery.harbor`, choose **Français** to open `/fr/gallery/?view=grid#gallery.harbor`. The links work without JavaScript and lead to the same page in the chosen language. JavaScript carries over the query and matching section or item fragment.
+
+With `routes: false`, place the selector wherever you want it. Pass the active plan and your own page URLs keyed by language tag. This French page offers an English version at `/walks/` without adding a site header.
+
+```astro
+---
+import { plans } from 'virtual:zstro'
+import LanguageSelector from 'zstro/LanguageSelector.astro'
+
+const urls = { en: '/walks/', fr: '/balades/' }
+---
+<LanguageSelector plan={plans.fr} urls={urls} />
+```
+
+## Verify
+
+- `npm test` builds the package and checks discovery, validation, translation and route helpers.
+- `npm run test:integration` installs the tarball into temporary projects and runs local Chrome. It covers the garden, localized pages, language switching and host-controlled routes. The fixtures are self-contained.
