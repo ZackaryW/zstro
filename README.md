@@ -64,3 +64,30 @@ For a host that already owns routing, use `zstro({ routes: false })`. Import `{ 
 
 - `npm test` builds the package and runs the discovery and validation tests.
 - `npm run test:integration` installs the packed package into temporary projects. It checks the standalone garden in local Chrome and builds an Astro site that owns its routes. Both examples use only files in this repository.
+
+## Publish in more than one language
+
+Start with [City walks](examples/walks). Keep a single module tree for all languages. In `zstro.yaml`, list the languages in display order and choose a default.
+
+```yaml
+version: 1
+title: City walks
+sources: [src]
+localization:
+  default: en
+  locales:
+    en: { label: English, shortLabel: EN }
+    fr: { label: Français, shortLabel: FR }
+modules:
+  welcome: std/hero
+  gallery: { template: std/gallery, parent: welcome }
+```
+
+Put a shared `locale.yaml` beside `zstro.yaml`. Each language contains a flat mapping of keys to strings. An optional `src/[gallery]/locale.yaml` can override wording for every item in that collection. A regular module can use `src/welcome/locale.yaml`. For numbered records like `notes_1` and `notes_2`, put the dictionary in `notes/locale.yaml`. Use one dictionary per module across all sources.
+
+Before enabling localization, rename any collection item called `locale.yaml` and its matching media. The name is reserved for the dictionary when localization is enabled. Existing sites can keep `lang` on its own. If both settings are present, `lang` must agree with the default.
+
+```sh
+npm run build
+node dist/cli.js check examples/walks
+```

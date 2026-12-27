@@ -1,0 +1,14 @@
+en:
+  siteTitle: City walks
+  venue: the museum
+  heading: "Visit {venue}"
+  harbor: The harbor
+  ui.languageMenu: Choose language
+  ui.close: Close
+fr:
+  siteTitle: Balades en ville
+  venue: le musée
+  heading: "Visiter {venue}"
+  harbor: Le port
+  ui.languageMenu: Choisir la langue
+  ui.close: Fermer

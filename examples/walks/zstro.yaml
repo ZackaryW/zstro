@@ -1,0 +1,11 @@
+version: 1
+title: City walks
+sources: [src]
+localization:
+  default: en
+  locales:
+    en: { label: English, shortLabel: EN }
+    fr: { label: Français, shortLabel: FR }
+modules:
+  welcome: std/hero
+  gallery: { template: std/gallery, parent: welcome }
