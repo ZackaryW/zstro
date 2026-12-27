@@ -9,9 +9,17 @@ Use Node.js 24 or newer. Run `npm ci` once in this checkout, then choose a demo.
 | Command | Demo |
 | --- | --- |
 | `npm run demo` or `npm run demo -- gallery` | [Kitchen garden](examples/gallery) |
-| `npm run demo -- walks` | [City walks](examples/walks) in English and French |
+| `npm run demo -- walks` | [City walks](examples/walks) in English, French and Brazilian Portuguese |
 
-Open the printed address. In the garden, follow **Plant guide** and select a crop. In City walks, open the gallery and switch languages to see the same item in French.
+**Kitchen garden** · Open **Plant guide**, filter six crops by light and choose **Cherry tomato**. Compare the flower and fruit in its album, then open the care guide at `/plants/care/`. Back on the homepage, open any of the three questions at the potting bench.
+
+- The [site declaration](examples/gallery/zstro.yaml) combines two sources. The [seasonal crops](examples/gallery/season) join the [main collection](examples/gallery/src/%5Bplants%5D). Try changing `sources` to `[src]` in a copy. The guide drops from six crops to four. The filters and counts come from the remaining items.
+- [Plant views](examples/gallery/src/mod_plants) customize the index, card and body independently. [Scoped styles](examples/gallery/src/styling_plants) belong to the guide. Remove those two folders in a copy to try the standard gallery with the same records.
+
+**City walks** · Open **Visit the waterfront** and scroll through four stops in the fictional town of Bellavista. Select **The harbor**, switch to French and check that `#gallery.harbor` stays in the address. Follow the route map to another stop and open the travel tips on the homepage.
+
+- [Shared translations](examples/walks/locale.yaml) and the [gallery dictionary](examples/walks/src/%5Bgallery%5D/locale.yaml) reuse a sentence with different destinations.
+- The [map view](examples/walks/src/mod_map) draws a route through the coordinates in [map data](examples/walks/src/map/data.yaml). Open `/pt-br/gallery/map/` and select a pin to visit its stop. Try editing `market.time` under `pt-BR` in the shared dictionary. The map and carousel both use that value.
 
 Pass options after the demo name. For example, `npm run demo -- walks --port 4322` runs City walks on port 4322.
 
@@ -27,30 +35,31 @@ The static site lands in `examples/gallery/dist/`. To use the CLI in another pro
 
 ## Declare the site
 
-Start with `zstro.yaml` and a `src/` directory. This example works with just YAML and images.
+The garden declares its page structure in `zstro.yaml`. Zstro discovers content in both listed folders. The same declaration works with just YAML and images.
 
 ```yaml
 version: 1
 title: The kitchen garden
-sources: [src]
+lang: en
+sources: [src, season]
 modules:
   introduction: std/hero
-  plants:
-    template: std/gallery
-    parent: introduction
+  plants: { template: std/gallery, parent: introduction }
+  care: { template: std/article, parent: plants }
   notes: std/modal
   contact: std/contact
 ```
 
-A module with a missing or null parent is a section on the homepage. Declaration order controls the sequence of sections and child links. The introduction links to `/plants/`. A child of plants named care would appear at `/plants/care/`. Module names are independent of templates.
+A module with a missing or null parent is a section on the homepage. Declaration order controls the sequence of sections and child links. The introduction links to `/plants/`. Its care guide lives at `/plants/care/`. Module names are independent of templates.
 
 | Inside a source folder | Effect |
 | --- | --- |
 | `introduction/data.yaml` | Set fields such as `title`, `eyebrow`, `description` and `body`. Place images alongside. |
 | `[plants]/data.yaml` | Title and description for the collection. |
-| `[plants]/lettuce.yaml`, `[plants]/lettuce.jpg` | One item with a cover. The card links to `#plants.lettuce`. Put more photos in `[plants]/lettuce/`. |
+| `[plants]/lettuce.yaml`, `[plants]/lettuce.svg` | One item with a cover. The card links to `#plants.lettuce`. |
+| `[plants]/tomato/` inside `season` | Add an album to the tomato record. The matching cover comes first, followed by the images in filename order. |
 | `notes_1/data.yaml`, `notes_2/data.yaml` | Explicit numbered items within notes, ordered numerically. |
-| `mod_plants/body.astro` | Replace the item body. The standard index and cards stay in use. |
+| `mod_plants/index.astro`, `card.astro`, `body.astro` | The index filters crops by sunlight, the card previews each crop and the body shows planting advice. Remove one file to restore its standard view. |
 | `styling_global/*.css` | Site-wide rules. |
 | `styling_plants/*.css` | Rules scoped to the plants section. Use `:scope` for the section itself. |
 | `plants_mobile/` | Reserved placeholder. Its contents have no effect in this release. |
@@ -84,9 +93,12 @@ localization:
   locales:
     en: { label: English, shortLabel: EN }
     fr: { label: Français, shortLabel: FR }
+    pt-BR: { label: Português (Brasil), shortLabel: PT }
 modules:
   welcome: std/hero
-  gallery: { template: std/gallery, parent: welcome }
+  gallery: { template: std/carousel, parent: welcome }
+  map: { template: local, parent: gallery }
+  tips: std/modal
 ```
 
 Put a shared `locale.yaml` beside `zstro.yaml`. Each language contains a flat mapping of keys to strings. An optional `src/[gallery]/locale.yaml` can override wording for every item in that collection. A regular module can use `src/welcome/locale.yaml`. For numbered records like `notes_1` and `notes_2`, put the dictionary in `notes/locale.yaml`. Use one dictionary per module across all sources.
@@ -100,7 +112,7 @@ node dist/cli.js check examples/walks
 
 ### Reuse a phrase in two modules
 
-In the shared `locale.yaml`, a phrase can refer to another key.
+A phrase can refer to another key. This excerpt from the shared `locale.yaml` shows two languages.
 
 ```yaml
 en:
@@ -117,7 +129,7 @@ fr:
   ui.languageMenu: Choisir la langue
 ```
 
-Use `title: "{heading}"` in both modules’ `data.yaml` files and `title: "{harbor}"` in `src/[gallery]/harbor.yaml`. Override just the venue in `src/[gallery]/locale.yaml`.
+Use `title: "{heading}"` in both modules’ `data.yaml` files and `title: "{harbor}"` in `src/[gallery]/harbor.yaml`. The gallery overrides the venue in `src/[gallery]/locale.yaml`. These are the relevant entries.
 
 ```yaml
 en: { venue: the waterfront }
