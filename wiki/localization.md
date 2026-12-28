@@ -103,3 +103,7 @@ For a static preview, run `node dist/cli.js build examples/walks --debug`. Insta
 Before publishing, rebuild without `--debug` or remove the integration’s `debug` option. For the sample, run `node dist/cli.js build examples/walks`. The normal build still reports missing translations and displays fallback text. It omits warning controls, diagnostic scripts, styles and source paths.
 
 To find the same warning from a script or coding agent, see the [JSON diagnostic examples](cli.md#missing-translation).
+
+## Retry a deferred section
+
+For automatic pages with lazy modules, add `ui.retry` to your global dictionary. Use a short action such as `Retry` in English and `Réessayer` in French. The button appears when a section fails to load. Normal translation fallback rules apply. Sites that keep all sections inline need no new label. Sites without localization use `Retry`.

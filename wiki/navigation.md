@@ -118,3 +118,5 @@ modules:
 Under base `/tour/` the French page keeps `/tour/fr/guide/#stops.%E6%B8%AF~2` for the item `港 2`. Its static resource lives under `/tour/_zstro/modules/` with a build-specific address. Link to the stable item address when sharing a stop.
 
 To check the fallback, disable JavaScript and open an item link. Follow the highlighted item's native link to its standalone HTML, then use the return link to reach the guide. Subsequent sections stay available by keyboard. Deploy the generated resources with the page. Rebuild with eager modules if readers need every body in the initial document.
+
+With scripting enabled, a direct URL requests its section first. Scroll toward another section to load it and back to reuse it. Late responses keep your place. A failed download leaves the ordinary links available and offers a [localized retry button](localization.md#retry-a-deferred-section). Navigate elsewhere at any time, even while a download is pending. Restoring a link or changing language retains its item destination.
