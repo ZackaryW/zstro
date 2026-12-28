@@ -42,13 +42,13 @@ export function install(name) {
   return root
 }
 
-export async function startDev(root, cli) {
+export async function startDev(root, cli, args = []) {
   const probe = createProbe().listen(0, '127.0.0.1')
   await once(probe, 'listening')
   const port = probe.address().port
   probe.close()
   await once(probe, 'close')
-  const child = spawn(process.execPath, [cli, 'dev', '--port', String(port)], {
+  const child = spawn(process.execPath, [cli, 'dev', '--port', String(port), ...args], {
     cwd: root, env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
   })
   const url = 'http://127.0.0.1:' + port
