@@ -62,4 +62,4 @@ Deploy the contents of `dist/` to a static host. To edit the site, [organize you
 Run these checks from the framework repository.
 
 - `npm test` builds the package and checks discovery, validation, translation and route helpers.
-- `npm run test:integration` installs the tarball into temporary projects and runs local Chrome. It covers the garden, localized pages, language switching, debug warnings and host-controlled routes. The fixtures are self-contained.
+- `npm run test:integration` installs the tarball into temporary projects and runs local Chrome. Up to three test files run together so simultaneous installs and builds leave room for the preview server. The suite covers both demos, localization, deferred sections, host-controlled routes, content submissions and workflow installation.
