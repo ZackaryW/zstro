@@ -148,7 +148,7 @@ modules:
   contact: std/contact
 ```
 
-A module with a missing or null parent is a section on the homepage. Declaration order controls the sequence of sections and child links. The introduction links to `/plants/`. Its care guide lives at `/plants/care/`. Module names are independent of templates.
+A module with a missing or null parent is a section on the homepage. Declaration order controls section order. Introduction opens `/introduction/` with Plants as its only section. Plants opens `/introduction/plants/` with Care as its only section. Module names are independent of templates.
 
 | Inside a source folder | Effect |
 | --- | --- |
@@ -161,6 +161,47 @@ A module with a missing or null parent is a section on the homepage. Declaration
 | `styling_global/*.css` | Site-wide rules. |
 | `styling_plants/*.css` | Rules scoped to the plants section. Use `:scope` for the section itself. |
 | `plants_mobile/` | Reserved placeholder. Its contents have no effect in this release. |
+
+### Open a guide in the middle
+
+Each parent opens one scrolling document. Its direct children appear in declaration order. Try this `zstro.yaml` with an empty `src/` directory.
+
+```yaml
+version: 1
+sources: [src]
+modules:
+  welcome: std/hero
+  guide:
+    template: std/article
+    entry: stops
+    links: [overview, stops, tips]
+  overview: { template: std/article, parent: guide }
+  stops: { template: std/gallery, parent: guide }
+  tips: { template: std/modal, parent: guide }
+  map: { template: std/article, parent: stops }
+  contact: { template: std/contact, links: [stops] }
+```
+
+| Document | Sections in order | Where a section opens its children |
+| --- | --- | --- |
+| `/` | welcome, guide, contact | Guide opens `/guide/#stops` |
+| `/guide/` | overview, stops, tips | Stops opens `/guide/stops/` |
+| `/guide/stops/` | map | Map has no children |
+
+Set `entry` to one direct child. Leave it out to start at the top. The `links` list can point to any module by ID, even in another branch. For example, the link from Contact to Stops lands on `/guide/#stops`. Only the primary action on Stops opens the map document. Unknown targets, repeated links and an entry outside the direct children fail validation.
+
+Inspect the site with `npx zstro inspect --json`. The `modules.guide.navigation` object describes its location and destinations before the deployment base and locale prefixes.
+
+```json
+{
+  "section": "/#guide",
+  "open": "/guide/#stops",
+  "entry": "stops",
+  "links": ["overview", "stops", "tips"]
+}
+```
+
+Leaves have `open: null`. Modules without an entry or explicit links report `entry: null` and `links: []`.
 
 ### Customize a template
 
