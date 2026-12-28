@@ -58,6 +58,14 @@ function collection(dir: string, files: ReturnType<typeof entries>, module: stri
 }
 
 function order(a: Item, b: Item) {
+  const left = a.data.order
+  const right = b.data.order
+  if (left !== right) {
+    if (typeof left !== 'number') return 1
+    if (typeof right !== 'number') return -1
+    return left - right
+  }
+
   const numericA = /^\d+$/.test(a.id)
   const numericB = /^\d+$/.test(b.id)
   if (numericA && numericB) {
@@ -155,7 +163,6 @@ export function discover(plan: SitePlan, read: ReadData, catalogs?: Catalogs, or
     }
     const origin = origins?.get(mod.id)
     if (origin) origin.file = paths.get(mod)
-    mod.items.sort(order)
     const seen = new Set<string>()
     for (const item of mod.items) {
       if (seen.has(item.id)) {
@@ -164,9 +171,15 @@ export function discover(plan: SitePlan, read: ReadData, catalogs?: Catalogs, or
           module: mod.id, item: item.id, file: paths.get(item) ?? item.images[0],
         })
       }
+      if (Object.hasOwn(item.data, 'order') && !Number.isSafeInteger(item.data.order)) {
+        throw invalid('Item order must be a safe integer.',
+          { file: paths.get(item), module: mod.id, item: item.id, field: 'order' },
+          `${paths.get(item)}: ${mod.id} item ${item.id} order must be a safe integer`)
+      }
       seen.add(item.id)
       origin?.items.set(item.id, paths.get(item))
     }
+    mod.items.sort(order)
   }
 
   // Targets may live in a later source. Keep the referring record's location.
