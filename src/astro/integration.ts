@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { AstroIntegration } from 'astro'
@@ -22,6 +23,7 @@ export function zstro({ routes = true, debug = false }: ZstroOptions = {}): Astr
         injectTypes({
           filename: 'zstro.d.ts',
           content: `declare module 'virtual:zstro' {
+            export const revision: string
             export const plan: import('zstro/core').SitePlan
             export const plans: Record<string, typeof plan>
             type Component = import('astro').AstroGlobal['self']
@@ -41,7 +43,10 @@ export function zstro({ routes = true, debug = false }: ZstroOptions = {}): Astr
           for (const mod of Object.values(site.plan.modules)) {
             for (const path of mod.styles) scope.set(path.replaceAll('\\', '/'), mod.id)
           }
-          return bindings(site)
+          // A stable dev address allows hot reloads. Production HTML must not
+          // accidentally load a different release's fragments after a deploy.
+          const revision = command === 'dev' ? 'dev' : randomUUID()
+          return `export const revision = "${revision}"\n` + bindings(site)
         }
         let source = compile(initial)
         addWatchFile(join(root, 'zstro.yaml'))

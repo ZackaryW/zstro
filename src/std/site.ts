@@ -1,7 +1,7 @@
 import { destinationModule } from '../core/actions.js'
 import type { Item, SiteModule, SitePlan, Warnings } from '../core/index.js'
 
-function itemAnchor(moduleId: string, itemId: string) {
+export function itemAnchor(moduleId: string, itemId: string) {
   // Module IDs exclude dots. Item IDs exclude ~, so it can stand for a space.
   return moduleId + '.' + itemId.replaceAll(' ', '~')
 }

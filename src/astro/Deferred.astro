@@ -1,0 +1,26 @@
+---
+import type { SiteModule } from '../core/index.js'
+import { itemAnchor, title } from '../std/site.js'
+
+interface Props {
+  module: SiteModule
+  src: string
+}
+const { module: mod, src } = Astro.props
+---
+<section id={mod.id} data-zstro-module={mod.id} data-zstro-template={mod.template} data-zstro-src={src}>
+  <h2><a href={src}>{title(mod)}</a></h2>
+  {mod.template !== 'std/modal' && mod.items.length > 0 && (
+    <ul>
+      {mod.items.map(item => {
+        const id = itemAnchor(mod.id, item.id)
+        return <li><a id={id} href={src + '#' + encodeURIComponent(id)}>{title(item)}</a></li>
+      })}
+    </ul>
+  )}
+</section>
+<style>
+  @media (scripting: enabled) {
+    [data-zstro-src] { min-height: 90svh }
+  }
+</style>

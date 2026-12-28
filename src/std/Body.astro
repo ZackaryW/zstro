@@ -15,6 +15,10 @@ if (target) {
   href = hrefFor(target.module, target.item)
 } else if (typeof data.href === 'string' && /^(https?:\/\/|mailto:|tel:|\/|#|\.\.?\/)/i.test(data.href)) {
   href = data.href
+  if (mod.loading.modules === 'lazy' && hrefFor && /^\.\.?\//.test(href)) {
+    const resolved = new URL(href, new URL(hrefFor(mod.id), Astro.url))
+    href = resolved.pathname + resolved.search + resolved.hash
+  }
 }
 ---
 <div class:list={['zs-content', { 'zs-hero': hero, 'zs-illustrated': images.length > 0 }]}>
