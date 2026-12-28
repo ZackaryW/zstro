@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, symlinkSync } from 'node:fs'
 import test from 'node:test'
 import sharp from 'sharp'
 import { ingest } from '../../dist/ingest/index.js'
@@ -113,4 +113,25 @@ test('existing media-only item and failed final download leave no new files', as
   put('second/[gallery]/clock-tower.webp', cover)
   await assert.rejects(ingest(root, mixed, rejected), /conflict/i)
   assert.equal(rejected.mock.callCount(), 1)
+})
+
+test('recheck the authorized destination after retrieval and before installing any source', async t => {
+  const { root, path } = site(t, { assets })
+  mkdirSync(path('other'))
+  await assert.rejects(ingest(root, { ...sample, images: [remote] }, async () => {
+    renameSync(path('src/[gallery]'), path('original'))
+    symlinkSync(path('other'), path('src/[gallery]'), 'dir')
+    return last
+  }), /symlink|conflict/i)
+  assert.deepEqual(readdirSync(path('other')), [])
+})
+
+test('a new item in another root during download cannot create an ambiguous identity', async t => {
+  const { root, path, put } = site(t, { assets })
+  await assert.rejects(ingest(root, { ...sample, images: [remote] }, async () => {
+    put('second/[gallery]/clock-tower.yaml', 'title: Another item')
+    return last
+  }), /conflict/i)
+  assert.deepEqual(readdirSync(path('src/[gallery]')), [])
+  assert.equal(readFileSync(path('second/[gallery]/clock-tower.yaml'), 'utf8'), 'title: Another item')
 })
