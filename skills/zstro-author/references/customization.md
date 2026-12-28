@@ -12,6 +12,6 @@ For markup or behavior, check the module's `overrides` across all sources. Overr
 | `card.astro` | Section content or item preview. Zstro wraps gallery previews in links and dialog previews in summaries. Avoid nested controls. |
 | `body.astro` | Expanded item details or dialog content. Preserve framework navigation around the body. |
 
-Views receive `module`, localized `data`, and `images` through `Astro.props`. Item views also have `item`, and linked items have `href`. Check for an absent image before using the first one. A fully local module uses `template: local` and requires `card.astro`.
+Views receive `module`, localized `data`, and `images` through `Astro.props`. Item views also have `item`, and linked items have `href`. On automatic pages, use `Astro.props.hrefFor('gallery')` for a section or `Astro.props.hrefFor('gallery', 'harbor')` for a body. These include the current locale and site base. Check for an absent image before using the first one. A fully local module uses `template: local` and requires `card.astro`.
 
 Inspecting a site reads filenames without executing components. Build and exercise any changed view, including keyboard navigation for controls and dismissal of dialogs.

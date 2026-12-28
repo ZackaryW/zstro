@@ -2,7 +2,7 @@
 
 **An agent-first framework for multilingual static sites, built on Astro.**
 
-Define your site once in `zstro.yaml`. You and your coding agent can then add items, images, and translations without editing page code. Zstro builds a vertically scrolling homepage, linked galleries, and navigation for each language. No backend required.
+Define your site once in `zstro.yaml`. You and your coding agent can then add items, images, and translations without editing page code. Each parent opens a scrolling guide with its children in order. Zstro builds the links for every language. No backend required.
 
 [Try the demos](#try-it) · [Compare frameworks](#where-zstro-fits) · [Use the authoring skill](GUIDE.md#author-with-a-coding-agent) · [Read the guide](GUIDE.md)
 
@@ -33,19 +33,19 @@ npm run demo
 
 Open the URL printed in your terminal. In [Kitchen garden](examples/gallery), filter the plant guide by sunlight and open the tomato photo album.
 
-For [City walks](examples/walks), run `npm run demo -- walks`. Open the harbor and switch to French or Brazilian Portuguese. You’ll stay at the same stop.
+For [City walks](examples/walks), run `npm run demo -- walks`. Enter at the waterfront, scroll up for the starting point or down for the walk home. Open the harbor and switch to French or Brazilian Portuguese. You’ll stay at the same stop.
 
 ## From a folder to a gallery
 
-In the [garden’s `zstro.yaml`](examples/gallery/zstro.yaml), `parent` links the homepage introduction to the plant guide at `/plants/`.
+In the [garden’s `zstro.yaml`](examples/gallery/zstro.yaml), `parent` places the gallery in the introduction’s document. `entry` opens it directly at `/introduction/#plants`.
 
 ```yaml
 modules:
-  introduction: std/hero
+  introduction: { template: std/hero, entry: plants }
   plants: { template: std/gallery, parent: introduction }
 ```
 
-In [`src/[plants]/`](examples/gallery/src/%5Bplants%5D), Zstro pairs `lettuce.yaml` with `lettuce.svg` and links the card to `/plants/#plants.lettuce`. Add another pair to list a new plant. Edit the [card component](examples/gallery/src/mod_plants/card.astro) to redesign every card.
+In [`src/[plants]/`](examples/gallery/src/%5Bplants%5D), Zstro pairs `lettuce.yaml` with `lettuce.svg` and links the card to `/introduction/#plants.lettuce`. Add another pair to list a new plant. Edit the [card component](examples/gallery/src/mod_plants/card.astro) to redesign every card.
 
 With the [CLI installed](GUIDE.md#start-your-own-site), run `npx zstro check` and `npx zstro build` locally or in CI. Deploy `dist/` to a static host.
 

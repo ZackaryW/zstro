@@ -89,6 +89,7 @@ On success, look at `roots` for homepage order and `modules` for editable files.
   "template": "std/carousel",
   "parent": "welcome",
   "children": ["map"],
+  "navigation": { "section": "/welcome/#gallery", "open": "/welcome/gallery/#map", "entry": "map", "links": [] },
   "sources": ["src/[gallery]"],
   "file": "src/[gallery]/data.yaml",
   "translations": "src/[gallery]/locale.yaml",
@@ -114,22 +115,22 @@ Try this in a copy of [City walks](examples/walks) with Zstro installed. Provide
 1. Run `npx zstro inspect --json`. Follow `modules.gallery` to the collection, its dictionary, and its child map.
 2. Add `waterfront-clock.yaml` and a matching image in `src/[gallery]/`. This ID sorts after `tram`. Follow the existing stop fields, including the numbered eyebrow and image description.
 3. Put the shared name and time in `locale.yaml`. Add gallery copy in `src/[gallery]/locale.yaml`. Update the three `overview` strings with the new counts and totals.
-4. Add the stop to `src/map/data.yaml` using the same ID. Review the route descriptions in the map and welcome dictionaries. These are authored separately.
-5. Run `npx zstro check --json`, resolve any missing translations, then run `npx zstro build`. In the built site, open the fifth pin and switch languages. Verify that the title changes, the URL keeps `#gallery.waterfront-clock`, and the itinerary shows five stops in every language.
+4. Add the stop to `src/map/data.yaml` using the same ID. Review the arrival and departure instructions in the map, welcome, overview and directions dictionaries. In particular, `wayHome` in `src/directions/locale.yaml` describes the return from the last stop.
+5. Run `npx zstro check --json`, resolve any missing translations, then run `npx zstro build`. Open `/en/welcome/gallery/#map` in the built site, select the fifth pin and switch languages. Verify that the title changes, the URL keeps `#gallery.waterfront-clock`, and the itinerary shows five stops in every language.
 
 ## Explore the demos
 
 Run `npm run demo` for the garden or `npm run demo -- walks` for City walks. Pass options after the name, as in `npm run demo -- walks --port 4322`.
 
-**Kitchen garden** · Open **Plant guide**, filter six crops by light and choose **Cherry tomato**. Compare the flower and fruit in its album, then open the care guide at `/plants/care/`. Back on the homepage, open any of the three questions at the potting bench.
+**Kitchen garden** · Follow the arrow under **Grow a little green.** to `/introduction/#plants`, filter six crops by light and choose **Cherry tomato**. Compare the flower and fruit in its album, then open the care guide at `/introduction/plants/#care`. Back on the homepage, open any of the three questions at the potting bench.
 
 - The [site declaration](examples/gallery/zstro.yaml) combines two sources. The [seasonal crops](examples/gallery/season) join the [main collection](examples/gallery/src/%5Bplants%5D). Try changing `sources` to `[src]` in a copy. The guide drops from six crops to four. The filters and counts come from the remaining items.
 - [Plant views](examples/gallery/src/mod_plants) customize the index, card and body independently. [Scoped styles](examples/gallery/src/styling_plants) belong to the guide. Remove those two folders in a copy to try the standard gallery with the same records.
 
-**City walks** · Open **Visit the waterfront** and scroll through four stops in the fictional town of Bellavista. Select **The harbor**, switch to French and check that `#gallery.harbor` stays in the address. Follow the route map to another stop and open the travel tips on the homepage.
+**City walks** · Follow the arrow under **Visit the museum** to `/en/welcome/#gallery`. Scroll up for the meeting point or down through four stops in the fictional town of Bellavista. Select **The harbor**, switch to French and check that `#gallery.harbor` stays in the address. Follow the route map to another stop and open the travel tips on the homepage.
 
 - [Shared translations](examples/walks/locale.yaml) and the [gallery dictionary](examples/walks/src/%5Bgallery%5D/locale.yaml) reuse a sentence with different destinations.
-- The [map view](examples/walks/src/mod_map) draws a route through the coordinates in [map data](examples/walks/src/map/data.yaml). Open `/pt-br/gallery/map/` and select a pin to visit its stop. Try editing `market.time` under `pt-BR` in the shared dictionary. The map and carousel both use that value.
+- The [map view](examples/walks/src/mod_map) draws a route through the coordinates in [map data](examples/walks/src/map/data.yaml). Open `/pt-br/welcome/gallery/#map` and select a pin to visit its stop. Try editing `market.time` under `pt-BR` in the shared dictionary. The map and carousel both use that value.
 
 ## Declare the site
 
@@ -141,8 +142,8 @@ title: The kitchen garden
 lang: en
 sources: [src, season]
 modules:
-  introduction: std/hero
-  plants: { template: std/gallery, parent: introduction }
+  introduction: { template: std/hero, entry: plants }
+  plants: { template: std/gallery, parent: introduction, entry: care }
   care: { template: std/article, parent: plants }
   notes: std/modal
   contact: std/contact
@@ -203,6 +204,19 @@ Inspect the site with `npx zstro inspect --json`. The `modules.guide.navigation`
 
 Leaves have `open: null`. Modules without an entry or explicit links report `entry: null` and `links: []`.
 
+### Update links after the routing change
+
+Each parent now opens its own document. Children appear as sections, including an only child. Replace old links in content and custom views before publishing. Clean the output directory so old pages do not linger.
+
+| Previous destination | Current destination |
+| --- | --- |
+| `/plants/` | `/introduction/#plants` |
+| `/plants/care/` | `/introduction/plants/#care` |
+| `/en/gallery/#gallery.harbor` | `/en/welcome/#gallery.harbor` |
+| `/en/gallery/map/` | `/en/welcome/gallery/#map` |
+
+An explicit link to a parent goes to its section. Its primary action opens its children. Use the back link to return to the parent section. These are ordinary links that work with JavaScript disabled.
+
 ### Customize a template
 
 Use `std/hero`, `std/article` or `std/contact` for scrolling sections. Use `std/gallery` or `std/carousel` for collections. A collection renders an index of cards and the corresponding bodies. A `std/modal` card opens a dialog and falls back to a native disclosure without JavaScript. Contact fields include `email` and `phone`.
@@ -210,6 +224,15 @@ Use `std/hero`, `std/article` or `std/contact` for scrolling sections. Use `std/
 To change just the plant cards, edit [`mod_plants/card.astro`](examples/gallery/src/mod_plants/card.astro). Remove that file to use the built-in card while keeping the custom filter and planting advice.
 
 A local `index.astro`, `card.astro` or `body.astro` in `mod_<id>/` overrides the matching part. The index receives `items` and renders the cards through `<slot />`. Views receive `module`, `data`, `images` and, for items, `item`. Linked items also receive `href`. Use `template: local` to supply your own `card.astro`.
+
+Automatic pages also pass `hrefFor` to custom views. Use the module ID to find a section. Add an item ID to find a non-modal body. The result includes the deployment base and current language. Unknown destinations fail the build.
+
+```astro
+---
+const { hrefFor } = Astro.props
+---
+<a href={hrefFor('gallery', 'harbor')}>The harbor</a>
+```
 
 ## Use inside Astro
 
@@ -238,8 +261,13 @@ localization:
     fr: { label: Français, shortLabel: FR }
     pt-BR: { label: Português (Brasil), shortLabel: PT }
 modules:
-  welcome: std/hero
-  gallery: { template: std/carousel, parent: welcome }
+  welcome:
+    template: std/hero
+    entry: gallery
+    links: [overview, gallery, directions]
+  overview: { template: std/article, parent: welcome }
+  gallery: { template: std/carousel, parent: welcome, entry: map }
+  directions: { template: std/article, parent: welcome, links: [map] }
   map: { template: local, parent: gallery }
   tips: std/modal
 ```
@@ -292,7 +320,7 @@ Remove French `harbor` from the sample and run `node dist/cli.js check examples/
 
 ### Publish localized pages
 
-Publishing a second language adds a lowercase prefix to every page, including the default language. With Astro’s `base: '/guide/'`, the English and French galleries are at `/guide/en/gallery/` and `/guide/fr/gallery/`. Both use the same `#gallery.harbor` anchor. A regional tag such as `pt-BR` gives you `/guide/pt-br/` with `lang="pt-BR"`.
+Publishing a second language adds a lowercase prefix to every page, including the default language. With Astro’s `base: '/guide/'`, the English and French galleries are at `/guide/en/welcome/` and `/guide/fr/welcome/`. Both use the same `#gallery.harbor` anchor. A regional tag such as `pt-BR` gives you `/guide/pt-br/` with `lang="pt-BR"`.
 
 The entry page at `/guide/` links to each homepage. With JavaScript it keeps the query and fragment and chooses an exact browser language, then a matching base language, then the configured default. Direct localized links always win. A single language keeps the original unprefixed paths. When adding languages, redirect old child URLs to their prefixed equivalents or keep those URLs with your own Astro routes.
 
@@ -321,7 +349,7 @@ With two or more languages, automatic pages keep the site title, section links a
 
 Supply `ui.languageMenu` in the shared `locale.yaml` for the selector's accessible name. Supply `ui.close` there for the close button on any `std/modal` dialog. For example, use `"Choisir la langue"` and `"Fermer"` in French.
 
-From `/en/gallery/?view=grid#gallery.harbor`, choose **Français** to open `/fr/gallery/?view=grid#gallery.harbor`. The links work without JavaScript and lead to the same page in the chosen language. JavaScript carries over the query and matching section or item fragment. On small screens without scripts, the section links scroll horizontally within the bar.
+From `/en/welcome/?view=grid#gallery.harbor`, choose **Français** to open `/fr/welcome/?view=grid#gallery.harbor`. The links work without JavaScript and lead to the same page in the chosen language. JavaScript carries over the query and matching section or item fragment. On small screens without scripts, the section links scroll horizontally within the bar.
 
 With `routes: false`, you can omit `ui.languageMenu` if the host supplies its own navigation. To use the built-in selector, include that key and place the component wherever you want it. Pass the active plan and your own page URLs keyed by language tag. This French page offers an English version at `/walks/` without adding a site header.
 
@@ -337,7 +365,7 @@ const urls = { en: '/walks/', fr: '/balades/' }
 
 ### Inspect missing translations
 
-In this checkout, remove the French `harbor` entry from `examples/walks/locale.yaml` and run `npm run demo -- walks`. On `/fr/gallery/` the card displays **The harbor** in red. Hover over, focus or tap the warning symbol to see which translation is missing (`fr`), which language supplied it (`en`) and where it was used (`title` in `src/[gallery]/harbor.yaml`). Escape dismisses the explanation and keeps focus on the warning. Restore the translation and the warning disappears on reload.
+In this checkout, remove the French `harbor` entry from `examples/walks/locale.yaml` and run `npm run demo -- walks`. On `/fr/welcome/#gallery` the card displays **The harbor** in red. Hover over, focus or tap the warning symbol to see which translation is missing (`fr`), which language supplied it (`en`) and where it was used (`title` in `src/[gallery]/harbor.yaml`). Escape dismisses the explanation and keeps focus on the warning. Restore the translation and the warning disappears on reload.
 
 The warning also shows the chain of keys for a missing term inside a phrase. For an image description or accessible label, look beside the image or control. A custom view gets a warning at the edge of the affected part.
 
