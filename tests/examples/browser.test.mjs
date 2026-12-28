@@ -46,6 +46,57 @@ function addBridge(root) {
   </svg>`)
 }
 
+test('Waterfront reserves space and preloads just the leading image on a cold visit', async t => {
+  const { page, url, browser } = await preview(t, 'pages')
+  const gate = Promise.withResolvers()
+  const requests = []
+  await page.route('**/*.svg', async route => {
+    requests.push(route.request().url())
+    await gate.promise
+    await route.continue()
+  })
+  const hero = page.locator('#welcome img')
+  const stop = page.locator('[id="stops.harbor"] img')
+  const preload = page.locator('head link[rel="preload"]')
+  const box = image => image.evaluate(node => [node.offsetWidth, node.offsetHeight])
+  const background = image => image.evaluate(node => getComputedStyle(node).backgroundImage)
+  let sizes
+  try {
+    await page.goto(url, { waitUntil: 'domcontentloaded' })
+    assert.equal(await preload.count(), 1)
+    assert.equal(await preload.getAttribute('as'), 'image')
+    assert.equal(await preload.getAttribute('fetchpriority'), 'high')
+    assert.equal(await preload.getAttribute('href'), await hero.getAttribute('src'))
+    assert.equal(await stop.getAttribute('loading'), 'lazy')
+    assert.equal(await stop.getAttribute('width'), '900')
+    assert.equal(await stop.getAttribute('height'), '600')
+    sizes = [await box(hero), await box(stop)]
+    assert.ok(sizes.every(([w, h]) => w > 0 && h > 0))
+    assert.equal(await hero.evaluate(img => getComputedStyle(img).backgroundColor), 'rgb(212, 231, 229)')
+    assert.equal(await hero.evaluate(img => getComputedStyle(img).animationName), 'none')
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    assert.match(await background(hero), /linear-gradient/)
+    assert.match(await background(stop), /linear-gradient/)
+    assert.notEqual(await hero.evaluate(img => getComputedStyle(img).animationName), 'none')
+    assert.ok(await page.locator('#welcome .zs-action').isVisible())
+  } finally {
+    gate.resolve()
+  }
+  await images(page.locator('main'), 2)
+  assert.deepEqual([await box(hero), await box(stop)], sizes)
+  assert.equal(requests.filter(src => src.includes('waterfront')).length, 1)
+  assert.equal(await background(hero), 'none')
+  assert.equal(await background(stop), 'none')
+  await page.goto(url + '/tour/')
+  assert.equal(await preload.count(), 0)
+
+  const native = await browser.newPage({ javaScriptEnabled: false })
+  await native.goto(url)
+  const original = native.locator('#welcome img')
+  assert.equal(await background(original), 'none')
+  assert.ok(await original.evaluate(img => img.complete && img.naturalWidth > 0))
+})
+
 for (const variant of ['default', 'short']) for (const edited of [false, true]) {
   test('Waterfront walks ' + variant + (edited ? ' after adding Bridge' : ' as shipped'), async t => {
     const { page, url, report } = await preview(t, 'pages', edited ? addBridge : undefined, variant)
@@ -144,7 +195,27 @@ test('Waterfront walks rejects a stale lazy section and keeps native Harbor link
 test('Kitchen garden filters the plant guide and opens the tomato album and care guide', async t => {
   const { page, url } = await preview(t, 'gallery')
   await page.goto(url)
-  await page.locator('#introduction .zs-children a').click()
+  // The local plant cards use plain native images, including when a request fails.
+  const gate = Promise.withResolvers()
+  await page.route('**/*.svg', async route => {
+    await gate.promise
+    await route.abort()
+  })
+  const first = page.locator('.packet img').first()
+  try {
+    await page.locator('#introduction .zs-children a').click({ noWaitAfter: true })
+    await first.waitFor()
+    assert.equal(await first.evaluate(img => getComputedStyle(img).backgroundColor), 'rgb(223, 230, 206)')
+  } finally {
+    gate.resolve()
+  }
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.packet img')
+    return img.complete && !img.naturalWidth && !img.hasAttribute('data-zstro-pending')
+  })
+  assert.ok(await first.getAttribute('alt'))
+  await page.unroute('**/*.svg')
+  await page.reload()
   await page.waitForURL(url + '/introduction/#plants')
   await page.getByRole('button', { name: 'Full sun' }).click()
   assert.equal(await page.locator('.packets > a:visible').count(), 3)

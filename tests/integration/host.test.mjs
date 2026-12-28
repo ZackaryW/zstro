@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
-import { install, run } from '../support.mjs'
+import { chrome, install, run, serve } from '../support.mjs'
 
 function host(t) {
   const root = install('workshop')
@@ -24,8 +24,56 @@ export default { integrations: [zstro({ routes: false })] }`)
     assert.deepEqual(pages, [join('program', 'index.html')])
     return readFileSync(join(dist, pages[0]), 'utf8')
   }
-  return { write, build }
+  return { write, build, dist: join(root, 'dist') }
 }
+
+test('hosts can opt into resource hints and placeholders for dynamic images', async t => {
+  const { write, build, dist } = host(t)
+  write('zstro.yaml', 'version: 1\nsources: [blocks]\nmodules:\n  welcome: std/hero\n')
+  write('blocks/welcome/data.yaml', 'title: Welcome')
+  write('src/pages/program.astro', `---
+import AssetLoader from 'zstro/AssetLoader.astro'
+---
+<html>
+  <head>
+    <AssetLoader preload={[
+      { as: 'image', href: '/small.svg', imagesrcset: '/small.svg 400w, /large.svg 800w', imagesizes: '300px' },
+      { as: 'font', href: '/title.woff2', type: 'font/woff2' },
+    ]} />
+  </head>
+  <body><main></main></body>
+</html>`)
+  const html = build()
+  assert.match(html, /<link [^>]*as="font"[^>]*crossorigin="anonymous"/)
+  assert.match(html, /imagesrcset="\/small.svg 400w, \/large.svg 800w" imagesizes="300px"/)
+  const server = await serve(dist)
+  t.after(server.close)
+  const browser = await chrome()
+  t.after(() => browser.close())
+  const page = await browser.newPage()
+  page.setDefaultTimeout(5000)
+  await page.goto(server.url + '/program/')
+  const gate = Promise.withResolvers()
+  await page.route('**/dynamic.svg', async route => {
+    await gate.promise
+    await route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"/>' })
+  })
+  try {
+    await page.evaluate(() => {
+      const image = new Image(40, 30)
+      image.src = '/dynamic.svg'
+      const other = image.cloneNode()
+      other.dataset.zstroSkeleton = 'off'
+      document.querySelector('main').append(image, other)
+    })
+    assert.equal(await page.locator('img:first-child[data-zstro-pending]').count(), 1)
+    assert.equal(await page.locator('img:last-child[data-zstro-pending]').count(), 0)
+  } finally {
+    gate.resolve()
+  }
+  await page.locator('img').first().evaluate(img => img.decode())
+  assert.equal(await page.locator('[data-zstro-pending]').count(), 0)
+})
 
 test('the host owns routes while Zstro supplies ordered views', t => {
   const { write, build: render } = host(t)

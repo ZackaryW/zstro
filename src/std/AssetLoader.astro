@@ -1,0 +1,67 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+type Asset = Pick<HTMLAttributes<'link'>,
+  'type' | 'media' | 'crossorigin' | 'imagesrcset' | 'imagesizes' | 'fetchpriority'> & {
+  href: string
+  as: 'image' | 'font' | 'style' | 'script' | 'fetch'
+}
+interface Props {
+  preload?: Asset[]
+}
+const { preload = [] } = Astro.props
+---
+{preload.map(asset => (
+  <link rel="preload" {...asset} crossorigin={asset.crossorigin ?? (asset.as === 'font' ? 'anonymous' : undefined)} />
+))}
+<style is:inline>
+  :root img[data-zstro-pending],
+  .zstro [data-zstro-module][aria-busy="true"]::after {
+    background: var(--zstro-skeleton, var(--tint, #e7ebe9));
+    color: transparent;
+  }
+  .zstro [data-zstro-module][aria-busy="true"]::after {
+    content: "";
+    display: block;
+    margin-top: 1.5rem;
+    height: clamp(9rem, 36svh, 24rem);
+    border-radius: .75rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root img[data-zstro-pending],
+    .zstro [data-zstro-module][aria-busy="true"]::after {
+      background-image: linear-gradient(105deg, transparent 35%, var(--zstro-sheen, #ffffff70) 50%, transparent 65%);
+      background-size: 240% 100%;
+      background-position: 100% 0;
+      animation: zstro-sheen 1.8s ease-in-out .15s 2;
+    }
+    @keyframes zstro-sheen { to { background-position: 0 0 } }
+  }
+</style>
+<script is:inline>
+  (() => {
+    // Only mark in-flight images. Leave native rendering intact if scripting is blocked.
+    function track(image) {
+      image.toggleAttribute('data-zstro-pending',
+        !image.complete && image.dataset.zstroSkeleton !== 'off')
+    }
+    function settle(event) {
+      if (event.target instanceof HTMLImageElement) track(event.target)
+    }
+    document.addEventListener('load', settle, true)
+    document.addEventListener('error', settle, true)
+
+    // Observe parser additions, lazy fragments, and images inserted or reused by local views.
+    new MutationObserver(records => {
+      for (const record of records) {
+        if (record.target instanceof HTMLImageElement) track(record.target)
+        for (const node of record.addedNodes) {
+          if (node instanceof HTMLImageElement) track(node)
+          else if (node instanceof Element) node.querySelectorAll('img').forEach(track)
+        }
+      }
+    }).observe(document.documentElement, {
+      childList: true, subtree: true, attributeFilter: ['src', 'srcset', 'data-zstro-skeleton'],
+    })
+  })()
+</script>

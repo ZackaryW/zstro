@@ -1,7 +1,8 @@
 ---
 import { plan, plans, revision } from 'virtual:zstro'
 import type { SitePlan } from '../core/index.js'
-import { fallback, linkResolver, sectionAt, title } from '../std/site.js'
+import { fallback, imageHint, linkResolver, sectionAt, title } from '../std/site.js'
+import AssetLoader from '../std/AssetLoader.astro'
 import LanguageSelector from '../std/LanguageSelector.astro'
 import '../std/site.css'
 import loadingScript from '../runtime/loading.js?raw'
@@ -48,6 +49,14 @@ const { lang, document, entry, fragment: fragmentIndex, resources = {} } = Astro
 const site: SitePlan = plans[lang]
 const fragment = document && fragmentIndex !== undefined ? sectionAt(site, document, fragmentIndex) : undefined
 const sections = document && !fragment ? document.sections.map((_, i) => sectionAt(site, document, i)) : []
+// A custom view may choose its own assets. Skip the observer on text-only standard pages.
+const needsLoader = (fragment ? [fragment] : sections).some(({ module: mod }) =>
+  mod.loading.modules === 'lazy' || Object.keys(mod.overrides).length ||
+  mod.images.length || mod.items.some(item => item.images.length))
+// Speculate only when the leading section renders the standard hero image.
+const first = sections[0]?.module
+const cover = first?.template === 'std/hero' && !first.overrides.card && !first.items.length &&
+  first.loading.modules !== 'lazy' && imageHint(first, true) === 'eager' && first.images[0]
 const parent = document?.parent ? site.modules[document.parent] : undefined
 const root = import.meta.env.BASE_URL.replace(/\/?$/, '/')
 const locales = Object.keys(plans)
@@ -64,6 +73,7 @@ const debug = site.warnings || Object.values(site.modules).some(mod =>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {needsLoader && <AssetLoader preload={cover ? [{ as: 'image', href: cover, fetchpriority: 'high' }] : []} />}
     <title>{parent ? title(parent) + ' — ' + site.title : site.title}</title>
     {alternates && locales.map(tag => <link rel="alternate" hreflang={tag} href={alternates[tag]} />)}
     {debug && <style is:inline set:html={warningStyles} />}

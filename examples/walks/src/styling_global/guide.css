@@ -4,6 +4,8 @@
   --paper: #faf4e6;
   --tint: #d6ece5;
   --rule: #a5afa6;
+  --zstro-skeleton: var(--tint);
+  --zstro-sheen: var(--paper);
   --teal: #096567;
   --sun: #ea5e32;
   --butter: #ffda72;

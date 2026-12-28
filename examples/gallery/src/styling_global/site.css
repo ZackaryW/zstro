@@ -6,6 +6,8 @@ body.zstro {
   --paper: #fcfaf2;
   --rule: #cdd3be;
   --gap: clamp(1.25rem, 4vw, 3.75rem);
+  --zstro-skeleton: #dfe6ce;
+  --zstro-sheen: #f5f4df;
   --clay: #a24021;
   --display: Georgia, 'Times New Roman', serif;
   max-width: 73rem;

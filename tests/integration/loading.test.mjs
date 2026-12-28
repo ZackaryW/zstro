@@ -33,11 +33,13 @@ test('standard and local views share image policy without requesting module reso
   put('zstro.yaml', site + '  note: {template: local, loading: {images: lazy}}\n')
   zstro('build')
   assert.deepEqual(hints(), ['eager', 'lazy', 'lazy', 'lazy', 'lazy'])
+  assert.equal(html('index.html').match(/rel="preload"/g)?.length, 1)
   put('zstro.yaml', site.replace('std/hero', '{template: std/hero, loading: {images: lazy}}') +
     '  note: local\nloading: {images: eager}\n')
   for (const command of ['check', 'inspect']) assert.ok(JSON.parse(zstro(command, '--json')).valid)
   zstro('build')
   assert.deepEqual(hints(), ['lazy', 'lazy', 'eager', 'eager', 'eager'])
+  assert.doesNotMatch(html('index.html'), /rel="preload"/)
   assert.ok(!readdirSync(dist).includes('_zstro'))
   assert.doesNotMatch(html('index.html'), /data-zstro-src|data-zstro-loader/)
 })
@@ -65,6 +67,7 @@ test('standard images reserve their oriented dimensions and tolerate unreadable 
       assert.equal(await image.evaluate(img => img.complete && img.naturalWidth > 0), ext !== 'png')
     }
   }
+  await page.waitForFunction(() => !document.querySelector('img[data-zstro-pending]'))
 })
 
 function guide(t) {
@@ -272,12 +275,15 @@ test('lazy navigation prioritizes the requested item, keeps history and permits 
     await p.goto(fr + '#details')
     await visible(p, 'details')
     await pendingStops
+    const skeleton = () => p.locator('#stops').evaluate(el => getComputedStyle(el, '::after').content)
+    assert.equal(await skeleton(), '""')
     const length = await p.evaluate(() => history.length)
     await p.keyboard.press('End')
     await p.waitForFunction(() => location.hash === '#tips')
     const y = await p.locator('#tips').evaluate(node => node.getBoundingClientRect().top)
     gate.resolve()
     await p.locator('#stops article').first().waitFor({ state: 'attached' })
+    assert.equal(await skeleton(), 'none')
     await p.waitForFunction(expected => Math.abs(document.getElementById('tips').getBoundingClientRect().top - expected) < 2, y)
     assert.equal(p.url(), fr + '#tips')
     await p.keyboard.press('Home')
