@@ -31,11 +31,19 @@ Use the folders below under a source such as `src/`. A bracketed folder groups i
 | `[plants]/data.yaml` | Title and description for the collection. |
 | `[plants]/lettuce.yaml`, `[plants]/lettuce.svg` | One item with a cover. The card links to `#plants.lettuce`. |
 | `[plants]/tomato/` inside `season` | Add an album to the tomato record. The matching cover comes first, followed by the images in filename order. |
-| `notes_1/data.yaml`, `notes_2/data.yaml` | Explicit numbered items within notes, ordered numerically. |
+| `notes_1/data.yaml`, `notes_2/data.yaml` | Explicit numbered items within notes, ordered numerically by default. |
 | `mod_plants/index.astro`, `card.astro`, `body.astro` | The index filters crops by sunlight, the card previews each crop and the body shows planting advice. Remove one file to restore its standard view. |
 | `styling_global/*.css` | Site-wide rules. |
 | `styling_plants/*.css` | Rules scoped to the plants section. Use `:scope` for the section itself. |
 | `plants_mobile/` | Reserved placeholder. Its contents have no effect in this release. |
+
+## Order a collection
+
+In City walks, Harbor, Market, Observatory and Tram have `order` values of 10, 20, 30 and 40. Add a fifth stop in `src/[gallery]/clock-tower.yaml` with `order: 50`. Change just that field to `order: 15` to move it between Harbor and Market. Its filename, images and `#gallery.clock-tower` link stay the same in every language.
+
+Use a signed safe integer at the top level of a named YAML record or a numbered folder's `data.yaml`. Smaller numbers come first. Equal ranks use numeric IDs first, then names. Items without a rank follow in the same ID order. For example, an image-only `arch.webp` follows the five ranked stops even though its name starts with A.
+
+The item key `order` is reserved. Move unrelated values to a nested field such as `metadata.order`. An `order` value in the module's own `data.yaml` has no effect on item order.
 
 ## Customize a template
 
