@@ -78,7 +78,7 @@ The distributed package SHALL include a self-contained `zstro-author` skill with
 
 #### Scenario: Add a stop to an existing itinerary
 - **WHEN** an agent follows the skill to extend City walks
-- **THEN** the guidance covers the new record, image, translations and separately maintained map and stop counts, followed by JSON validation and verification of the built site
+- **THEN** the guidance covers one gallery record with its image, translations and coordinates, review of authored counts and directions, JSON validation and verification that the carousel, map pins and list reflect that record without maintaining a second stop list
 
 ### Requirement: Inspect module navigation
 Successful JSON inspection SHALL include `navigation` for each module with `section` (the module's location), `open` (the primary destination or null), `entry` (the configured child ID or null) and `links` (explicit target IDs in order, empty by default). Locations SHALL be site-root-relative URLs before deployment base and locale prefixes. The report SHALL retain its existing schema version and read-only behavior.
@@ -134,3 +134,18 @@ Inspection SHALL list items in their effective order and include the numeric `or
 #### Scenario: Author the fifth stop
 - **WHEN** an agent follows the City walks example in the wiki or packaged skill
 - **THEN** the instructions use a stable name such as `clock-tower` and an explicit rank to position the record, and verify its position and direct link
+
+### Requirement: Maintain a single City walks stop sequence
+The public City walks example SHALL derive the route line, numbered pins and list from the same ordered gallery items as the carousel. Each map control SHALL reach the matching body in the active language. Map-specific labels SHALL be able to differ from gallery titles. Invalid or missing coordinates SHALL cause a build error identifying the stop.
+
+#### Scenario: Add and move a stop
+- **WHEN** the author adds Clock Tower to the gallery with coordinates and translations, then changes its rank from fifth to second
+- **THEN** each language shows five cards, pins and list entries in matching order, the line visits the points in that order, and both second controls lead to `#gallery.clock-tower` without JavaScript
+
+#### Scenario: Preserve a distinct place name
+- **WHEN** the English gallery calls the first stop “The harbor” and the map label is “Pilot Pier”
+- **THEN** the map keeps the pier label and links to the Harbor record while a stop without an override uses its own localized title
+
+#### Scenario: Catch missing geometry at build time
+- **WHEN** a stop lacks one coordinate or contains an out-of-range value
+- **THEN** the map build identifies the offending stop and coordinate without requiring read-only inspection to execute the view
