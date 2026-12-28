@@ -1,8 +1,37 @@
 # Modules and collections
 
-Use `roots` and `modules` from inspection to choose the owning module. A null `file` means no YAML record exists. An empty `sources` array is possible for a module with only a custom view. The same module can draw content from multiple declared sources.
+Use `modules` from inspection to find the source files. A null `file` means no YAML record exists. An empty `sources` array is possible for a module with only a custom view. The same module can draw content from multiple declared sources.
 
-## Link sections
+## Compose explicit pages
+
+Keep the site's existing routing model unless asked to change it. Use `pages` to choose sections independently on each page or reuse a record. Use [parent relationships](#link-sections-in-a-module-tree) when each module belongs in one place and can open a guide to its children. Remove `parent` and `entry` throughout before opting into `pages`.
+
+The [Waterfront walks example](https://github.com/ZackaryWang/zstro/tree/main/examples/pages) uses these lists. Quote selectors with brackets in YAML flow lists.
+
+```yaml
+version: 1
+sources: [src]
+pages:
+  home: [welcome, "stops[harbor]", contact]
+  tour: ["stops[]", contact]
+  guide: [stops]
+modules:
+  welcome: { template: std/hero, links: [stops] }
+  stops: std/gallery
+  contact: std/contact
+```
+
+- `home` is required and maps to `/`. It features `stops[harbor]` as one complete section at `/#stops.harbor`. Use the exact record ID from inspection.
+- `stops[]` places one section per record on `/tour/` in collection order. An empty expansion contributes no sections.
+- `stops` on `/guide/` renders the gallery once, with linked details. Keep the gallery and its individual sections on separate pages to avoid duplicate anchors.
+
+Read `pages.tour.sections` in `npx zstro inspect --json`. Each stop points back to selector `stops[]` at index 0. Match the section's `item` to `modules.stops.items[].id`. In a selected record's view, derive control IDs from `placement.anchor` and read the full collection with `itemsFor('stops')`.
+
+In a copy, add `src/[stops]/bridge.yaml` with `order: 20`, `title: Bridge` and alt text for a matching `bridge.svg`. Leave the page lists alone. Reinspect, run `npx zstro check --json` and build. Check Harbor, Bridge, Market in that order at `/tour/` and `/guide/#stops`. Open `/tour/#stops.bridge` and `/guide/#stops.bridge` and verify both images. Home should still feature only Harbor.
+
+Harbor has three addresses. Follow `src/welcome/data.yaml` and qualify the action as `href: { page: tour, module: stops, item: harbor }` or use `hrefFor('stops', 'harbor', 'tour')` in a view. Confirm it opens `/tour/#stops.harbor`. If validation reports ambiguous targets, use the intended candidate page. Reserve `links` for unique whole sections such as `/guide/#stops`. For [host-controlled routes](https://github.com/ZackaryWang/zstro/blob/main/wiki/astro.md#render-a-tour-at-a-custom-url), check the host's resolver and build.
+
+## Link sections in a module tree
 
 Declare the module under `modules` in `zstro.yaml`. Match the ID to a folder under one of the site's `sources`. For example, with source `src` these declarations put a hero on the homepage and open a gallery at `/welcome/#places` before any language or base prefix.
 

@@ -23,7 +23,7 @@ From the site root, `npx zstro ingest payload.json` accepts one JSON file. The [
 
 Run `npx zstro inspect --json` in an installed project. In this checkout, run `node dist/cli.js inspect examples/walks --json`. An invalid site returns the same diagnostics as a JSON check and no partial inventory.
 
-On success, look at `roots` for homepage order and `modules` for editable files. City walks lists `en`, `fr`, and `pt-BR` in `languages`, with `en` as `defaultLanguage`. The shared dictionary is `locale.yaml`. This excerpt from `modules.gallery` shows the first item.
+On success, find editable files in `modules`. For [explicit pages](#inspect-explicit-pages), look at `pages.home.sections` for homepage order. Parent-based sites use `roots`. City walks lists `en`, `fr`, and `pt-BR` in `languages`, with `en` as `defaultLanguage`. The shared dictionary is `locale.yaml`. This excerpt from `modules.gallery` shows the first item.
 
 ```json
 {
@@ -54,6 +54,29 @@ The `items` array follows display order. Only explicitly ranked records have an 
 
 Use the [navigation fields](navigation.md#open-a-guide-in-the-middle) to distinguish a section’s address from the page it opens.
 
+### Inspect explicit pages
+
+After `npm run build`, try [Waterfront walks](../examples/pages) from the repository root. To check the [Bridge exercise](modules.md#add-bridge), substitute the path to your copy in all three commands.
+
+```sh
+node dist/cli.js inspect examples/pages --json
+node dist/cli.js check examples/pages --json
+node dist/cli.js build examples/pages
+```
+
+Read `pages.tour.path` and `pages.tour.sections` for the published order. In the original example, Market is the second section.
+
+```json
+{
+  "page": "tour", "index": 0, "selector": "stops[]", "module": "stops",
+  "item": "market", "anchor": "stops.market", "location": "/tour/#stops.market"
+}
+```
+
+The zero-based `index` points to the selector in `zstro.yaml`. Every stop here comes from `pages.tour.0`. Match `item` to `modules.stops.items[].id` to find the YAML and images. A whole section has `item: null`. Locations omit the deployment base and locale.
+
+With explicit pages, `roots` is empty. Inspection reports `navigation.section` only for a unique whole section. For Stops it is `/guide/#stops`. For Contact it is `null` because both home and tour include it. Compare the section lists with `dist/index.html`, `dist/tour/index.html` and `dist/guide/index.html` in the built site.
+
 ## Check a site as JSON
 
 Run `npx zstro check --json` from the site root, or pass a directory before `--json`. In this checkout, use `node dist/cli.js check examples/walks --json`.
@@ -67,6 +90,10 @@ A complete site exits 0.
 ```json
 {"schemaVersion":1,"valid":true,"warnings":[],"errors":[]}
 ```
+
+### Invalid page selectors
+
+In a copy of Waterfront walks, change `stops[harbor]` on home to `stops[harbr]`. Both JSON commands report `invalid_site` in `zstro.yaml` at `pages.home.1`. Restore the spelling and rerun the check. If two entries share an anchor, the error identifies both positions. For an ambiguous action, [choose its destination page](navigation.md#choose-a-destination-page).
 
 ### Missing translation
 

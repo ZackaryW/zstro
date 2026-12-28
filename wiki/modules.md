@@ -1,8 +1,10 @@
 # Modules and templates
 
-[Wiki index](README.md) · [Declare the site](#declare-the-site) · [Customize a template](#customize-a-template)
+[Wiki index](README.md) · [Declare the site](#declare-the-site) · [Compose pages explicitly](#compose-pages-explicitly) · [Customize a template](#customize-a-template)
 
 ## Declare the site
+
+Use `parent` when each module belongs in one place and can open a guide to its children. Use [`pages`](#compose-pages-explicitly) to choose each page's sections independently or feature the same record in several places.
 
 [Kitchen garden](../examples/gallery) declares its page structure in [`zstro.yaml`](../examples/gallery/zstro.yaml). Zstro discovers content in both listed folders. The same declaration works with just YAML and images.
 
@@ -20,6 +22,61 @@ modules:
 ```
 
 A module with a missing or null parent is a section on the homepage. Declaration order controls section order. Introduction opens `/introduction/` with Plants as its only section. Plants opens `/introduction/plants/` with Care as its only section. Module names are independent of templates. See [navigation and actions](navigation.md) for sibling order, entry points and links.
+
+## Compose pages explicitly
+
+[Waterfront walks](../examples/pages/zstro.yaml) uses the same [records and images](../examples/pages/src/%5Bstops%5D) three ways.
+
+```yaml
+version: 1
+title: Waterfront walks
+sources: [src]
+pages:
+  home:
+    - welcome
+    - stops[harbor]
+    - contact
+  tour:
+    - stops[]
+    - contact
+  guide:
+    - stops
+modules:
+  welcome: { template: std/hero, links: [stops] }
+  stops: std/gallery
+  contact: std/contact
+```
+
+| Selector | Result |
+| --- | --- |
+| `stops[harbor]` | One complete section at `/#stops.harbor`. The text and cover come from `harbor.yaml` and `harbor.svg`. |
+| `stops[]` | One section per stop in [collection order](#order-a-collection), starting at `/tour/#stops.harbor`. An empty collection adds no sections. |
+| `stops` | One gallery at `/guide/#stops`. Its cards link to details such as `/guide/#stops.harbor`. |
+
+Declare `home` for `/`. Each other page ID gives a path such as `/tour/`. Start IDs with an ASCII letter and use letters, digits, underscores or hyphens. Avoid names that differ only in case. List sections in reading order. In a YAML flow list, quote bracketed selectors as in `tour: ["stops[]", contact]`. Select records by their exact ID, including any spaces.
+
+With `pages`, omit `parent` and `entry` from every module. Only listed sections appear. You can reuse a record across pages. On one page, give each generated anchor a single owner. For example, placing `stops` beside `stops[harbor]` would create `#stops.harbor` twice.
+
+### Add Bridge
+
+In a copy of the example, save this as `src/[stops]/bridge.yaml` and put a matching illustration in `src/[stops]/bridge.svg`.
+
+```yaml
+order: 20
+title: Bridge
+alt: A stone arch crosses the canal.
+```
+
+For a quick test, use this illustration for `bridge.svg`.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60">
+  <path fill="#58afa5" d="M0 0h90v60H0z"/>
+  <path fill="#ffdfad" d="M0 7h90v36H74a29 29 0 0 0-58 0H0Z"/>
+</svg>
+```
+
+Leave `zstro.yaml` unchanged. [Inspect and build](cli.md#inspect-explicit-pages) the copy. Harbor (10), Bridge (20) and Market (30) should appear in that order on the tour and in the gallery. Open `/tour/#stops.bridge` and follow the second gallery card to `/guide/#stops.bridge`. Check the illustration in both places. Home still features only Harbor. Its [welcome action](navigation.md#choose-a-destination-page) opens Harbor on the tour.
 
 ## Organize content
 
@@ -52,6 +109,8 @@ Use `std/hero`, `std/article` or `std/contact` for scrolling sections. Use `std/
 To change just the plant cards, edit [`mod_plants/card.astro`](../examples/gallery/src/mod_plants/card.astro). Remove that file to use the built-in card while keeping the custom filter and planting advice.
 
 A local `index.astro`, `card.astro` or `body.astro` in `mod_<id>/` overrides the matching part. The index receives `items` and renders the cards through `<slot />`. Views receive `module`, `data`, `images` and, for items, `item`. Linked items also receive `href`. Use `template: local` to supply your own `card.astro`.
+
+Each selected record uses the module's single-section view with that record's `data` and `images`. Its `module.items` is empty and `item` is absent. A selected modal keeps its trigger and disclosure. Use `itemsFor` to access the full collection. See [how to customize a section and render the tour in an Astro host](astro.md#render-a-tour-at-a-custom-url).
 
 ### Use a collection in another module
 

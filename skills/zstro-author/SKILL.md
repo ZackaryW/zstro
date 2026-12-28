@@ -1,13 +1,13 @@
 ---
 name: zstro-author
-description: Edit a Zstro site declared in zstro.yaml. Use for modules, ordered galleries, images, translations, custom Astro views, shared collections, lazy loading, JSON submissions, GitHub publishing and static build checks.
+description: Edit a Zstro site declared in zstro.yaml. Use for explicit pages, module trees, featured records, ordered galleries, images, translations, custom Astro views, shared collections, lazy loading, JSON submissions, GitHub publishing and static build checks.
 ---
 
 # Author a Zstro site
 
 Work from the site directory containing `zstro.yaml`. The commands below use the site's installed Zstro CLI.
 
-1. Run `npx zstro inspect --json`. Find the target module, its sources, parent, children, overrides and languages. Read `navigation.section` for its own position and `navigation.open` for its child document. File paths are relative to the site. An invalid site returns diagnostics without an inventory. Fix the reported input first when it is in scope.
+1. Run `npx zstro inspect --json`. Find the module's sources, overrides and languages. If `pages` exists, trace every affected section through `pages.<id>.sections` and its original selector. Otherwise read `roots`, `parent`, `children`, `navigation.section` and `navigation.open`. File paths are relative to the site. An invalid site returns diagnostics without an inventory. Fix the reported input first when it is in scope.
 2. Read a neighboring record and its views to learn the site's actual fields. Edit the source files directly for ordinary changes. For an approved JSON submission, follow the collection reference. Leave generated output and installed package files alone.
 3. Check for related authored data. Views using `itemsFor` follow the collection. Review handwritten counts, directions and translated summaries separately. Follow the item's ID and shared keys. Use supplied assets and facts, and flag missing details that affect the requested result.
 4. Run `npx zstro check --json`. Read stdout even on exit 1. Resolve the first error and rerun. Exit 0 can still carry fallback warnings. Explain any remaining warnings and distinguish them from new ones.
@@ -15,7 +15,7 @@ Work from the site directory containing `zstro.yaml`. The commands below use the
 
 Read the relevant reference as needed.
 
-- [Modules and collections](references/modules.md) for site structure, item order, albums and JSON submissions.
+- [Modules and collections](references/modules.md) for page lists, module trees, record selectors, page-qualified links, item order, albums and JSON submissions.
 - [Localization](references/localization.md) for keys, dictionaries and diagnostic fields.
 - [Customization](references/customization.md) for view overrides, shared collections and loading settings.
 

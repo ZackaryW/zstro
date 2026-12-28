@@ -2,7 +2,7 @@
 
 **An agent-first framework for multilingual static sites, built on Astro.**
 
-Define your site once in `zstro.yaml`. You and your coding agent can then add items, images, and translations without editing page code. Each parent opens a scrolling guide with its children in order. Zstro builds the links for every language. No backend required.
+Define your site once in `zstro.yaml`. You and your coding agent can then add items, images, and translations without editing page code. Group sections under a parent for a nested guide, or list them page by page to feature the same record in several places. Zstro builds the links for every language.
 
 [Try the demos](#try-it) · [Compare frameworks](#where-zstro-fits) · [Use the authoring skill](wiki/authoring.md) · [Browse the wiki](wiki/README.md)
 
@@ -20,7 +20,7 @@ Define your site once in `zstro.yaml`. You and your coding agent can then add it
 | [Starlight](https://starlight.astro.build/) | Markdown and MDX pages | Docs, tutorials, and API references |
 | [Next.js](https://nextjs.org/docs) | React components and routes | Full-stack web applications |
 
-Zstro gives each gallery item a card and a direct link to its details on the same page. If every item needs a separate page with its own metadata, consider plain Astro.
+A complete Zstro gallery gives each item a card and a direct link to its details on the same page. You can also feature individual items as sections anywhere on the site.
 
 ## Try it
 
@@ -31,9 +31,49 @@ npm ci
 npm run demo
 ```
 
-Open the URL printed in your terminal. In [Kitchen garden](examples/gallery), filter the plant guide by sunlight and open the tomato photo album.
+Open the URL printed in your terminal. In [Kitchen garden](examples/gallery), follow **Plant guide** to `/introduction/#plants`. Select **Full sun** and open **Cherry tomato**. At `/introduction/#plants.tomato`, the album includes the flowers and first fruit. Follow **Potting guide** to `/introduction/plants/#care`.
 
-For [City walks](examples/walks), run `npm run demo -- walks`. Enter at the waterfront, scroll up for the starting point or down for the walk home. Open the harbor and switch to French or Brazilian Portuguese. You’ll stay at the same stop.
+For [City walks](examples/walks), run `npm run demo -- walks`. Open the waterfront carousel at `/en/welcome/#gallery` and select **The harbor**. Switch to French to reach `/fr/welcome/#gallery.harbor`. Open the route map and choose pin 1 to return to the same stop. In Brazilian Portuguese, the address starts with `/pt-br/`.
+
+For [Waterfront walks](examples/pages), run `npm run demo -- pages`. **Start at the harbor** opens `/tour/#stops.harbor`. Return home through the site title and choose **Waterfront gallery** for the same stops as linked cards at `/guide/#stops`.
+
+## Feature a stop on more than one page
+
+These lists come from the [Waterfront walks declaration](examples/pages/zstro.yaml). Each entry places content in reading order.
+
+```yaml
+pages:
+  home:
+    - welcome
+    - stops[harbor]
+    - contact
+  tour:
+    - stops[]
+    - contact
+  guide:
+    - stops
+```
+
+| Selector | What appears |
+| --- | --- |
+| `stops[harbor]` | One complete Harbor section on the homepage |
+| `stops[]` | One section per record on the tour, in collection order |
+| `stops` | The full gallery with cards and linked details in the guide |
+
+Harbor appears on all three pages. The [welcome action](examples/pages/src/welcome/data.yaml) uses `href: { page: tour, module: stops, item: harbor }` to pick the tour. The gallery as a whole appears only once, so `links: [stops]` can point to it directly.
+
+In a copy of the example, add `bridge.yaml` and `bridge.svg` to [`src/[stops]/`](examples/pages/src/%5Bstops%5D). Give the record a title, alt text and `order: 20`. Bridge now falls between Harbor (10) and Market (30) on the tour and in the gallery. The homepage still features only Harbor.
+
+## Check the demos
+
+After `npm ci`, run `npm run test:examples` from the repository root with Chrome installed. It builds the package, checks all three examples with the CLI, then follows the links above in Chrome. The browser checks use disposable copies, including a second waterfront tour with Bridge added.
+
+For a quick check without a browser, use the built CLI to inspect and validate all three source directories.
+
+```sh
+npm run build
+node --test tests/examples/reports.test.mjs
+```
 
 ## From a folder to a gallery
 

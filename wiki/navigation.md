@@ -2,7 +2,9 @@
 
 [Wiki index](README.md) · [Named actions](#link-to-a-section-or-an-item) · [Scrolling](#scroll-between-sections) · [Update old links](#update-links-after-the-routing-change)
 
-A [module](modules.md) has a section address. If it has children, its primary action opens a second document containing those children. Use `entry` to choose where the reader lands, `links` for shortcuts and `href` for an action in a content record.
+On [explicit pages](modules.md#compose-pages-explicitly), each appearance of a module or record has its own address. [Choose a destination page](#choose-a-destination-page) if a target appears more than once.
+
+In a parent-based site each module has one section address. If it has children, its primary action opens a second document containing those children. Use `entry` to choose where the reader lands, `links` for shortcuts and `href` for an action in a content record.
 
 ## Open a guide in the middle
 
@@ -69,6 +71,19 @@ Use a string for a literal URL such as `https://example.org/`. `check` validates
 
 On automatic pages, Zstro includes the deployment base and current language. For a gallery under Welcome, `href: { module: gallery, item: "港 2" }` on a French page under `/tour/` becomes `/tour/fr/welcome/#gallery.%E6%B8%AF~2`. Supply the original ID and let Zstro encode it. The action is an ordinary link that works without JavaScript.
 
+## Choose a destination page
+
+In [Waterfront walks](../examples/pages), Harbor appears at `/#stops.harbor`, `/tour/#stops.harbor` and `/guide/#stops.harbor`. The last address opens the gallery's Harbor details. The [welcome record](../examples/pages/src/welcome/data.yaml) picks the tour explicitly.
+
+```yaml
+label: Start at the harbor
+href: { page: tour, module: stops, item: harbor }
+```
+
+In a custom view the equivalent call is `hrefFor('stops', 'harbor', 'tour')`. For a whole section shared by two pages, use `href: { page: home, module: contact }` or `hrefFor('contact', undefined, 'home')`. The `links` list accepts only module IDs with one whole section. Here `links: [stops]` opens `/guide/#stops`.
+
+Omit `page` when there is a single destination. If a check reports ambiguity, choose one of the candidate pages. A record must be published there as a section or an indexed body. A selected modal such as `notes[2]` has a section address. Its dialog opens only when the reader activates the trigger. [Astro hosts](astro.md#resolve-an-action-in-a-host-page) can supply their own URLs.
+
 ## Move the potting guide
 
 Try this in a [copy of Kitchen garden](getting-started.md#start-your-own-site). In `src/notes_2/data.yaml`, **Compare crops** targets `plants`. In `src/notes_3/data.yaml`, **Read the potting guide** targets `care`. The action in `src/care/data.yaml` returns to `notes`.
@@ -89,6 +104,8 @@ All three links work with JavaScript disabled. From the gallery, scroll up to **
 
 With JavaScript enabled, the navigation marks the current section and updates the address as you scroll. Switch to French at **Back to the museum** and you’ll land at `/fr/welcome/#directions`. Scrolling adds no extra steps to Back. A direct item link such as `/en/welcome/#gallery.harbor` keeps its fragment while that item is visible.
 
+The [localized page tests](../tests/integration/pages.test.mjs) add a stop named `港 2` to a copy of Waterfront walks under `/demo/`. At `/demo/en/tour/?view=all#stops.%E6%B8%AF~2`, switch to French. The URL keeps the query and fragment, and the navigation highlights **Quai deux**. Scroll up to **Marché** and check that the fragment becomes `#stops.market`. Back returns to the English stop.
+
 ## Update links after the routing change
 
 Each parent now opens its own document. Children appear as sections, including an only child. Replace old links in content and [custom views](modules.md#link-from-a-custom-view) before publishing. Clean the output directory so old pages do not linger.
@@ -103,6 +120,8 @@ Each parent now opens its own document. Children appear as sections, including a
 An explicit link to a parent goes to its section. Its primary action opens its children. Use the back link to return to the parent section. These are ordinary links that work with JavaScript disabled.
 
 ## Defer a section
+
+In a copy of Waterfront walks, change `stops: std/gallery` to `stops: { template: std/gallery, loading: { modules: lazy } }`. Each stop on the tour now loads independently. Without JavaScript, follow the Harbor link in the section at `/tour/#stops.harbor`. The return link takes you back to Harbor on that tour. The full gallery on `/guide/` still loads as one section.
 
 In a multilingual guide, keep the opening and closing sections inline and defer the stops and details.
 

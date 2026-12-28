@@ -88,6 +88,8 @@ With two or more languages, automatic pages keep the site title, section links a
 
 Supply `ui.languageMenu` in the shared `locale.yaml` for the selector's accessible name. Supply `ui.close` there for the close button on any `std/modal` dialog. For example, use `"Choisir la langue"` and `"Fermer"` in French.
 
+With explicit `pages`, automatic pages require `ui.close` and `ui.retry` only for sections they actually render. For example, an empty `notes[]` adds no dialog or retry button. Add the labels when you add the first lazy modal record.
+
 From `/en/welcome/?view=grid#gallery.harbor`, choose **Français** to open `/fr/welcome/?view=grid#gallery.harbor`. The links work without JavaScript and lead to the same page in the chosen language. JavaScript carries over the query and matching section or item fragment. On small screens without scripts, the section links scroll horizontally within the bar.
 
 For host-controlled routes, [supply the selector’s page URLs](astro.md#add-the-language-selector).

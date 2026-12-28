@@ -29,6 +29,14 @@ Follow the arrow under **Visit the museum** to `/en/welcome/#gallery`. Scroll up
 - [Shared translations](../examples/walks/locale.yaml) and the [gallery dictionary](../examples/walks/src/%5Bgallery%5D/locale.yaml) reuse a sentence with different destinations.
 - The [map view](../examples/walks/src/mod_map) draws a route through the coordinates in each [gallery record](../examples/walks/src/%5Bgallery%5D/harbor.yaml). Open `/pt-br/welcome/gallery/#map` and select a pin to visit its stop. Try editing `market.time` under `pt-BR` in the shared dictionary. The map and carousel both use that value.
 
+### Waterfront walks
+
+Run `npm run demo -- pages` to see [explicit pages](modules.md#compose-pages-explicitly). On the homepage, choose **Start at the harbor** to open `/tour/#stops.harbor`. Select **Market** in the navigation. In a narrow window, press Home and End to see the address change to `#stops.harbor` and then `#contact`.
+
+Use the site title to return home. Choose **Waterfront gallery** at `/guide/#stops` and open the Market card. Compare its details with the same stop on the tour.
+
+Try [adding Bridge](modules.md#add-bridge) to a copy. You only need `zstro.yaml` and `src/` from [the example](../examples/pages).
+
 ## Build a static site
 
 From the repository root, build the package, check the garden’s configuration, then generate its pages.
@@ -39,7 +47,7 @@ node dist/cli.js check examples/gallery
 node dist/cli.js build examples/gallery
 ```
 
-The static site lands in `examples/gallery/dist/`. Replace `examples/gallery` with `examples/walks` to build the multilingual example.
+The static site lands in `examples/gallery/dist/`. Substitute `examples/walks` for the multilingual example or `examples/pages` for Waterfront walks.
 
 ## Start your own site
 
@@ -59,7 +67,8 @@ Deploy the contents of `dist/` to a static host. To edit the site, [organize you
 
 ## Verify
 
-Run these checks from the framework repository.
+When a feature changes, update its runnable example and walkthrough in the same change. From the framework repository, check the examples first, then run the wider suites.
 
+- `npm run test:examples` builds Zstro, checks all three examples and follows their links in Chrome. It adds Bridge in a temporary copy. For the reports alone, run `npm run build` and `node --test tests/examples/reports.test.mjs`.
 - `npm test` builds the package and checks discovery, validation, translation and route helpers.
-- `npm run test:integration` installs the tarball into temporary projects and runs local Chrome. Up to three test files run together so simultaneous installs and builds leave room for the preview server. The suite covers both demos, localization, deferred sections, host-controlled routes, content submissions and workflow installation.
+- `npm run test:integration` installs the tarball into temporary projects and runs local Chrome. Up to three test files run together so simultaneous installs and builds leave room for the preview server. The suite covers localization, deferred sections, [host-controlled routes](astro.md), content submissions and workflow installation.

@@ -4,7 +4,7 @@
 
 | Topic | What you can do |
 | --- | --- |
-| [Getting started](getting-started.md) | Preview Kitchen garden and City walks, start your own site and build `dist/`. |
+| [Getting started](getting-started.md) | Preview Waterfront walks, Kitchen garden and City walks, start your own site and build `dist/`. |
 | [Agent authoring](authoring.md) | Set up the packaged skill and add a fifth stop to a multilingual walk. |
 | [Modules and templates](modules.md) | Declare a site, pair images with records and customize cards, indexes or bodies. |
 | [Navigation and actions](navigation.md) | Open a guide in the middle, link to an item and move a section without rewriting links. |
@@ -16,6 +16,8 @@
 
 ## Common tasks
 
+- [Compose a page from a list of modules](modules.md#compose-pages-explicitly)
+- [Feature a single record and expand a collection](../examples/pages/zstro.yaml)
 - [Defer images or entire sections](modules.md#choose-when-to-load-images-and-sections)
 - [Start from the garden example](getting-started.md#start-your-own-site)
 - [Link a button to an item](navigation.md#link-to-a-section-or-an-item)
