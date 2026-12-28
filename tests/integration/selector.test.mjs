@@ -29,7 +29,7 @@ test('switch languages from the fixed header on a packed site', async t => {
   const browser = await chrome()
   t.after(() => browser.close())
   const base = server.url + '/guide/'
-  const deep = 'en/gallery/?view=grid#gallery.harbor'
+  const deep = 'en/welcome/?view=grid#gallery.harbor'
 
   await t.test('the bar reserves space for content and deep links', async () => {
     const page = await browser.newPage()
@@ -65,10 +65,10 @@ test('switch languages from the fixed header on a packed site', async t => {
     await page.keyboard.press('Tab')
     await page.keyboard.press('Tab')
     await page.keyboard.press('Enter')
-    await page.waitForURL(base + 'fr/gallery/?view=grid#gallery.harbor')
+    await page.waitForURL(base + 'fr/welcome/?view=grid#gallery.harbor')
     await checkTarget(page, 'gallery.harbor')
     assert.equal((await control(page, french).textContent()).trim(), 'FR')
-    assert.equal(await page.title(), 'Visiter les quais — Balades en ville')
+    assert.equal(await page.title(), 'Visiter le musée — Balades en ville')
   })
 
   await t.test('the dialog and selector have translated accessible names', async () => {
@@ -88,14 +88,14 @@ test('switch languages from the fixed header on a packed site', async t => {
     const trigger = control(page, english)
     assert.ok(await trigger.isVisible())
     await page.locator('header details:has(nav) summary').tap()
-    assert.ok(await page.locator('header nav:visible a[href$="#notes"]').isVisible())
+    assert.ok(await page.locator('header nav:visible a[href$="#gallery"]').isVisible())
     await trigger.tap()
     const link = option(page, 'fr')
     const box = await link.boundingBox()
     assert.ok(box.x >= 0 && box.x + box.width <= 320 && box.y >= 0 && box.y + box.height <= 568)
     assert.ok(await link.evaluate(el => el.scrollWidth <= el.clientWidth && document.documentElement.scrollWidth <= innerWidth))
     await link.tap()
-    await page.waitForURL(base + 'fr/gallery/?view=grid#gallery.harbor')
+    await page.waitForURL(base + 'fr/welcome/?view=grid#gallery.harbor')
     await checkTarget(page, 'gallery.harbor')
   })
 
@@ -112,18 +112,18 @@ test('switch languages from the fixed header on a packed site', async t => {
     }, hash)
     await control(page, english).click()
     await option(page, 'fr').click()
-    await page.waitForURL(base + 'fr/gallery/?word=a%20b&view=map' + hash)
+    await page.waitForURL(base + 'fr/welcome/?word=a%20b&view=map' + hash)
     await checkTarget(page, 'gallery.港')
     for (const fragment of ['#missing', '#bad%']) {
       await page.evaluate(hash => { location.hash = hash }, fragment)
       await control(page, french).click()
-      assert.equal(await option(page, 'en').evaluate(el => el.href), base + 'en/gallery/?word=a%20b&view=map')
+      assert.equal(await option(page, 'en').evaluate(el => el.href), base + 'en/welcome/?word=a%20b&view=map')
       await page.keyboard.press('Escape')
     }
     await page.evaluate(() => { location.hash = '#gallery' })
     await control(page, french).click()
     await option(page, 'en').click()
-    await page.waitForURL(base + 'en/gallery/?word=a%20b&view=map#gallery')
+    await page.waitForURL(base + 'en/welcome/?word=a%20b&view=map#gallery')
     await checkTarget(page, 'gallery')
     assert.deepEqual(errors, [])
   })
@@ -148,7 +148,7 @@ test('switch languages from the fixed header on a packed site', async t => {
     assert.ok(await control(page, english).isVisible())
     await control(page, english).click()
     await option(page, 'fr').click()
-    await page.waitForURL(base + 'fr/gallery/')
+    await page.waitForURL(base + 'fr/welcome/')
     assert.ok(await control(page, french).isVisible())
   })
 })

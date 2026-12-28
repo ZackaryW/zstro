@@ -38,7 +38,7 @@ async function assertRed(element) {
 }
 
 async function inspectGallery(page, url, root) {
-  await page.goto(url + '/fr/gallery/')
+  await page.goto(url + '/fr/welcome/')
   const cards = page.locator('#gallery .zs-index')
   const title = cards.getByText('Visiter the pier', { exact: true })
   const marker = warning(cards, 'title')
@@ -66,7 +66,7 @@ async function inspectGallery(page, url, root) {
 
   await marker.tap()
   assert.match(await tooltip.innerText(), /pier/)
-  assert.equal(page.url(), url + '/fr/gallery/')
+  assert.equal(page.url(), url + '/fr/welcome/')
   assert.equal(await cards.locator('a button').count(), 0)
   await page.keyboard.press('Escape')
   await cards.locator('a[href="#gallery.harbor"]').click()
@@ -187,7 +187,7 @@ export default { integrations: [zstro({ debug: true })] }`)
   })
 
   buildCLI()
-  const html = readFileSync(join(dist, 'fr/gallery/index.html'), 'utf8')
+  const html = readFileSync(join(dist, 'fr/welcome/index.html'), 'utf8')
   assert.match(html, /Visiter the pier/)
   assert.match(html, /alt="Blue boats"/)
   for (const file of readdirSync(dist, { recursive: true })) {

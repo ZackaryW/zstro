@@ -11,6 +11,11 @@ function pages(root) {
     .filter(file => file.endsWith('.html')).sort()
 }
 
+const localizedPages = [
+  'guide/index.html',
+  ...['en', 'fr'].flatMap(tag => ['', 'welcome/', 'welcome/gallery/'].map(path => `guide/${tag}/${path}index.html`)),
+].sort()
+
 async function preview(t, root) {
   const server = await serve(join(root, 'dist'))
   t.after(server.close)
@@ -22,23 +27,20 @@ async function preview(t, root) {
 test('localized pages share media and anchors and keep navigation under the Astro base', async t => {
   const { root, build } = walks(t)
   build()
-  assert.deepEqual(pages(root), [
-    'guide/index.html',
-    ...['en', 'fr'].flatMap(tag => ['', 'gallery/', 'gallery/map/'].map(path => `guide/${tag}/${path}index.html`)),
-  ].sort())
+  assert.deepEqual(pages(root), localizedPages)
   const { url, browser } = await preview(t, root)
   const page = await browser.newPage({ locale: 'en-US' })
   page.setDefaultTimeout(5000)
   const media = new Set()
-  for (const [lang, site, gallery, harbor, alt] of [
-    ['en', 'City walks', 'Visit the waterfront', 'The harbor', 'Blue boats'],
-    ['fr', 'Balades en ville', 'Visiter les quais', 'Le port', 'Bateaux bleus'],
+  for (const [lang, site, welcome, gallery, harbor, alt] of [
+    ['en', 'City walks', 'Visit the museum', 'Visit the waterfront', 'The harbor', 'Blue boats'],
+    ['fr', 'Balades en ville', 'Visiter le musée', 'Visiter les quais', 'Le port', 'Bateaux bleus'],
   ]) {
     const home = url + lang + '/'
-    await page.goto(home + 'gallery/#gallery.harbor')
-    assert.equal(page.url(), home + 'gallery/#gallery.harbor')
+    await page.goto(home + 'welcome/#gallery.harbor')
+    assert.equal(page.url(), home + 'welcome/#gallery.harbor')
     assert.equal(await page.getAttribute('html', 'lang'), lang)
-    assert.equal(await page.title(), gallery + ' — ' + site)
+    assert.equal(await page.title(), welcome + ' — ' + site)
     assert.equal(await page.innerText('[id="gallery.harbor"] h3'), harbor)
     assert.equal(await page.innerText('a[href="#gallery.harbor"] strong'), harbor)
     const image = page.locator('[id="gallery.harbor"] img')
@@ -48,15 +50,16 @@ test('localized pages share media and anchors and keep navigation under the Astr
     media.add(src)
     assert.equal(await page.locator('header h1 a').evaluate(a => a.href), home)
     assert.equal(await page.locator('main > .zs-back').evaluate(a => a.href), home + '#welcome')
+    assert.match(await page.innerText('#gallery .zs-children a'), new RegExp(gallery))
     await page.click('#gallery .zs-children a')
-    assert.equal(page.url(), home + 'gallery/map/')
+    assert.equal(page.url(), home + 'welcome/gallery/')
     await page.click('main > .zs-back')
-    assert.equal(page.url(), home + 'gallery/')
+    assert.equal(page.url(), home + 'welcome/#gallery')
     await page.click('main > .zs-back')
     assert.equal(page.url(), home + '#welcome')
     assert.equal(await page.title(), site)
-    assert.match(await page.innerText('#welcome .zs-children a'), new RegExp(gallery))
-    assert.equal(await page.locator('#welcome .zs-children a').evaluate(a => a.href), home + 'gallery/')
+    assert.match(await page.innerText('#welcome .zs-children a'), new RegExp(welcome))
+    assert.equal(await page.locator('#welcome .zs-children a').evaluate(a => a.href), home + 'welcome/')
   }
   assert.equal(media.size, 1)
   await page.click('#notes summary')
@@ -91,11 +94,11 @@ test('entry links work without JavaScript and preferences apply only on entry', 
 test('explicit single-language sites retain unprefixed paths and omit the selector', t => {
   const { root, cli } = walks(t, { languages: ['fr'] })
   run(root, process.execPath, [cli, 'build'])
-  assert.deepEqual(pages(root), ['gallery/index.html', 'gallery/map/index.html', 'index.html'])
+  assert.deepEqual(pages(root), ['index.html', 'welcome/gallery/index.html', 'welcome/index.html'])
   const html = readFileSync(join(root, 'dist/index.html'), 'utf8')
   assert.match(html, /<html lang="fr"/)
   assert.match(html, /Visiter le musée/)
-  assert.match(html, /href="\/gallery\/"/)
+  assert.match(html, /href="\/welcome\/"/)
   assert.doesNotMatch(html, /Choisir la langue|hreflang=/)
 })
 
@@ -125,4 +128,80 @@ const Card = templates.welcome.card
   assert.match(html, /<title>Balades en ville<\/title>/)
   assert.match(html, /Visiter le musée/)
   assert.doesNotMatch(html, /<header|<script|http-equiv="refresh"|Choisir la langue|hreflang=/i)
+})
+
+test('native links reach sections, branches and indexed bodies without JavaScript', async t => {
+  const { root, write, build } = walks(t)
+  const config = parse(readFileSync(join(root, 'zstro.yaml'), 'utf8'))
+  config.modules = {
+    welcome: { template: 'std/hero', entry: 'gallery', links: ['tips', 'gallery', 'overview'] },
+    overview: { template: 'std/article', parent: 'welcome' },
+    gallery: config.modules.gallery,
+    tips: { template: 'std/modal', parent: 'welcome', links: ['welcome'] },
+    map: { template: 'local', parent: 'gallery' },
+    contact: { template: 'std/contact', links: ['gallery'] },
+  }
+  write('zstro.yaml', config)
+  write('src/overview/data.yaml', { title: 'Introduction' })
+  write('src/tips/data.yaml', { title: '{notes}', body: 'Bring a camera.' })
+  write('src/contact/data.yaml', { title: 'Contact', label: 'Email', href: 'mailto:info@example.com' })
+  write('src/mod_map/card.astro', `---
+const { hrefFor } = Astro.props
+---
+<a id="cross" href={hrefFor('overview')}>Overview</a>
+<a id="pin" href={hrefFor('gallery', '港')}>Pin</a>`)
+  build()
+  assert.deepEqual(pages(root), localizedPages)
+
+  const { url, browser } = await preview(t, root)
+  const page = await browser.newPage({ javaScriptEnabled: false })
+  page.setDefaultTimeout(5000)
+  const home = url + 'fr/'
+  const branch = home + 'welcome/'
+  const href = selector => page.locator(selector).evaluate(a => a.href)
+  const sections = () => page.locator('main [data-zstro-module]').evaluateAll(nodes => nodes.map(n => n.id))
+  await page.goto(home)
+  assert.deepEqual(await sections(), ['welcome', 'contact'])
+  assert.equal(await href('#contact .zs-action'), 'mailto:info@example.com')
+  assert.equal(await href('#contact .zs-links a'), branch + '#gallery')
+  const links = page.locator('#welcome .zs-links a')
+  assert.deepEqual(await links.evaluateAll(nodes => nodes.map(a => a.href)),
+    ['tips', 'gallery', 'overview'].map(id => branch + '#' + id))
+  assert.match(await links.nth(0).innerText(), /Conseils/)
+  assert.match(await links.nth(1).innerText(), /Visiter les quais/)
+  await page.click('#welcome .zs-children a')
+  assert.equal(page.url(), branch + '#gallery')
+  assert.deepEqual(await sections(), ['overview', 'gallery', 'tips'])
+  assert.deepEqual(await page.locator('header > nav a').evaluateAll(nodes => nodes.map(a => a.href)),
+    ['overview', 'gallery', 'tips'].map(id => branch + '#' + id))
+  assert.equal(await href('main > .zs-back'), home + '#welcome')
+  assert.equal(await href('#gallery .zs-children a'), branch + 'gallery/')
+  const card = await href('#gallery a[data-zstro-part="card"]:has-text("港")')
+  assert.equal(card, branch + '#gallery.' + encodeURIComponent('港'))
+  await page.click('#gallery .zs-children a')
+  assert.equal(page.url(), branch + 'gallery/')
+  assert.deepEqual(await sections(), ['map'])
+  assert.equal(await href('main > .zs-back'), branch + '#gallery')
+  assert.equal(await href('#cross'), branch + '#overview')
+  assert.equal(await href('#pin'), card)
+  await page.click('#pin')
+  assert.equal(page.url(), card)
+  assert.equal(await page.innerText('[id="gallery.港"] h3'), '港')
+
+  await page.click('main > .zs-back')
+  await links.first().click()
+  assert.equal(page.url(), branch + '#tips')
+  await page.click('#tips summary')
+  assert.ok(await page.getByText('Bring a camera.').isVisible())
+  await page.click('#tips .zs-links a')
+  assert.equal(page.url(), home + '#welcome')
+})
+
+test('custom views receive build errors identifying nonexistent link targets', t => {
+  const { write, build } = walks(t)
+  write('src/mod_map/card.astro', '<a href={Astro.props.hrefFor(...Astro.props.data.target)}>Pin</a>')
+  write('src/map/data.yaml', { target: ['gallery', 'absent'] })
+  assert.throws(build, /gallery.*absent|absent.*gallery/i)
+  write('src/map/data.yaml', { target: ['missing-module'] })
+  assert.throws(build, /missing-module/)
 })

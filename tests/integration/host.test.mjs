@@ -30,19 +30,24 @@ import { plan, templates } from 'virtual:zstro'
   write('blocks/mod_welcome/card.astro', '<h1>{Astro.props.title}</h1>')
   write('blocks/mod_schedule/card.astro', '<h2>{Astro.props.title}</h2>')
 
+  const declaration = id => id === 'schedule'
+    ? '{ template: local, entry: details, links: [details] }' : 'local'
+
   function build(first, second) {
     write('zstro.yaml', `version: 1
 sources: [blocks]
 modules:
-  ${first}: local
-  ${second}: local
+  ${first}: ${declaration(first)}
+  ${second}: ${declaration(second)}
   details: { template: std/article, parent: schedule }
 `)
     run(root, process.execPath, ['node_modules/astro/bin/astro.mjs', 'build'])
     const dist = join(root, 'dist')
     const pages = readdirSync(dist, { recursive: true }).filter(file => file.endsWith('.html'))
     assert.deepEqual(pages, [join('program', 'index.html')])
-    return readFileSync(join(dist, pages[0]), 'utf8')
+    const html = readFileSync(join(dist, pages[0]), 'utf8')
+    assert.doesNotMatch(html, /<script|<nav|href=|data-zstro-module/)
+    return html
   }
 
   assert.match(build('welcome', 'schedule'), /<h1>Welcome<\/h1>\s*<h2>Schedule<\/h2>/)

@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { slug, viewProps } from '../../dist/std/site.js'
+import { linkResolver, viewProps } from '../../dist/std/site.js'
 
-test('nested routes start at the first child and retain all subsequent ancestors', () => {
-  const modules = {
-    intro: { id: 'intro', parent: null },
-    plants: { id: 'plants', parent: 'intro' },
-    herbs: { id: 'herbs', parent: 'plants' },
-  }
-  assert.equal(slug({ modules }, modules.intro), '')
-  assert.equal(slug({ modules }, modules.plants), 'plants')
-  assert.equal(slug({ modules }, modules.herbs), 'plants/herbs')
+test('custom views link to sections and indexed bodies with the same active base', () => {
+  const gallery = { id: 'gallery', template: 'std/gallery', navigation: { section: '/welcome/#gallery' },
+    items: [{ id: '港 2' }] }
+  const hrefFor = linkResolver({ modules: { gallery } }, '/tour/fr/')
+  assert.equal(hrefFor('gallery'), '/tour/fr/welcome/#gallery')
+  assert.equal(hrefFor('gallery', '港 2'), '/tour/fr/welcome/#gallery.' + encodeURIComponent('港~2'))
+  assert.throws(() => hrefFor('constructor'), /constructor/)
+  assert.throws(() => hrefFor('gallery', 'unknown'), /gallery.*unknown/)
+  gallery.template = 'std/modal'
+  assert.throws(() => hrefFor('gallery', '港 2'), /gallery.*港 2/)
 })
 
 test('item props share a stable anchor with the body in a mixed-language gallery', () => {
