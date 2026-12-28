@@ -1,4 +1,5 @@
 import { join, resolve } from 'node:path'
+import { readPolicy } from '../ingest/policy.js'
 import { discover, type Origins } from './discover.js'
 import { checkKeys, mapping, readData, sourceDirectories } from './files.js'
 import { readCatalogs } from './locales.js'
@@ -129,7 +130,7 @@ export function compile(
   const read = (path: string) => readData(path, !!report)
   const config = read(join(dir, 'zstro.yaml'))
   const file = 'zstro.yaml'
-  at({ file }, () => checkKeys(config, ['version', 'title', 'lang', 'localization', 'sources', 'modules', 'loading'], file))
+  at({ file }, () => checkKeys(config, ['version', 'title', 'lang', 'localization', 'sources', 'modules', 'loading', 'ingest'], file))
   const { title = 'Zstro', lang = 'en' } = config
   if (config.version !== 1) throw invalid('zstro.yaml requires version: 1', { file, field: 'version' })
   if (typeof title !== 'string' || typeof lang !== 'string') {
@@ -148,8 +149,9 @@ export function compile(
     plan.lang = catalogs.config.default
   }
   discover(plan, read, catalogs, origins)
-  if (!catalogs) return { plan, plans: { [lang]: plan } }
+  const policy = at({ file, field: 'ingest' }, () => readPolicy(config, plan))
+  if (!catalogs) return { plan, plans: { [lang]: plan }, policy }
   const plans = Object.fromEntries(Object.keys(catalogs.config.locales).map(tag =>
     [tag, localize(dir, plan, catalogs, tag, options, report)]))
-  return { plan: plans[plan.lang], plans }
+  return { plan: plans[plan.lang], plans, policy }
 }

@@ -18,6 +18,7 @@ async function main() {
   const usage = [
     'Usage: zstro check [directory] [--json]',
     '       zstro inspect [directory] --json',
+    '       zstro ingest payload.json',
     '       zstro <dev|build> [directory] [--port 4321] [--debug]',
   ].join('\n')
   if (values.help) return console.log(usage)
@@ -29,6 +30,12 @@ async function main() {
     const report = reportSite(root, command === 'inspect')
     console.log(JSON.stringify(report))
     if (!report.valid) process.exitCode = 1
+    return
+  }
+  if (command === 'ingest') {
+    if (positionals.length !== 2 || values.port !== undefined || values.debug) throw Error(usage)
+    const { ingestFile } = await import('./ingest/index.js')
+    console.log(JSON.stringify({ files: await ingestFile(process.cwd(), directory) }))
     return
   }
   if (command === 'check') {
