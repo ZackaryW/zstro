@@ -36,6 +36,11 @@
   .zs-actions { display: grid; gap: 1rem; padding-top: 1.5rem }
   .zs-children { display: flex }
   .zs-links a { padding-block: .5rem }
+  .zs-header a[aria-current="location"] {
+    text-decoration: underline;
+    text-underline-offset: .35em;
+    text-decoration-thickness: .14em;
+  }
   .zs-children span, .zs-action span { margin-inline-start: .5rem }
   .zs-back { display: inline-block; margin-top: 1.5rem }
 

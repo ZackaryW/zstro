@@ -80,7 +80,7 @@ const debug = site.warnings || Object.values(site.modules).some(mod =>
             </>
           )}
         </header>
-        <main>
+        <main data-zstro-sections>
           {parent && <a class="zs-back" href={hrefFor(parent.id)} data-zstro-fallback={fallback(parent.warnings, 'title')}><span aria-hidden="true">←</span> {title(parent)}</a>}
           {ids.map(id => <Module site={site} module={site.modules[id]} base={base} hrefFor={hrefFor} />)}
         </main>
@@ -89,3 +89,6 @@ const debug = site.warnings || Object.values(site.modules).some(mod =>
     {debug && <script is:inline type="module" set:html={warningScript} />}
   </body>
 </html>
+<script>
+  import '../runtime/navigation.js'
+</script>
