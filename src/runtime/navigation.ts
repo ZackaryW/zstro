@@ -19,7 +19,7 @@ for (const menu of document.querySelectorAll<HTMLDetailsElement>('.zs-language, 
 function fragmentTarget() {
   try {
     const target = document.getElementById(decodeURIComponent(location.hash.slice(1)))
-    if (target?.matches('[data-zstro-module], [data-zstro-part="body"][id]')) return target
+    if (target?.matches('[data-zstro-module], [data-zstro-item], [data-zstro-part="body"][id]')) return target
   } catch { /* Ignore malformed percent escapes in shared links. */ }
 }
 

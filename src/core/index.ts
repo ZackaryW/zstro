@@ -34,7 +34,7 @@ export interface SitePlan {
   title: string
   lang: string
   localization?: Localization
-  ui?: { languageMenu?: string; close?: string }
+  ui?: { languageMenu?: string; close?: string; retry?: string }
   warnings?: Warnings
   roots: string[]
   documents: { path: string; parent: string | null; sections: string[] }[]

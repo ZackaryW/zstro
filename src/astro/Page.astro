@@ -4,6 +4,7 @@ import type { SitePlan } from '../core/index.js'
 import { fallback, linkResolver, title } from '../std/site.js'
 import LanguageSelector from '../std/LanguageSelector.astro'
 import '../std/site.css'
+import loadingScript from '../runtime/loading.js?raw'
 import warningScript from '../runtime/warnings.js?raw'
 import warningStyles from '../std/warnings.css?raw'
 import Entry from './Entry.astro'
@@ -98,13 +99,16 @@ const debug = site.warnings || Object.values(site.modules).some(mod =>
         <main data-zstro-sections>
           {parent && <a class="zs-back" href={hrefFor(parent.id)} data-zstro-fallback={fallback(parent.warnings, 'title')}><span aria-hidden="true">←</span> {title(parent)}</a>}
           {ids.map(id => site.modules[id].loading.modules === 'lazy' ? (
-            <Deferred module={site.modules[id]} src={root + resources[id]} />
+            <Deferred module={site.modules[id]} src={root + resources[id]}
+              retry={site.ui?.retry} retryWarning={fallback(site.warnings, 'ui.retry')} />
           ) : (
             <Module site={site} module={site.modules[id]} base={base} hrefFor={hrefFor} />
           ))}
         </main>
       </>
     )}
+    {!fragment && ids.some(id => site.modules[id].loading.modules === 'lazy') &&
+      <script is:inline type="module" data-zstro-loader set:html={loadingScript} />}
     {debug && <script is:inline type="module" set:html={warningScript} />}
   </body>
 </html>
