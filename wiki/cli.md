@@ -13,6 +13,10 @@ Use `npx zstro` in an [installed site](getting-started.md#start-your-own-site). 
 
 Omit the directory to use the current folder. Both JSON commands are read-only. They validate the inputs without executing custom views. Build the site to exercise those views.
 
+## Ingest a collection item
+
+From the site root, `npx zstro ingest payload.json` accepts one JSON file. The [site policy](publishing.md) selects the destination and permitted fields. A successful command prints `files` as a JSON array of changed paths relative to the site root. An identical replay returns an empty list. A failed submission exits unsuccessfully without installing a partial item.
+
 ## Inspect a site before editing
 
 Run `npx zstro inspect --json` in an installed project. In this checkout, run `node dist/cli.js inspect examples/walks --json`. An invalid site returns the same diagnostics as a JSON check and no partial inventory.
