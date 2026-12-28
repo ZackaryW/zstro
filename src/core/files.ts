@@ -1,29 +1,39 @@
 import { lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs'
 import { join, win32 } from 'node:path'
 import { parse } from 'yaml'
+import { at, invalid, SiteError } from './diagnostics.js'
 
 export function checkKeys(obj: Record<string, unknown>, allowed: string[], context: string) {
   for (const key of Object.keys(obj)) {
-    if (!allowed.includes(key)) throw new Error(`${context}: unknown field ${key}`)
+    if (!allowed.includes(key)) {
+      throw invalid('Unknown field.', /^[\w.-]+$/.test(key) ? { field: key } : {}, `${context}: unknown field ${key}`)
+    }
   }
 }
 
 export function mapping(value: unknown, context: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error(`${context} must be a mapping`)
+    throw invalid('Expected a mapping.', {}, `${context} must be a mapping`)
   }
   return value as Record<string, unknown>
 }
 
 export function readData(path: string): Record<string, unknown> {
-  if (!lstatSync(path).isFile()) throw new Error(`Expected a regular file at ${path}`)
+  let source: string
+  try {
+    if (!lstatSync(path).isFile()) throw new Error(`Expected a regular file at ${path}`)
+    source = readFileSync(path, 'utf8')
+  } catch (error) {
+    throw invalid('Expected a readable regular file.', { file: path }, (error as Error).message)
+  }
   let value: unknown
   try {
-    value = parse(readFileSync(path, 'utf8'), { maxAliasCount: 0 })
+    value = parse(source, { maxAliasCount: 0 })
   } catch (cause) {
-    throw new Error(`${path}: ${cause}`, { cause })
+    throw new SiteError({ code: 'invalid_yaml', file: path, message: 'Invalid YAML syntax or duplicate key.' },
+      `${path}: ${cause}`)
   }
-  return mapping(value ?? {}, path)
+  return at({ file: path }, () => mapping(value ?? {}, path))
 }
 
 export function sourceDirectories(root: string, sources: unknown): string[] {
@@ -31,21 +41,22 @@ export function sourceDirectories(root: string, sources: unknown): string[] {
     throw new Error('zstro.yaml requires a nonempty sources list')
   }
   const seen = new Set<string>()
-  return sources.map(name => {
+  return sources.map((name, index) => {
+    const location = { file: 'zstro.yaml', field: 'sources.' + index }
     if (typeof name !== 'string' || !name.trim() || win32.isAbsolute(name)) {
-      throw new Error(`Invalid source path: ${name}`)
+      throw invalid('Use a relative source path.', location, `Invalid source path: ${name}`)
     }
     // Check intermediate components too, so a linked parent cannot redirect a source.
     let path = root
     for (const part of name.split(/[\\/]/)) {
-      if (part === '..') throw new Error(`Invalid source path: ${name}`)
+      if (part === '..') throw invalid('Source paths cannot contain .. segments.', location, `Invalid source path: ${name}`)
       path = join(path, part)
       if (!lstatSync(path, { throwIfNoEntry: false })?.isDirectory()) {
-        throw new Error(`Expected a source directory at ${path}`)
+        throw invalid('Expected a source directory.', location, `Expected a source directory at ${path}`)
       }
     }
     const key = realpathSync(path)
-    if (seen.has(key)) throw new Error(`Duplicate source: ${path}`)
+    if (seen.has(key)) throw invalid('Duplicate source directory.', location, `Duplicate source: ${path}`)
     seen.add(key)
     return path
   })
@@ -56,7 +67,10 @@ export function entries(dir: string) {
     .filter(entry => !entry.name.startsWith('.'))
     .sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
   for (const child of children) {
-    if (child.isSymbolicLink()) throw new Error(`Unexpected symlink: ${join(dir, child.name)}`)
+    if (child.isSymbolicLink()) {
+      const file = join(dir, child.name)
+      throw invalid('Unexpected symlink.', { file }, `Unexpected symlink: ${file}`)
+    }
   }
   return children
 }

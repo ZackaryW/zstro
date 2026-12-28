@@ -1,4 +1,5 @@
 import { extname, join } from 'node:path'
+import { at, invalid, SiteError } from './diagnostics.js'
 import { entries, readData } from './files.js'
 import { dictionary, type Catalogs } from './locales.js'
 import type { Item, SiteModule, SitePlan } from './index.js'
@@ -16,17 +17,21 @@ function overrides(mod: SiteModule, dir: string) {
   for (const file of entries(dir)) {
     if (!file.isFile() || !file.name.endsWith('.astro')) continue
     const part = parts.find(name => file.name === `${name}.astro`)
-    if (!part) throw new Error(`${dir}: unknown override ${file.name}`)
-    if (mod.overrides[part]) throw new Error(`${mod.id}: duplicate ${part} override in ${dir}`)
+    const location = { module: mod.id, file: join(dir, file.name) }
+    if (!part) throw invalid('Unknown view override.', location, `${dir}: unknown override ${file.name}`)
+    if (mod.overrides[part]) {
+      throw invalid(`Duplicate ${part} override.`, location, `${mod.id}: duplicate ${part} override in ${dir}`)
+    }
     mod.overrides[part] = join(dir, file.name)
   }
 }
 
-function collection(dir: string, files: ReturnType<typeof entries>, catalogs?: Catalogs) {
+function collection(dir: string, files: ReturnType<typeof entries>, module: string,
+  paths: Map<Item, string>, localized: boolean) {
   const items = new Map<string, Item>()
   function item(id: string) {
     if (!/^[\p{L}\p{N}_][\p{L}\p{N}\p{M} ._-]*$/u.test(id)) {
-      throw new Error(`${dir}: invalid item ID ${id}`)
+      throw invalid('Invalid item ID.', { file: dir, module, item: id }, `${dir}: invalid item ID ${id}`)
     }
     if (!items.has(id)) items.set(id, { id, data: {}, images: [] })
     return items.get(id)!
@@ -36,10 +41,10 @@ function collection(dir: string, files: ReturnType<typeof entries>, catalogs?: C
     const path = join(dir, file.name)
     const stem = file.name.slice(0, -extname(file.name).length)
     if (file.name.endsWith('.yaml')) {
-      if (catalogs && file.name === 'locale.yaml') continue
+      if (localized && file.name === 'locale.yaml') continue
       const record = item(stem)
-      record.data = readData(path)
-      catalogs?.paths.set(record, path)
+      record.data = at({ module, item: stem }, () => readData(path))
+      paths.set(record, path)
     } else if (image.test(file.name)) item(stem).images.push(path)
   }
   // Prefer cover files beside the YAML, then append that item's album.
@@ -63,7 +68,7 @@ function order(a: Item, b: Item) {
 }
 
 export function discover(plan: SitePlan, catalogs?: Catalogs) {
-  const loaded = new Set<string>()
+  const paths = catalogs?.paths ?? new Map<Item, string>()
   for (const source of plan.sources) {
     for (const folder of entries(source)) {
       if (!folder.isDirectory()) continue
@@ -79,7 +84,7 @@ export function discover(plan: SitePlan, catalogs?: Catalogs) {
       if (!Object.hasOwn(plan.modules, id)) {
         // An Astro source can also contain unrelated folders like pages or layouts.
         if (id === name) continue
-        throw new Error(`${dir}: unknown module ${id}`)
+        throw invalid('Unknown module.', { file: dir, module: id }, `${dir}: unknown module ${id}`)
       }
       const mod = plan.modules[id]
       if (name === `mod_${id}`) {
@@ -104,21 +109,23 @@ export function discover(plan: SitePlan, catalogs?: Catalogs) {
       }
       const files = entries(dir)
       if (catalogs && files.some(file => file.name === 'locale.yaml')) {
-        if (extension) throw new Error(`${dir}: put locale.yaml in ${id}/ instead`)
-        if (catalogs.modules.has(id)) throw new Error(`${id}: duplicate locale.yaml in ${dir}`)
-        catalogs.modules.set(id, dictionary(join(dir, 'locale.yaml'), catalogs.config))
+        const file = join(dir, 'locale.yaml')
+        const location = { file, module: id }
+        if (extension) throw invalid('Place the dictionary in the module directory.', location,
+          `${dir}: put locale.yaml in ${id}/ instead`)
+        if (catalogs.modules.has(id)) throw invalid('Duplicate module dictionary.', location,
+          `${id}: duplicate locale.yaml in ${dir}`)
+        catalogs.modules.set(id, dictionary(file, catalogs.config, id))
       }
       if (files.some(file => file.name === 'data.yaml')) {
-        if (target === mod) {
-          if (loaded.has(id)) throw new Error(`${id}: duplicate module data in ${dir}`)
-          loaded.add(id)
-        }
         const path = join(dir, 'data.yaml')
-        target.data = readData(path)
-        catalogs?.paths.set(target, path)
+        if (paths.has(target)) throw invalid('Duplicate module data.', { file: path, module: id },
+          `${id}: duplicate module data in ${dir}`)
+        target.data = at({ module: id, item: extension ? target.id : undefined }, () => readData(path))
+        paths.set(target, path)
       }
       if (bracket) {
-        mod.items.push(...collection(dir, files, catalogs))
+        mod.items.push(...collection(dir, files, id, paths, !!catalogs))
       } else {
         for (const file of files) {
           if (file.isFile() && image.test(file.name)) target.images.push(join(dir, file.name))
@@ -128,12 +135,18 @@ export function discover(plan: SitePlan, catalogs?: Catalogs) {
   }
   for (const mod of Object.values(plan.modules)) {
     if (mod.template === 'local' && !mod.overrides.card) {
-      throw new Error(`${mod.id}: missing mod_${mod.id}/card.astro for local template`)
+      throw invalid(`${mod.id}: missing mod_${mod.id}/card.astro for local template`,
+        { file: 'zstro.yaml', module: mod.id, field: `modules.${mod.id}.template` })
     }
     mod.items.sort(order)
     const seen = new Set<string>()
     for (const item of mod.items) {
-      if (seen.has(item.id)) throw new Error(`${mod.id}: duplicate item ${item.id}`)
+      if (seen.has(item.id)) {
+        throw new SiteError({
+          code: 'duplicate_item', message: `${mod.id}: duplicate item ${item.id}`,
+          module: mod.id, item: item.id, file: paths.get(item) ?? item.images[0],
+        })
+      }
       seen.add(item.id)
     }
   }

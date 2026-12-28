@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import { at, invalid, type Location } from './diagnostics.js'
 import { checkKeys, mapping, readData } from './files.js'
 import type { Item } from './index.js'
 
@@ -16,30 +17,42 @@ export interface Catalogs {
   paths: Map<Item, string>
 }
 
-function language(value: unknown, context: string): string {
+function language(value: unknown, context: string, location: Location): string {
   if (typeof value === 'string') {
     try {
       return Intl.getCanonicalLocales(value)[0]
     } catch { /* Include the file and original tag below. */ }
   }
-  throw new Error(`${context}: invalid language tag ${value}`)
+  throw invalid('Invalid language tag.', location, `${context}: invalid language tag ${value}`)
 }
 
-function label(value: unknown, context: string) {
-  if (typeof value !== 'string' || !value.trim()) throw new Error(`${context} must be a nonempty string`)
+function label(value: unknown, context: string, location: Location) {
+  if (typeof value !== 'string' || !value.trim()) {
+    throw invalid('Expected a nonempty language label.', location, `${context} must be a nonempty string`)
+  }
   return value.trim()
 }
 
-export function dictionary(path: string, config: Localization): Dictionary {
+export function dictionary(path: string, config: Localization, module?: string): Dictionary {
   const messages: Dictionary = {}
-  for (const [tag, raw] of Object.entries(readData(path))) {
-    const lang = language(tag, path)
-    if (!Object.hasOwn(config.locales, lang)) throw new Error(`${path}: undeclared locale ${tag}`)
-    if (Object.hasOwn(messages, lang)) throw new Error(`${path}: duplicate locale ${tag}`)
-    const terms = mapping(raw, `${path} ${tag}`)
+  const source = { file: path, module }
+  const data = at(source, () => readData(path))
+  for (const [tag, raw] of Object.entries(data)) {
+    const lang = language(tag, path, source)
+    const location = { ...source, locale: lang, field: tag }
+    if (!Object.hasOwn(config.locales, lang)) {
+      throw invalid('Undeclared locale.', location, `${path}: undeclared locale ${tag}`)
+    }
+    if (Object.hasOwn(messages, lang)) {
+      throw invalid('Duplicate locale.', location, `${path}: duplicate locale ${tag}`)
+    }
+    const terms = at(location, () => mapping(raw, `${path} ${tag}`))
     for (const [name, value] of Object.entries(terms)) {
-      if (!/^[\w.-]+$/.test(name) || typeof value !== 'string') {
-        throw new Error(`${path}: expected a flat string for ${tag} key "${name}"`)
+      const validKey = /^[\w.-]+$/.test(name)
+      if (!validKey || typeof value !== 'string') {
+        throw invalid(validKey ? 'Expected a flat string translation.' : 'Invalid translation key.',
+          validKey ? { ...location, field: tag + '.' + name, key: name } : location,
+          `${path}: expected a flat string for ${tag} key "${name}"`)
       }
     }
     messages[lang] = terms as Record<string, string>
@@ -47,27 +60,43 @@ export function dictionary(path: string, config: Localization): Dictionary {
   return messages
 }
 
-export function readCatalogs(root: string, site: Record<string, unknown>): Catalogs | undefined {
-  if (!Object.hasOwn(site, 'localization')) return
+function declaration(site: Record<string, unknown>): Localization {
   const context = 'zstro.yaml localization'
   const raw = mapping(site.localization, context)
   checkKeys(raw, ['default', 'locales'], context)
   const locales: Localization['locales'] = {}
-  for (const [tag, value] of Object.entries(mapping(raw.locales, context + '.locales'))) {
-    const lang = language(tag, context)
-    if (Object.hasOwn(locales, lang)) throw new Error(`${context}: duplicate locale ${tag}`)
-    const data = mapping(value, `${context} ${tag}`)
-    checkKeys(data, ['label', 'shortLabel'], `${context} ${tag}`)
-    const full = label(data.label, `${context} ${tag} label`)
-    const short = data.shortLabel === undefined ? full : label(data.shortLabel, `${context} ${tag} shortLabel`)
+  const field = 'localization.locales'
+  const definitions = at({ field }, () => mapping(raw.locales, context + '.locales'))
+  for (const [tag, value] of Object.entries(definitions)) {
+    const lang = language(tag, context, { field })
+    const location = { locale: lang, field: field + '.' + tag }
+    if (Object.hasOwn(locales, lang)) {
+      throw invalid('Duplicate locale.', location, `${context}: duplicate locale ${tag}`)
+    }
+    const data = at(location, () => mapping(value, `${context} ${tag}`))
+    at(location, () => checkKeys(data, ['label', 'shortLabel'], `${context} ${tag}`))
+    const readLabel = (key: string) => label(data[key], `${context} ${tag} ${key}`, {
+      locale: lang, field: location.field + '.' + key,
+    })
+    const full = readLabel('label')
+    const short = data.shortLabel === undefined ? full : readLabel('shortLabel')
     locales[lang] = { label: full, shortLabel: short }
   }
-  const lang = language(raw.default, context + '.default')
-  if (!Object.hasOwn(locales, lang)) throw new Error(`${context}: default ${lang} must appear in locales`)
-  if (site.lang !== undefined && language(site.lang, context) !== lang) {
-    throw new Error(`${context}: lang ${site.lang} must match the default ${lang}`)
+  const lang = language(raw.default, context + '.default', { field: 'localization.default' })
+  if (!Object.hasOwn(locales, lang)) {
+    throw invalid('Default language must appear in locales.', { field: 'localization.default', locale: lang },
+      `${context}: default ${lang} must appear in locales`)
   }
-  const config = { default: lang, locales }
+  if (site.lang !== undefined && language(site.lang, context, { field: 'lang' }) !== lang) {
+    throw invalid('Language must match the default locale.', { field: 'lang', locale: lang },
+      `${context}: lang ${site.lang} must match the default ${lang}`)
+  }
+  return { default: lang, locales }
+}
+
+export function readCatalogs(root: string, site: Record<string, unknown>): Catalogs | undefined {
+  if (!Object.hasOwn(site, 'localization')) return
+  const config = at({ file: 'zstro.yaml', field: 'localization' }, () => declaration(site))
   const global = dictionary(join(root, 'locale.yaml'), config)
   return { config, global, modules: new Map(), paths: new Map() }
 }

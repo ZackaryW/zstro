@@ -1,4 +1,5 @@
 import { relative, sep } from 'node:path'
+import { SiteError, type Diagnostic } from './diagnostics.js'
 import type { Item, SitePlan } from './index.js'
 import type { Catalogs, Dictionary } from './locales.js'
 
@@ -11,7 +12,8 @@ export interface LocaleOptions {
 }
 
 export type Warnings = Record<string, string[]>
-type Phrase = { text: string; missing: Set<string>; depth: number }
+type Report = (diagnostic: Diagnostic) => void
+type Phrase = { text: string; missing?: Map<string, string[]>; depth: number }
 
 const maxDepth = 64
 const maxLength = 1_000_000
@@ -22,7 +24,7 @@ function lookup(dictionary: Dictionary | undefined, lang: string, key: string) {
 }
 
 // Cache relative chains, so each use of the same phrase reports its own field.
-function translator(catalogs: Catalogs, requested: string, options: LocaleOptions, module?: string) {
+function translator(catalogs: Catalogs, requested: string, options: LocaleOptions, report?: Report, module?: string) {
   const fallback = catalogs.config.default
   const local = module ? catalogs.modules.get(module) : undefined
   const cache = new Map<string, Phrase>()
@@ -30,8 +32,13 @@ function translator(catalogs: Catalogs, requested: string, options: LocaleOption
   const find = (lang: string, key: string) =>
     lookup(local, lang, key) ?? lookup(catalogs.global, lang, key)
 
+  function failure(reason: string, chain: string[], code: Diagnostic['code'] = 'invalid_site') {
+    const message = chain.length ? reason + ' ' + chain.join(' -> ') : reason
+    return new SiteError({ code, message, key: chain.at(-1), chain })
+  }
+
   function expand(template: string, lang: string, chain: string[]): Phrase {
-    const missing = new Set<string>()
+    let missing: Phrase['missing']
     let text = ''
     let start = 0
     let depth = 0
@@ -47,10 +54,10 @@ function translator(catalogs: Catalogs, requested: string, options: LocaleOption
       const value = find(lang, key)
       const source = value === undefined ? fallback : lang
       const raw = value ?? find(fallback, key)
-      if (raw === undefined) throw Error('missing translation ' + path.join(' -> '))
+      if (raw === undefined) throw failure('missing translation', path, 'unresolved_translation')
       const id = source + ':' + key
-      if (active.has(id)) throw Error('translation cycle ' + path.join(' -> '))
-      if (path.length > maxDepth) throw Error('translation depth limit at ' + path.join(' -> '))
+      if (active.has(id)) throw failure('translation cycle', path, 'translation_cycle')
+      if (path.length > maxDepth) throw failure('translation depth limit at', path)
       let phrase = cache.get(id)
       if (!phrase) {
         active.add(id)
@@ -59,16 +66,19 @@ function translator(catalogs: Catalogs, requested: string, options: LocaleOption
         cache.set(id, phrase)
       }
       depth = Math.max(depth, phrase.depth + 1)
-      if (chain.length + depth > maxDepth) throw Error('translation depth limit at ' + path.join(' -> '))
-      if (lang !== source) missing.add(key)
-      for (const nested of phrase.missing) missing.add(key + ' -> ' + nested)
+      if (chain.length + depth > maxDepth) throw failure('translation depth limit at', path)
+      if (lang !== source) (missing ??= new Map()).set(key, [key])
+      if (phrase.missing) {
+        missing ??= new Map()
+        for (const [label, nested] of phrase.missing) missing.set(key + ' -> ' + label, [key, ...nested])
+      }
       text += phrase.text
-      if (text.length > maxLength || missing.size > 1024) {
-        throw Error('translation expansion limit at ' + path.join(' -> '))
+      if (text.length > maxLength || (missing && missing.size > 1024)) {
+        throw failure('translation expansion limit at', path)
       }
     }
     text += template.slice(start)
-    if (text.length > maxLength) throw Error('translation expansion limit exceeded')
+    if (text.length > maxLength) throw failure('translation expansion limit exceeded', chain)
     return { text, missing, depth }
   }
 
@@ -84,12 +94,24 @@ function translator(catalogs: Catalogs, requested: string, options: LocaleOption
       try {
         phrase = expand(value, requested, [])
       } catch (error) {
-        throw Error(`${requested} ${location}: ${(error as Error).message}`, { cause: error })
+        if (!(error instanceof SiteError)) throw error
+        throw new SiteError({
+          ...error.diagnostic, file, field: name, module, item, locale: requested,
+          message: `${requested} ${location}: ${error.message}`,
+        })
       }
-      for (const chain of phrase.missing) {
-        const message = `Missing ${requested} translation for ${chain}. Showing ${fallback}. Field ${location}.`
-        const warn = options.onWarning ?? console.warn
-        warn(message)
+      if (!phrase.missing) return phrase.text
+      for (const [label, chain] of phrase.missing) {
+        const message = `Missing ${requested} translation for ${label}. Showing ${fallback}. Field ${location}.`
+        if (report) {
+          report({
+            code: 'missing_translation', message, file, field: name, module, item,
+            locale: requested, fallback, key: chain.at(-1), chain,
+          })
+        } else {
+          const warn = options.onWarning ?? console.warn
+          warn(message)
+        }
         if (options.debug) {
           const warnings = owner.warnings ??= Object.create(null)
           const messages = warnings[name] ??= []
@@ -102,10 +124,10 @@ function translator(catalogs: Catalogs, requested: string, options: LocaleOption
   }
 }
 
-export function localize(root: string, plan: SitePlan, catalogs: Catalogs, lang: string, options: LocaleOptions) {
+export function localize(root: string, plan: SitePlan, catalogs: Catalogs, lang: string, options: LocaleOptions, report?: Report) {
   const site = structuredClone(plan)
   site.lang = lang
-  const global = translator(catalogs, lang, options)
+  const global = translator(catalogs, lang, options, report)
   site.title = global(site, 'zstro.yaml')(site.title, 'title') as string
   site.ui = {}
   const label = global(site, 'locale.yaml')
@@ -118,7 +140,7 @@ export function localize(root: string, plan: SitePlan, catalogs: Catalogs, lang:
     site.ui.close = label('{ui.close}', 'ui.close') as string
   }
   for (const mod of Object.values(site.modules)) {
-    const translate = translator(catalogs, lang, options, mod.id)
+    const translate = translator(catalogs, lang, options, report, mod.id)
     const original = plan.modules[mod.id]
     function data(source: Item, target: Item) {
       const path = catalogs.paths.get(source)

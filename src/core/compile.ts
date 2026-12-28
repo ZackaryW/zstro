@@ -1,0 +1,87 @@
+import { join, resolve } from 'node:path'
+import { discover } from './discover.js'
+import { checkKeys, mapping, readData, sourceDirectories } from './files.js'
+import { readCatalogs } from './locales.js'
+import { localize, type LocaleOptions } from './resolve.js'
+import { at, invalid, type Diagnostic } from './diagnostics.js'
+import type { SiteModule, SitePlan } from './index.js'
+
+const templates = new Set([
+  'std/hero', 'std/article', 'std/gallery', 'std/carousel', 'std/contact', 'std/modal', 'local',
+])
+
+function declaration(id: string, raw: unknown): SiteModule {
+  if (!/^[a-zA-Z][\w-]*$/.test(id) || /^(mod_|styling_)|_(mobile|\d+)$/.test(id)) {
+    throw invalid('Invalid or reserved module ID.', { file: 'zstro.yaml', field: 'modules' },
+      `Invalid or reserved module ID: ${id}`)
+  }
+  const location = { file: 'zstro.yaml', module: id, field: 'modules.' + id }
+  const config = typeof raw === 'string' ? { template: raw } : at(location, () => mapping(raw, id))
+  at(location, () => checkKeys(config, ['template', 'parent'], id))
+  const { template, parent = null } = config
+  if (typeof template !== 'string' || !templates.has(template)) {
+    throw invalid('Unknown template.', { ...location, field: location.field + '.template' },
+      `${id}: unknown template ${template}`)
+  }
+  if (parent !== null && typeof parent !== 'string') {
+    throw invalid('Expected a parent ID or null.', { ...location, field: location.field + '.parent' },
+      `${id}: invalid parent`)
+  }
+  return {
+    id, template, parent, children: [], data: {}, images: [], items: [],
+    overrides: {}, styles: [], mobile: false,
+  }
+}
+
+function connect(modules: SitePlan['modules']) {
+  const roots: string[] = []
+  const resolved = new Set<string>()
+  for (const mod of Object.values(modules)) {
+    const chain = new Set<string>()
+    let current = mod
+    while (current.parent !== null && !resolved.has(current.id)) {
+      if (chain.has(current.id)) {
+        throw invalid(`Parent cycle: ${[...chain, current.id].join(' -> ')}`,
+          { file: 'zstro.yaml', module: current.id, field: `modules.${current.id}.parent` })
+      }
+      chain.add(current.id)
+      if (!Object.hasOwn(modules, current.parent)) {
+        throw invalid('Unknown parent module.',
+          { file: 'zstro.yaml', module: current.id, field: `modules.${current.id}.parent` },
+          `${current.id}: unknown parent ${current.parent}`)
+      }
+      current = modules[current.parent]
+    }
+    for (const id of chain) resolved.add(id)
+    if (mod.parent === null) roots.push(mod.id)
+    else modules[mod.parent].children.push(mod.id)
+  }
+  return roots
+}
+
+export function compile(root: string, options: LocaleOptions, report?: (warning: Diagnostic) => void) {
+  const dir = resolve(root)
+  const config = readData(join(dir, 'zstro.yaml'))
+  const file = 'zstro.yaml'
+  at({ file }, () => checkKeys(config, ['version', 'title', 'lang', 'localization', 'sources', 'modules'], file))
+  const { title = 'Zstro', lang = 'en' } = config
+  if (config.version !== 1) throw invalid('zstro.yaml requires version: 1', { file, field: 'version' })
+  if (typeof title !== 'string' || typeof lang !== 'string') {
+    throw invalid('zstro.yaml title and lang must be strings', { file, field: typeof title !== 'string' ? 'title' : 'lang' })
+  }
+  const sources = at({ file, field: 'sources' }, () => sourceDirectories(dir, config.sources))
+  const declarations = at({ file, field: 'modules' }, () => Object.entries(mapping(config.modules, 'zstro.yaml modules')))
+  if (!declarations.length) throw invalid('zstro.yaml requires at least one module', { file, field: 'modules' })
+  const modules = Object.fromEntries(declarations.map(([id, raw]) => [id, declaration(id, raw)]))
+  const plan: SitePlan = { title, lang, sources, modules, roots: connect(modules), styles: [] }
+  const catalogs = readCatalogs(dir, config)
+  if (catalogs) {
+    plan.localization = catalogs.config
+    plan.lang = catalogs.config.default
+  }
+  discover(plan, catalogs)
+  if (!catalogs) return { plan, plans: { [lang]: plan } }
+  const plans = Object.fromEntries(Object.keys(catalogs.config.locales).map(tag =>
+    [tag, localize(dir, plan, catalogs, tag, options, report)]))
+  return { plan: plans[plan.lang], plans }
+}
