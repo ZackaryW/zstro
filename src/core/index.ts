@@ -17,6 +17,12 @@ export interface SiteModule extends Item {
   template: string
   parent: string | null
   children: string[]
+  navigation: {
+    section: string
+    open: string | null
+    entry: string | null
+    links: string[]
+  }
   items: Item[]
   overrides: Partial<Record<'index' | 'card' | 'body', string>>
   styles: string[]
@@ -30,6 +36,7 @@ export interface SitePlan {
   ui?: { languageMenu?: string; close?: string }
   warnings?: Warnings
   roots: string[]
+  documents: { path: string; parent: string | null; sections: string[] }[]
   modules: Record<string, SiteModule>
   styles: string[]
   sources: string[]

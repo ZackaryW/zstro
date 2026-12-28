@@ -17,7 +17,7 @@ function declaration(id: string, raw: unknown): SiteModule {
   }
   const location = { file: 'zstro.yaml', module: id, field: 'modules.' + id }
   const config = typeof raw === 'string' ? { template: raw } : at(location, () => mapping(raw, id))
-  at(location, () => checkKeys(config, ['template', 'parent'], id, location.field + '.'))
+  at(location, () => checkKeys(config, ['template', 'parent', 'entry', 'links'], id, location.field + '.'))
   const { template, parent = null } = config
   if (typeof template !== 'string' || !templates.has(template)) {
     throw invalid('Unknown template.', { ...location, field: location.field + '.template' },
@@ -27,7 +27,15 @@ function declaration(id: string, raw: unknown): SiteModule {
     throw invalid('Expected a parent ID or null.', { ...location, field: location.field + '.parent' },
       `${id}: invalid parent`)
   }
+  const { entry, links = [] } = config
+  if (entry !== undefined && typeof entry !== 'string') {
+    throw invalid('Expected a direct child ID.', { ...location, field: location.field + '.entry' })
+  }
+  if (!Array.isArray(links)) {
+    throw invalid('Expected an ordered list of module IDs.', { ...location, field: location.field + '.links' })
+  }
   return {
+    navigation: { section: '', open: null, entry: entry ?? null, links },
     id, template, parent, children: [], data: {}, images: [], items: [],
     overrides: {}, styles: [], mobile: false,
   }
@@ -59,6 +67,40 @@ function connect(modules: SitePlan['modules']) {
   return roots
 }
 
+// Each document lists exactly one sibling group, starting with the roots.
+function compose(modules: SitePlan['modules'], roots: string[]) {
+  const documents: SitePlan['documents'] = [{ path: '/', parent: null, sections: roots }]
+  const paths = new Set<string>()
+  for (const doc of documents) {
+    for (const id of doc.sections) {
+      const { children, navigation } = modules[id]
+      const { entry, links } = navigation
+      const location = (key: string) => ({ file: 'zstro.yaml', module: id, field: 'modules.' + id + '.' + key })
+      if (entry !== null && !children.includes(entry)) {
+        throw invalid(`${id}: entry must name a direct child.`, location('entry'))
+      }
+      const seen = new Set<string>()
+      for (const [i, target] of links.entries()) {
+        if (typeof target !== 'string' || !Object.hasOwn(modules, target)) {
+          throw invalid(`${id}: unknown module at links[${i}].`, location('links.' + i))
+        }
+        if (seen.has(target)) throw invalid(`${id}: duplicate link to ${target}.`, location('links.' + i))
+        seen.add(target)
+      }
+      navigation.section = doc.path + '#' + id
+      if (!children.length) continue
+      const path = doc.path + id + '/'
+      if (paths.has(path.toLowerCase())) {
+        throw invalid(`Conflicting document path: ${path}`, { file: 'zstro.yaml', module: id, field: 'modules.' + id })
+      }
+      paths.add(path.toLowerCase())
+      navigation.open = path + (entry ? '#' + entry : '')
+      documents.push({ path, parent: id, sections: children })
+    }
+  }
+  return documents
+}
+
 export function compile(
   root: string, options: LocaleOptions, report?: (warning: Diagnostic) => void, origins?: Origins,
 ) {
@@ -76,7 +118,8 @@ export function compile(
   const declarations = at({ file, field: 'modules' }, () => Object.entries(mapping(config.modules, 'zstro.yaml modules')))
   if (!declarations.length) throw invalid('zstro.yaml requires at least one module', { file, field: 'modules' })
   const modules = Object.fromEntries(declarations.map(([id, raw]) => [id, declaration(id, raw)]))
-  const plan: SitePlan = { title, lang, sources, modules, roots: connect(modules), styles: [] }
+  const roots = connect(modules)
+  const plan: SitePlan = { title, lang, sources, modules, roots, documents: compose(modules, roots), styles: [] }
   const catalogs = readCatalogs(dir, config, read)
   if (catalogs) {
     plan.localization = catalogs.config
