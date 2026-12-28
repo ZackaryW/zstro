@@ -224,3 +224,37 @@ test('inspection shares validation diagnostics and withholds partial inventory o
   put('zstro.yaml', 'broken: [')
   assert.deepEqual(report('inspect', root, 1), report('check', root, 1))
 })
+
+test('a failed phrase retains earlier fallback locations, including a cached term', t => {
+  const { root, put, en, fr } = site(t)
+  delete fr.venue
+  put('locale.yaml', {
+    en, fr: { ...fr, heading: '{start} {unknown}', start: 'Visiter {venue}' },
+  })
+  put('src/[gallery]/pier.yaml', { intro: '{start}', title: '{heading}' })
+  const result = report('check', root, 1)
+  assert.deepEqual(result.warnings.map(({ field, chain }) => [field, chain]), [
+    ['intro', ['start', 'venue']], ['title', ['heading', 'start', 'venue']],
+  ])
+  assert.deepEqual(result.errors[0].chain, ['heading', 'unknown'])
+  assert.deepEqual(report('inspect', root, 1), result)
+})
+
+test('unknown declaration fields keep the path to their parent', t => {
+  const { root, put } = site(t)
+  put('zstro.yaml', { version: 1, sources: ['src'], modules: {
+    gallery: { template: 'std/gallery', parnt: 'intro' },
+  } })
+  const [issue] = report('check', root, 1).errors
+  assert.equal(issue.field, 'modules.gallery.parnt')
+  assert.equal(issue.file, 'zstro.yaml')
+})
+
+test('JSON mode keeps raw YAML parser warnings off the console', t => {
+  const { root, put } = site(t)
+  put('src/[gallery]/pier.yaml', 'title: !unsupported private-sample')
+  assert.deepEqual(report('check', root), clean)
+  assert.doesNotMatch(JSON.stringify(report('inspect', root)), /private-sample/)
+  put('src/[gallery]/pier.yaml', 'title: First\n---\ntitle: Another')
+  assert.equal(report('check', root, 1).errors[0].code, 'invalid_yaml')
+})
