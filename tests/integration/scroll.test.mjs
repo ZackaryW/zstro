@@ -112,6 +112,23 @@ test('localized navigation preserves deep links and tracks the section being rea
     await page.close()
   })
 
+  await t.test('a keyboard scroll can start before the previous item jump settles', async () => {
+    const page = await browser.newPage()
+    await page.goto(base + 'en/welcome/#gallery.harbor')
+    await active(page, 'gallery', 'gallery.harbor')
+    // Reproduce the event order when the browser delivers the tail of
+    // the anchor jump just after Home, before the first keyboard scroll.
+    await page.evaluate(() => {
+      window.addEventListener('keydown', () => {
+        document.dispatchEvent(new Event('scrollend', { bubbles: true }))
+        window.dispatchEvent(new HashChangeEvent('hashchange', { newURL: location.href }))
+      }, { once: true })
+    })
+    await page.keyboard.press('Home')
+    await active(page, 'overview')
+    await page.close()
+  })
+
   await t.test('a narrow touch screen can scroll back above the entry and switch language', async () => {
     const page = await browser.newPage({ viewport: { width: 360, height: 640 }, hasTouch: true })
     await page.goto(base + 'en/welcome/?tour=1#gallery')
