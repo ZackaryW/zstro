@@ -1,14 +1,21 @@
 ---
+import { namedAction } from '../core/actions.js'
 import { fallback, title, type ViewProps } from './site.js'
 
-const { module: mod, item, data, images }: ViewProps = Astro.props
+const { module: mod, item, data, images, hrefFor }: ViewProps = Astro.props
 const hero = !item && mod.template === 'std/hero'
 const Heading = item ? 'h3' : 'h2'
 const body = data.body ?? data.text
 const { warnings } = item ?? mod
 const alt = typeof data.alt === 'string' ? data.alt : ''
-const href = typeof data.href === 'string' && /^(https?:\/\/|mailto:|tel:|\/|#|\.\.?\/)/i.test(data.href)
-  ? data.href : undefined
+const target = namedAction(data.href)
+let href: string | undefined
+if (target) {
+  if (!hrefFor) throw new Error(`Provide hrefFor to render the named action in "${mod.id}".`)
+  href = hrefFor(target.module, target.item)
+} else if (typeof data.href === 'string' && /^(https?:\/\/|mailto:|tel:|\/|#|\.\.?\/)/i.test(data.href)) {
+  href = data.href
+}
 ---
 <div class:list={['zs-content', { 'zs-hero': hero, 'zs-illustrated': images.length > 0 }]}>
   <div class="zs-copy">
