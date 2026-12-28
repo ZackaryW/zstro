@@ -35,6 +35,7 @@ function mount(section: HTMLElement, content: Element) {
   const line = document.querySelector('.zs-fixed .zs-header')?.getBoundingClientRect().bottom ?? 0
   const atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 1
   section.replaceChildren(...content.childNodes)
+  section.dispatchEvent(new Event('zstro:mounted', { bubbles: true }))
   delete section.dataset.zstroSrc
   section.removeAttribute('aria-busy')
   if (focus) {

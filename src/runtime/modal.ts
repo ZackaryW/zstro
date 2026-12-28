@@ -1,11 +1,11 @@
 // Keep the disclosure functional until the browser can open a native dialog.
 // Move the existing body so custom templates keep their state and unique IDs.
-for (const modal of document.querySelectorAll('zstro-modal')) {
+function initialize(modal: Element) {
   const details = modal.querySelector('details')!
   const trigger = details.querySelector('summary')!
   const body = details.querySelector(':scope > article')!
   const dialog = modal.querySelector(':scope > dialog') as HTMLDialogElement
-  if (!dialog.showModal) continue
+  if (!dialog.showModal || trigger.hasAttribute('aria-haspopup')) return
   trigger.setAttribute('aria-haspopup', 'dialog')
 
   trigger.addEventListener('click', event => {
@@ -19,3 +19,9 @@ for (const modal of document.querySelectorAll('zstro-modal')) {
     trigger.focus({ preventScroll: true })
   })
 }
+
+customElements.define('zstro-modal', class extends HTMLElement {
+  connectedCallback() {
+    initialize(this)
+  }
+})

@@ -50,7 +50,7 @@ function hide() {
 }
 
 let count = 0
-for (const field of document.querySelectorAll<HTMLElement>('[data-zstro-fallback]')) {
+function warn(field: HTMLElement) {
   const warnings: Warnings = JSON.parse(field.dataset.zstroFallback!)
   const button = document.createElement('button')
   button.type = 'button'
@@ -77,6 +77,14 @@ for (const field of document.querySelectorAll<HTMLElement>('[data-zstro-fallback
   })
   button.addEventListener('blur', () => { if (active === button) hide() })
 }
+function initialize(root: ParentNode) {
+  for (const field of root.querySelectorAll<HTMLElement>('[data-zstro-fallback]')) warn(field)
+}
+
+initialize(document)
+document.addEventListener('zstro:mounted', event => {
+  if (event.target instanceof HTMLElement) initialize(event.target)
+})
 window.addEventListener('scroll', position, true)
 window.addEventListener('resize', position)
 document.addEventListener('keydown', event => {

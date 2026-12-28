@@ -297,7 +297,8 @@ test('deferred dialogs and debug warnings initialize after insertion', async t =
     assert.ok(await warning.evaluate(node => document.activeElement === node))
     await page.keyboard.press('Escape')
     zstro('build')
-    await page.goto(url + '/fr/guide/#notes')
+    // Navigating to the same fragment would reuse the live debug DOM.
+    await page.reload()
     await page.locator('#notes summary').waitFor()
     assert.equal(await page.locator('.zs-warning, [data-zstro-fallback]').count(), 0)
   })
@@ -316,6 +317,19 @@ for (const [example, id, path] of [
     const content = file => readFileSync(join(root, file), 'utf8')
     const config = parse(content('zstro.yaml'))
     config.modules[id].loading = { modules: 'lazy' }
+    // Move the demo's startup script into a custom element registered by an
+    // eager sibling, and leave its controls and card markup in the lazy index.
+    const index = 'src/mod_' + id + '/index.astro'
+    const [markup, script] = content(index).split('<script>')
+    put(index, markup + '<demo-controls></demo-controls>')
+    config.modules.controls = { template: 'local', parent: config.modules[id].parent }
+    put('src/mod_controls/card.astro', `<script>
+      customElements.define('demo-controls', class extends HTMLElement {
+        connectedCallback() {
+          ${script.split('</script>')[0]}
+        }
+      })
+    </script>`)
     put('zstro.yaml', stringify(config))
     if (example === 'walks') {
       const messages = parse(content('locale.yaml'))
