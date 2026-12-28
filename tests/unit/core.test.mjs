@@ -210,3 +210,43 @@ test('reject documents that would overwrite one another on case-insensitive disk
   first: { template: std/article, parent: Guide }
   second: { template: std/article, parent: guide }`).load, /conflicting document/i)
 })
+
+test('actions can name a parent section, a modal section and a body from a later source', t => {
+  const { load } = site(t, `notes: std/modal
+  plants: { template: std/gallery, entry: care }
+  care: { template: std/article, parent: plants }`, {
+    'src/notes_1/data.yaml': 'href: { module: plants }',
+    'src/notes_2/data.yaml': 'href: { module: plants, item: tomato }',
+    'src/care/data.yaml': 'href: { module: notes }\nmetadata: { href: { custom: value } }',
+    'season/[plants]/tomato.yaml': 'title: Tomato',
+  }, '[src, season]')
+  const { modules } = load()
+  assert.deepEqual(modules.notes.items.map(item => item.data.href), [
+    { module: 'plants' }, { module: 'plants', item: 'tomato' },
+  ])
+  assert.equal(modules.plants.navigation.open, '/plants/#care')
+  assert.deepEqual(modules.care.data, { href: { module: 'notes' }, metadata: { href: { custom: 'value' } } })
+})
+
+test('invalid action mappings identify the exact field in the source record', t => {
+  const { load, put, path } = site(t, `gallery: std/gallery
+  notes: std/modal`, { 'src/notes_2/data.yaml': 'title: Tip' })
+  const file = 'src/[gallery]/pier.yaml'
+  for (const [mapping, field] of [
+    ['{}', 'module'], ['{ item: pier }', 'module'], ['{ module: 1 }', 'module'],
+    ['{ module: constructor }', 'module'], ['{ module: gallery, target: pier }', 'target'],
+    ['{ module: gallery, item: null }', 'item'], ['{ module: gallery, item: 2 }', 'item'],
+    ['{ module: gallery, item: missing }', 'item'], ['{ module: notes, item: "2" }', 'item'],
+  ]) {
+    put(file, 'href: ' + mapping)
+    assert.throws(load, error => {
+      const { diagnostic: d } = error
+      assert.equal(d.code, 'invalid_site')
+      assert.equal(d.module, 'gallery')
+      assert.equal(d.item, 'pier')
+      assert.equal(d.file, path(file))
+      assert.equal(d.field, 'href.' + field)
+      return true
+    }, mapping)
+  }
+})

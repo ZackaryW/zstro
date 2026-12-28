@@ -231,6 +231,26 @@ test('inspection shares validation diagnostics and withholds partial inventory o
   assert.deepEqual(report('inspect', root, 1), report('check', root, 1))
 })
 
+for (const [href, source, missing] of [
+  [{ module: 'care' }, { module: 'notes', item: '3', file: 'src/notes_3/data.yaml', field: 'href.module' }, /care/],
+  [{ module: 'plants', item: 'tomato' }, { module: 'contact', file: 'src/contact/data.yaml', field: 'href.item' }, /tomato/],
+]) {
+  test(`check and inspect locate an invalid action in ${source.file}`, t => {
+    const { root, put } = site(t)
+    put('zstro.yaml', { version: 1, sources: ['src'], modules: {
+      gallery: 'std/gallery', plants: 'std/gallery', notes: 'std/modal', contact: 'std/contact',
+    } })
+    put('src/[plants]/lettuce.yaml', { title: 'Lettuce' })
+    put(source.file, { href })
+    const result = report('check', root, 1)
+    assert.deepEqual(report('inspect', root, 1), result)
+    assert.ok(!('modules' in result))
+    const { message, ...issue } = result.errors[0]
+    assert.deepEqual(issue, { code: 'invalid_site', ...source })
+    assert.match(message, missing)
+  })
+}
+
 test('a failed phrase retains earlier fallback locations, including a cached term', t => {
   const { root, put, en, fr } = site(t)
   delete fr.venue

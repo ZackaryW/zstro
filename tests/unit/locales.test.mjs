@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { stringify } from 'yaml'
-import { loadSite } from '../../dist/core/index.js'
+import { loadSite, loadSitePlans } from '../../dist/core/index.js'
 
 function site(t) {
   const root = mkdtempSync(join(tmpdir(), 'zstro-locales-'))
@@ -111,4 +111,24 @@ test('without opt-in, preserve lang, braces and a collection item named locale',
   assert.equal(plan.lang, 'fr')
   assert.equal('localization' in plan, false)
   assert.deepEqual(plan.modules.walks.items.at(-1), { id: 'locale', data: { title: '{literal}' }, images: [] })
+})
+
+test('action IDs stay literal while labels and string URLs use the active language', t => {
+  const { root, put, config } = site(t)
+  put('zstro.yaml', config)
+  put('src/intro/locale.yaml', {
+    en: { action: 'View', stop: 'harbor' },
+    'pt-BR': { action: 'Ver', stop: '2' },
+  })
+  const href = { module: 'walks', item: '2' }
+  put('src/intro/data.yaml', { label: '{action}', href })
+  const { plans } = loadSitePlans(root)
+  assert.deepEqual(plans.en.modules.intro.data, { label: 'View', href })
+  assert.deepEqual(plans['pt-BR'].modules.intro.data, { label: 'Ver', href })
+
+  put('src/intro/data.yaml', { href: './{stop}/' })
+  assert.equal(loadSitePlans(root).plans.en.modules.intro.data.href, './harbor/')
+  put('src/intro/data.yaml', { href: { module: 'walks', item: '{stop}' } })
+  assert.throws(() => loadSitePlans(root), error =>
+    error.diagnostic.code === 'invalid_site' && error.diagnostic.field === 'href.item')
 })
