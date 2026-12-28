@@ -10,14 +10,34 @@ const templates = new Set([
   'std/hero', 'std/article', 'std/gallery', 'std/carousel', 'std/contact', 'std/modal', 'local',
 ])
 
-function declaration(id: string, raw: unknown): SiteModule {
+type Loading = SiteModule['loading']
+
+function loading(raw: unknown, inherited: Loading, module?: string): Loading {
+  if (raw === undefined) return { ...inherited }
+  const field = module ? `modules.${module}.loading` : 'loading'
+  const atField = { file: 'zstro.yaml', module, field }
+  return at(atField, () => {
+    const settings = mapping(raw, field)
+    checkKeys(settings, ['images', 'modules'], field, field + '.')
+    const { images = inherited.images, modules = inherited.modules } = settings
+    if (images !== 'auto' && images !== 'lazy' && images !== 'eager') {
+      throw invalid(`${field}.images must be auto, lazy or eager.`, { field: field + '.images' })
+    }
+    if (modules !== 'lazy' && modules !== 'eager') {
+      throw invalid(`${field}.modules must be lazy or eager.`, { field: field + '.modules' })
+    }
+    return { images, modules }
+  })
+}
+
+function declaration(id: string, raw: unknown, defaults: Loading): SiteModule {
   if (!/^[a-zA-Z][\w-]*$/.test(id) || /^(mod_|styling_)|_(mobile|\d+)$/.test(id)) {
     throw invalid('Invalid or reserved module ID.', { file: 'zstro.yaml', field: 'modules' },
       `Invalid or reserved module ID: ${id}`)
   }
   const location = { file: 'zstro.yaml', module: id, field: 'modules.' + id }
   const config = typeof raw === 'string' ? { template: raw } : at(location, () => mapping(raw, id))
-  at(location, () => checkKeys(config, ['template', 'parent', 'entry', 'links'], id, location.field + '.'))
+  at(location, () => checkKeys(config, ['template', 'parent', 'entry', 'links', 'loading'], id, location.field + '.'))
   const { template, parent = null } = config
   if (typeof template !== 'string' || !templates.has(template)) {
     throw invalid('Unknown template.', { ...location, field: location.field + '.template' },
@@ -35,6 +55,7 @@ function declaration(id: string, raw: unknown): SiteModule {
     throw invalid('Expected an ordered list of module IDs.', { ...location, field: location.field + '.links' })
   }
   return {
+    loading: loading(config.loading, defaults, id),
     navigation: { section: '', open: null, entry: entry ?? null, links },
     id, template, parent, children: [], data: {}, images: [], items: [],
     overrides: {}, styles: [], mobile: false,
@@ -108,7 +129,7 @@ export function compile(
   const read = (path: string) => readData(path, !!report)
   const config = read(join(dir, 'zstro.yaml'))
   const file = 'zstro.yaml'
-  at({ file }, () => checkKeys(config, ['version', 'title', 'lang', 'localization', 'sources', 'modules'], file))
+  at({ file }, () => checkKeys(config, ['version', 'title', 'lang', 'localization', 'sources', 'modules', 'loading'], file))
   const { title = 'Zstro', lang = 'en' } = config
   if (config.version !== 1) throw invalid('zstro.yaml requires version: 1', { file, field: 'version' })
   if (typeof title !== 'string' || typeof lang !== 'string') {
@@ -117,7 +138,8 @@ export function compile(
   const sources = at({ file, field: 'sources' }, () => sourceDirectories(dir, config.sources))
   const declarations = at({ file, field: 'modules' }, () => Object.entries(mapping(config.modules, 'zstro.yaml modules')))
   if (!declarations.length) throw invalid('zstro.yaml requires at least one module', { file, field: 'modules' })
-  const modules = Object.fromEntries(declarations.map(([id, raw]) => [id, declaration(id, raw)]))
+  const defaults = loading(config.loading, { images: 'auto', modules: 'eager' })
+  const modules = Object.fromEntries(declarations.map(([id, raw]) => [id, declaration(id, raw, defaults)]))
   const roots = connect(modules)
   const plan: SitePlan = { title, lang, sources, modules, roots, documents: compose(modules, roots), styles: [] }
   const catalogs = readCatalogs(dir, config, read)

@@ -1,6 +1,6 @@
 ---
 import { namedAction } from '../core/actions.js'
-import { fallback, title, type ViewProps } from './site.js'
+import { fallback, imageHint, title, type ViewProps } from './site.js'
 
 const { module: mod, item, data, images, hrefFor }: ViewProps = Astro.props
 const hero = !item && mod.template === 'std/hero'
@@ -33,7 +33,7 @@ if (target) {
     <div class="zs-media">
       {images.map((src, i) => (
         <img src={src} alt={i ? '' : alt} data-zstro-fallback={i ? undefined : fallback(warnings, 'alt')}
-          loading={hero && !i ? 'eager' : 'lazy'} />
+          loading={imageHint(mod, hero && i === 0)} />
       ))}
     </div>
   )}

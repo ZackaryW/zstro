@@ -14,6 +14,7 @@ export interface Item {
 }
 
 export interface SiteModule extends Item {
+  loading: { images: 'auto' | 'lazy' | 'eager'; modules: 'lazy' | 'eager' }
   template: string
   parent: string | null
   children: string[]

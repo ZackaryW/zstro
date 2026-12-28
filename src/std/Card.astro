@@ -1,5 +1,5 @@
 ---
-import { fallback, title, type ViewProps } from './site.js'
+import { fallback, imageHint, title, type ViewProps } from './site.js'
 import Body from './Body.astro'
 
 const props: ViewProps = Astro.props
@@ -10,7 +10,7 @@ const alt = typeof data.alt === 'string' ? data.alt : ''
 ---
 {preview ? (
   <span class="zs-preview">
-    {images[0] && <img src={images[0]} alt={alt} data-zstro-fallback={fallback(warnings, 'alt')} loading="lazy" />}
+    {images[0] && <img src={images[0]} alt={alt} data-zstro-fallback={fallback(warnings, 'alt')} loading={imageHint(mod)} />}
     <span class="zs-caption">
       {typeof data.eyebrow === 'string' && <span class="zs-eyebrow" data-zstro-fallback={fallback(warnings, 'eyebrow')}>{data.eyebrow}</span>}
       <strong data-zstro-fallback={fallback(warnings, 'title')}>{title(item ?? mod)}</strong>

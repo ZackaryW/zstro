@@ -15,6 +15,11 @@ export function linkResolver(site: SitePlan, base: string) {
   }
 }
 
+export function imageHint(mod: SiteModule, firstHeroImage = false) {
+  const { images } = mod.loading
+  return images === 'auto' ? (firstHeroImage ? 'eager' : 'lazy') : images
+}
+
 export function title({ data, id }: Item): string {
   return typeof data.title === 'string' && data.title.trim() ? data.title : id.replace(/[-_]/g, ' ')
 }
