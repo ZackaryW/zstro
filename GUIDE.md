@@ -101,6 +101,22 @@ On success, look at `roots` for homepage order and `modules` for editable files.
 
 Try `node dist/cli.js inspect examples/gallery --json` to see how multiple sources work. The plant guide draws from `src/[plants]` and `season/[plants]`. The tomato record lives in `season/[plants]/tomato.yaml`. Follow each item's `file` and ordered `images` paths. An image-only item has a null `file`. A null `translations` means that scope has no dictionary.
 
+## Author with a coding agent
+
+The npm package includes [zstro-author](skills/zstro-author/SKILL.md). To opt in, point your agent at `node_modules/zstro/skills/zstro-author/SKILL.md` or copy that entire skill folder to a location your agent supports. The references travel with it. Installing Zstro leaves agent settings alone.
+
+### Add Clock Tower to City walks
+
+Try this in a copy of [City walks](examples/walks) with Zstro installed. Provide a local picture and the new stop's coordinates, distance, and time. Give the agent this request.
+
+> Use zstro-author to add Clock Tower as the fifth stop in all three languages. Update the route and verify the map and language switcher.
+
+1. Run `npx zstro inspect --json`. Follow `modules.gallery` to the collection, its dictionary, and its child map.
+2. Add `waterfront-clock.yaml` and a matching image in `src/[gallery]/`. This ID sorts after `tram`. Follow the existing stop fields, including the numbered eyebrow and image description.
+3. Put the shared name and time in `locale.yaml`. Add gallery copy in `src/[gallery]/locale.yaml`. Update the three `overview` strings with the new counts and totals.
+4. Add the stop to `src/map/data.yaml` using the same ID. Review the route descriptions in the map and welcome dictionaries. These are authored separately.
+5. Run `npx zstro check --json`, resolve any missing translations, then run `npx zstro build`. In the built site, open the fifth pin and switch languages. Verify that the title changes, the URL keeps `#gallery.waterfront-clock`, and the itinerary shows five stops in every language.
+
 ## Explore the demos
 
 Run `npm run demo` for the garden or `npm run demo -- walks` for City walks. Pass options after the name, as in `npm run demo -- walks --port 4322`.

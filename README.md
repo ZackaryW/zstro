@@ -4,7 +4,7 @@
 
 Define your site once in `zstro.yaml`. You and your coding agent can then add items, images, and translations without editing page code. Zstro builds a vertically scrolling homepage, linked galleries, and navigation for each language. No backend required.
 
-[Try the demos](#try-it) · [Compare frameworks](#where-zstro-fits) · [Read the guide](GUIDE.md)
+[Try the demos](#try-it) · [Compare frameworks](#where-zstro-fits) · [Use the authoring skill](GUIDE.md#author-with-a-coding-agent) · [Read the guide](GUIDE.md)
 
 <a href="examples/gallery"><img src="examples/gallery.png" alt="Kitchen garden homepage with an illustrated windowsill garden and a link to the plant guide" width="49%"></a>
 <a href="examples/walks"><img src="examples/walks.png" alt="City walks in French with a language selector and an illustrated harbor" width="49%"></a>
