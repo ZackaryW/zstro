@@ -1,7 +1,7 @@
 ---
 import { plan, plans } from 'virtual:zstro'
 import type { SitePlan } from '../core/index.js'
-import { fallback, slug, title } from '../std/site.js'
+import { fallback, linkResolver, title } from '../std/site.js'
 import LanguageSelector from '../std/LanguageSelector.astro'
 import '../std/site.css'
 import warningScript from '../runtime/warnings.js?raw'
@@ -11,7 +11,7 @@ import Module from './Module.astro'
 
 interface Props {
   lang: string
-  id?: string
+  document?: SitePlan['documents'][number]
   entry?: boolean
 }
 
@@ -23,43 +23,40 @@ export function getStaticPaths() {
   }
   for (const site of sites) {
     const lang = site.lang
-    const prefix = sites.length > 1 ? lang.toLowerCase() : undefined
-    paths.push({ params: { slug: prefix }, props: { lang } })
-    for (const mod of Object.values(site.modules)) {
-      if (mod.parent === null) continue
-      const path = (prefix ? prefix + '/' : '') + slug(site, mod)
-      paths.push({ params: { slug: path }, props: { lang, id: mod.id } })
+    const prefix = sites.length > 1 ? lang.toLowerCase() + '/' : ''
+    for (const document of site.documents) {
+      const slug = (prefix + document.path.slice(1)).replace(/\/$/, '') || undefined
+      paths.push({ params: { slug }, props: { lang, document } })
     }
   }
   return paths
 }
 
-const { lang, id, entry } = Astro.props
+const { lang, document, entry } = Astro.props
 const site: SitePlan = plans[lang]
-const ids = id ? [id] : site.roots
-const current = id ? site.modules[id] : undefined
-const parent = current?.parent ? site.modules[current.parent] : undefined
+const ids = document?.sections ?? []
+const parent = document?.parent ? site.modules[document.parent] : undefined
 const root = import.meta.env.BASE_URL.replace(/\/?$/, '/')
 const locales = Object.keys(plans)
-const suffix = current ? slug(site, current) + '/' : ''
+const suffix = document?.path.slice(1) ?? ''
 const alternates = locales.length > 1 && Object.fromEntries(
   locales.map(tag => [tag, root + tag.toLowerCase() + '/' + suffix]))
 const base = alternates ? root + lang.toLowerCase() + '/' : root
-const sections = site.roots.map(id => ({
-  href: (current ? base : '') + '#' + id,
+const hrefFor = linkResolver(site, base)
+const sections = ids.map(id => ({
+  href: '#' + id,
   label: title(site.modules[id]),
   warning: fallback(site.modules[id].warnings, 'title'),
 }))
 const debug = site.warnings || Object.values(site.modules).some(mod =>
   mod.warnings || mod.items.some(item => item.warnings))
-const back = parent && (parent.parent ? base + slug(site, parent) + '/' : base + '#' + parent.id)
 ---
 <!doctype html>
 <html lang={site.lang} class:list={{ "zs-fixed": alternates && !entry }}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{current ? title(current) + ' — ' + site.title : site.title}</title>
+    <title>{parent ? title(parent) + ' — ' + site.title : site.title}</title>
     {alternates && locales.map(tag => <link rel="alternate" hreflang={tag} href={alternates[tag]} />)}
     {debug && <style is:inline set:html={warningStyles} />}
   </head>
@@ -84,8 +81,8 @@ const back = parent && (parent.parent ? base + slug(site, parent) + '/' : base +
           )}
         </header>
         <main>
-          {parent && <a class="zs-back" href={back} data-zstro-fallback={fallback(parent.warnings, 'title')}><span aria-hidden="true">←</span> {title(parent)}</a>}
-          {ids.map(id => <Module site={site} module={site.modules[id]} base={base} />)}
+          {parent && <a class="zs-back" href={hrefFor(parent.id)} data-zstro-fallback={fallback(parent.warnings, 'title')}><span aria-hidden="true">←</span> {title(parent)}</a>}
+          {ids.map(id => <Module site={site} module={site.modules[id]} base={base} hrefFor={hrefFor} />)}
         </main>
       </>
     )}

@@ -1,20 +1,22 @@
 ---
 import { templates } from 'virtual:zstro'
 import type { SiteModule, SitePlan } from '../core/index.js'
-import { fallback, slug, title, viewProps } from '../std/site.js'
+import { fallback, title, viewProps, type linkResolver } from '../std/site.js'
 import Modal from '../std/Modal.astro'
 
 interface Props {
   site: SitePlan
   module: SiteModule
   base: string
+  hrefFor: ReturnType<typeof linkResolver>
 }
-const { site, module: mod, base } = Astro.props
+const { site, module: mod, base, hrefFor } = Astro.props
 const { card: Card, index: Index, body: Body } = templates[mod.id]
-const props = viewProps(mod)
-const entries = mod.items.map(item => viewProps(mod, item))
+const props = viewProps(mod, undefined, hrefFor)
+const entries = mod.items.map(item => viewProps(mod, item, hrefFor))
 const modal = mod.template === 'std/modal'
-const children: SiteModule[] = mod.children.map(id => site.modules[id])
+const { open, links } = mod.navigation
+const targets = links.map(id => site.modules[id])
 ---
 <section id={mod.id} data-zstro-module={mod.id} data-zstro-template={mod.template}>
   {modal || entries.length ? (
@@ -44,11 +46,22 @@ const children: SiteModule[] = mod.children.map(id => site.modules[id])
       <a class="zs-back" href={'#' + mod.id} data-zstro-fallback={fallback(mod.warnings, 'title')}><span aria-hidden="true">↑</span> {title(mod)}</a>
     </article>
   ))}
-  {children.length > 0 && (
-    <nav class="zs-children" aria-label={title(mod)} data-zstro-fallback={fallback(mod.warnings, 'title')}>
-      {children.map(child => (
-        <a href={base + slug(site, child) + '/'} data-zstro-fallback={fallback(child.warnings, 'title')}>{title(child)} <span aria-hidden="true">→</span></a>
-      ))}
+  {(open || targets.length > 0) && (
+    <nav class="zs-actions" aria-label={title(mod)}>
+      {open && (
+        <div class="zs-children">
+          <a href={base + open.slice(1)} data-zstro-fallback={fallback(mod.warnings, 'title')}>
+            {title(mod)} <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      )}
+      {targets.length > 0 && (
+        <div class="zs-links">
+          {targets.map(target => (
+            <a href={hrefFor(target.id)} data-zstro-fallback={fallback(target.warnings, 'title')}>{title(target)}</a>
+          ))}
+        </div>
+      )}
     </nav>
   )}
 </section>

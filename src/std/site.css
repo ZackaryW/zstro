@@ -22,7 +22,7 @@
   .zstro :where(h2, h3) { font: 400 clamp(2.1rem, 4vw, 3.7rem)/1.07 var(--display); letter-spacing: -.035em; text-wrap: balance }
   .zstro p { max-width: 65ch; color: var(--muted); white-space: pre-line }
   .zstro img { display: block; width: 100%; height: auto; border-radius: .75rem }
-  .zs-header, .zs-header nav, .zs-children {
+  .zs-header, .zs-header nav, .zs-links {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -33,7 +33,8 @@
   .zs-header nav, .zs-back, .zs-children { font-size: .92rem; font-weight: 550 }
   .zs-header a, .zs-back, .zs-children a { text-decoration: none }
   .zs-header a:hover, .zs-back:hover, .zs-children a:hover { text-decoration: underline }
-  .zs-children { padding-top: 1.5rem }
+  .zs-actions { display: grid; gap: 1rem; padding-top: 1.5rem }
+  .zs-links a { padding-block: .5rem }
   .zs-children span, .zs-action span { margin-inline-start: .5rem }
   .zs-back { display: inline-block; margin-top: 1.5rem }
 
