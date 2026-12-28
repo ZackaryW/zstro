@@ -1,0 +1,6 @@
+eyebrow: A morning on foot
+title: Follow the tide
+description: From the lighthouse to the striped awnings of the fish market, the blue rail marks the way.
+alt: A blue railing curves along the waterfront path above two sailboats and a sunlit headland.
+label: Start at the harbor
+href: { page: tour, module: stops, item: harbor }

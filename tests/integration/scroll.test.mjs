@@ -141,8 +141,14 @@ test('localized navigation preserves deep links and tracks the section being rea
         touchPoints: [{ x: 180, y }],
       })
     }
+    // The fragment updates during the swipe. A tap while the page is still
+    // coasting stops the scroll instead of opening the language menu.
+    await page.evaluate(() => {
+      document.addEventListener('scrollend', () => { window.swipeEnded = true }, { once: true })
+    })
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     await active(page, 'overview')
+    await page.waitForFunction(() => window.swipeEnded, null, { timeout: 5000 })
     await page.locator('.zs-language summary').tap()
     await page.locator('header a[hreflang="fr"]').tap()
     await page.waitForURL(base + 'fr/welcome/?tour=1#overview')

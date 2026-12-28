@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  <title>The morning catch</title>
+  <path fill="#ffdfad" d="M0 0h900v600H0z"/>
+  <path fill="#f6b082" d="m0 192 132 56 95-11 81 67 221-50 125 36 246-96v202H0Z"/>
+  <path fill="#658d94" d="m0 292 96-17 133 42 209-6 59 10 140-44 103 17 160-41v123H0Z"/>
+  <path fill="#58afa5" d="M0 328h900v163H0z"/>
+  <path fill="none" stroke="#fff0cb" stroke-width="5" d="M0 348h188m47 8h90m258-7h93m55 6h169m-652 22h134"/>
+  <path fill="#fff9e9" d="m708 215-77 101h77zm7 32 39 68h-39z"/>
+  <path fill="#163e50" d="M709 209h6v116h-6zm-88 114h147l-18 17H640z"/>
+  <path fill="#256585" d="M0 385h900v15H0zm24 11h18v89H24zm196 0h18v89h-18zm432 0h18v89h-18zm196 0h18v89h-18z"/>
+  <path fill="#d57951" d="M0 457h900v143H0z"/>
+  <path fill="#163e50" d="M102 130h25v388h-25zm671 0h25v388h-25Z"/>
+  <path fill="#fff1d2" d="M0 0h900v155q-45 62-90 0-45 62-90 0-45 62-90 0-45 62-90 0-45 62-90 0-45 62-90 0-45 62-90 0-45 62-90 0-45 62-90 0-45 62-90 0Z"/>
+  <path fill="#d74937" d="M90 0h72L90 155q-45 62-90 0Zm144 0h72l-36 155q-45 62-90 0Zm144 0h72v155q-45 62-90 0Zm144 0h72l36 155q-45 62-90 0Zm144 0h72l72 155q-45 62-90 0Z"/>
+  <path fill="#732f32" opacity=".23" d="M0 155h900q-45 62-90 0-45 62-90 0-45 62-90 0-45 62-90 0-45 62-90 0-45 62-90 0-45 62-90 0-45 62-90 0-45 62-90 0-45 62-90 0Z"/>
+  <path fill="#914332" d="M80 517h740v83H80z"/>
+  <path fill="#163e50" d="M131 361h638l98 184H33Z"/>
+  <path fill="#fff1d2" d="M147 375h606l72 150H75Z"/>
+  <path fill="#c1ded0" d="m88 511 40-51 14-64 72-10 63 24 87-29 135 21 68-22 86 18 89-13 67 122-92-7-67 16-146-18-55 17-131-16-118 15Z"/>
+  <g id="fish">
+    <path fill="#1e7481" d="M0 0q42-56 171-8l46-23-12 35 12 28-47-25Q43 48 0 0Z"/>
+    <path fill="#fff9e9" d="M0 0q68-14 170 7Q43 52 0 0Z"/>
+    <path fill="#80bcb6" d="m72-5 34-6-14 13z"/>
+    <g fill="none" stroke="#163e50" stroke-width="4">
+      <path d="M41-21q24 14 0 42M74-24l9 11m11-10 9 10m11-7 9 9"/>
+      <circle cx="26" cy="-5" r="4"/>
+    </g>
+  </g>
+  <use href="#fish" transform="translate(135 417) rotate(5)"/>
+  <use href="#fish" transform="translate(334 478) scale(-1 1)"/>
+  <use href="#fish" transform="translate(369 431) rotate(-5)"/>
+  <use href="#fish" transform="translate(591 480) scale(-1 1)"/>
+  <g fill="#f7ae35">
+    <circle cx="648" cy="429" r="31"/><circle cx="716" cy="431" r="30"/>
+    <circle cx="685" cy="472" r="31"/><circle cx="751" cy="478" r="29"/>
+  </g>
+  <path fill="#1b665c" d="M683 443q-49-6-62 36 52 2 62-36zm22-34q-3-37-39-41 6 35 39 41z"/>
+  <path fill="#d74937" d="M33 543h834v29H33z"/>
+</svg>

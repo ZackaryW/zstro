@@ -1,17 +1,18 @@
 ---
-import type { SiteModule } from '../core/index.js'
+import type { Placement, SiteModule } from '../core/index.js'
 import { itemAnchor, title } from '../std/site.js'
 
 interface Props {
   module: SiteModule
+  placement?: Placement
   src: string
   retry?: string
   retryWarning?: string
 }
-const { module: mod, src, retry = 'Retry', retryWarning } = Astro.props
+const { module: mod, placement, src, retry = 'Retry', retryWarning } = Astro.props
 ---
-<section id={mod.id} data-zstro-module={mod.id} data-zstro-template={mod.template} data-zstro-src={src}>
-  <h2><a href={src}>{title(mod)}</a></h2>
+<section id={placement?.anchor ?? mod.id} data-zstro-module={mod.id} data-zstro-template={mod.template} data-zstro-src={src}>
+  <h2><a href={src}>{title(mod, placement?.item)}</a></h2>
   {mod.template !== 'std/modal' && mod.items.length > 0 && (
     <ul>
       {mod.items.map(item => {

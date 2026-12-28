@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  <title>Morning at the breakwater</title>
+  <path fill="#ffdfad" d="M0 0h900v600H0z"/>
+  <circle cx="373" cy="235" r="124" fill="#fff9dc"/>
+  <path fill="#f6b082" d="M0 191 88 223l64-8 101 61 76 7 74 40 56-13 147-56 105 22 189-70v187H0Z"/>
+  <path fill="#658d94" d="m0 263 132 18 85 58 113-9 101 24 223-59 107 8 139-43v130H0Z"/>
+  <path fill="#1e7481" d="M0 363h900v237H0z"/>
+  <path fill="#58afa5" d="M0 363h900v43l-296 22 187 16-587 55L0 479Z"/>
+  <path fill="#ffe7a8" d="m245 364 247 1-94 15 75 8-131 13 156 12-230 23 154 11-63 8 115 3-140 20 66-18-242-6 125-22-14-18 81-6-107-16 92-9Z"/>
+  <g fill="#163e50">
+    <path d="m900 315-111 6-38 15-111-1-87 31-34 29h381Z"/>
+    <path d="m599 335 18-23h69l-4 25Z"/>
+    <path d="M663 159h92v13h-92zm14-49h63v48h-63zm-11 0 43-29 45 29Z"/>
+    <path d="M707 62h4v25h-4z"/>
+  </g>
+  <path fill="#fff5ce" d="M684 116h48v34h-48z"/>
+  <path fill="#d74937" d="M675 172h68l22 155H653Z"/>
+  <path fill="#fff1d2" d="M669 213h80l6 44h-92z"/>
+  <path fill="#8d3937" d="m724 172 19 0 22 155h-32z" opacity=".45"/>
+  <path fill="#163e50" d="M700 188h10v16h-10zm0 39h10v17h-10zm-5 100v-32a11 11 0 0 1 22 0v32z"/>
+  <path fill="none" stroke="#163e50" stroke-width="4" d="M656 159v-20h105v20M709 114v37"/>
+  <g fill="none" stroke="#163e50" stroke-width="5" stroke-linecap="round">
+    <path d="M160 91q22-3 33 16 9-20 28-22m2 54q13 0 21 10 5-12 17-14M518 63q15-3 22 10 7-11 17-12"/>
+    <path d="M276 167v268"/>
+  </g>
+  <path fill="#fff9e9" d="M268 185 118 407l150-14zm15 47 82 173-82-10z"/>
+  <path fill="#f7d7ac" d="m118 407 115-28 35-194v208z"/>
+  <path fill="#d74937" d="m278 166 61 12-61 13z"/>
+  <path fill="#163e50" d="m110 421 275 6-36 32H155Z"/>
+  <path fill="#ec744f" d="m110 421 275 6-11 10-249-3z"/>
+  <path fill="#135169" d="m148 468 190 4-102 10 45 6-166 12 63-16z"/>
+  <g fill="none" stroke-linecap="round" stroke-width="6">
+    <path stroke="#fce6b3" d="M52 449h43m350 32h121m-286 40h94m-67 35h42m251-138h62"/>
+    <path stroke="#51aea9" d="M98 528h80m274-29h222M24 573h225m338-18h186m-60-90h163m-57 48h57"/>
+  </g>
+  <path fill="#163e50" d="m900 473-98 37 1 28-89 6-6 26-122 5-12 25h326Z"/>
+</svg>

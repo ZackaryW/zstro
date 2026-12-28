@@ -1,7 +1,7 @@
 ---
 import { fallback, title } from './site.js'
 
-const { module: mod, item, close = 'Close', closeWarning } = Astro.props
+const { module: mod, item, placement, close = 'Close', closeWarning } = Astro.props
 const owner = item ?? mod
 ---
 <zstro-modal>
@@ -9,7 +9,7 @@ const owner = item ?? mod
     <summary data-zstro-part="card" data-zstro-fallback={mod.overrides.card && fallback(owner.warnings)}><slot name="card" /></summary>
     <article data-zstro-part="body" data-zstro-fallback={mod.overrides.body && fallback(owner.warnings)}><slot /></article>
   </details>
-  <dialog aria-label={title(owner)}>
+  <dialog aria-label={title(owner, placement?.item)}>
     <form method="dialog">
       <button aria-label={close} autofocus data-zstro-fallback={closeWarning}>×</button>
     </form>

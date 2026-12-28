@@ -1,0 +1,19 @@
+version: 1
+title: Waterfront walks
+sources: [src]
+
+pages:
+  home:
+    - welcome
+    - stops[harbor]
+    - contact
+  tour:
+    - stops[]
+    - contact
+  guide:
+    - stops
+
+modules:
+  welcome: { template: std/hero, links: [stops] }
+  stops: std/gallery
+  contact: std/contact

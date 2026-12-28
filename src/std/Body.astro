@@ -2,7 +2,7 @@
 import { namedAction } from '../core/actions.js'
 import { fallback, imageHint, title, type ViewProps } from './site.js'
 
-const { module: mod, item, data, images, hrefFor }: ViewProps = Astro.props
+const { module: mod, item, data, images, hrefFor, placement }: ViewProps = Astro.props
 const hero = !item && mod.template === 'std/hero'
 const Heading = item ? 'h3' : 'h2'
 const body = data.body ?? data.text
@@ -12,11 +12,12 @@ const target = namedAction(data.href)
 let href: string | undefined
 if (target) {
   if (!hrefFor) throw new Error(`Provide hrefFor to render the named action in "${mod.id}".`)
-  href = hrefFor(target.module, target.item)
+  href = hrefFor(target.module, target.item, target.page)
 } else if (typeof data.href === 'string' && /^(https?:\/\/|mailto:|tel:|\/|#|\.\.?\/)/i.test(data.href)) {
   href = data.href
   if (mod.loading.modules === 'lazy' && hrefFor && /^\.\.?\//.test(href)) {
-    const resolved = new URL(href, new URL(hrefFor(mod.id), Astro.url))
+    const section = hrefFor(mod.id, placement?.item ?? undefined, placement?.page)
+    const resolved = new URL(href, new URL(section, Astro.url))
     href = resolved.pathname + resolved.search + resolved.hash
   }
 }
@@ -24,7 +25,7 @@ if (target) {
 <div class:list={['zs-content', { 'zs-hero': hero, 'zs-illustrated': images.length > 0 }]}>
   <div class="zs-copy">
     {typeof data.eyebrow === 'string' && <span class="zs-eyebrow" data-zstro-fallback={fallback(warnings, 'eyebrow')}>{data.eyebrow}</span>}
-    <Heading data-zstro-fallback={fallback(warnings, 'title')}>{title(item ?? mod)}</Heading>
+    <Heading data-zstro-fallback={fallback(warnings, 'title')}>{title(item ?? mod, placement?.item)}</Heading>
     {typeof data.description === 'string' && <p class="zs-lead" data-zstro-fallback={fallback(warnings, 'description')}>{data.description}</p>}
     {typeof body === 'string' && <p data-zstro-fallback={fallback(warnings, data.body == null ? 'text' : 'body')}>{body}</p>}
     {typeof data.email === 'string' && <a href={'mailto:' + data.email} data-zstro-fallback={fallback(warnings, 'email')}>{data.email}</a>}

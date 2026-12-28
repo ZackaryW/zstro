@@ -1,7 +1,7 @@
 ---
 import { plan, plans, revision } from 'virtual:zstro'
 import type { SitePlan } from '../core/index.js'
-import { fallback, linkResolver, title } from '../std/site.js'
+import { fallback, linkResolver, sectionAt, title } from '../std/site.js'
 import LanguageSelector from '../std/LanguageSelector.astro'
 import '../std/site.css'
 import loadingScript from '../runtime/loading.js?raw'
@@ -16,7 +16,7 @@ interface Props {
   document?: SitePlan['documents'][number]
   entry?: boolean
   resources?: Record<string, string>
-  fragment?: string
+  fragment?: number
 }
 
 export function getStaticPaths() {
@@ -31,11 +31,12 @@ export function getStaticPaths() {
     for (const document of site.documents) {
       const slug = (prefix + document.path.slice(1)).replace(/\/$/, '') || undefined
       const resources: Record<string, string> = {}
-      for (const [index, id] of document.sections.entries()) {
-        if (site.modules[id].loading.modules !== 'lazy') continue
-        const path = `_zstro/modules/${revision}/${prefix}${document.path.slice(1)}${index}-${id}`
-        resources[id] = path + '/'
-        paths.push({ params: { slug: path }, props: { lang, document, fragment: id, resources } })
+      for (const [index, anchor] of document.sections.entries()) {
+        const { module: mod } = sectionAt(site, document, index)
+        if (mod.loading.modules !== 'lazy') continue
+        const path = `_zstro/modules/${revision}/${prefix}${document.path.slice(1)}${index}-${mod.id}`
+        resources[anchor] = path + '/'
+        paths.push({ params: { slug: path }, props: { lang, document, fragment: index, resources } })
       }
       paths.push({ params: { slug }, props: { lang, document, resources } })
     }
@@ -43,9 +44,10 @@ export function getStaticPaths() {
   return paths
 }
 
-const { lang, document, entry, fragment, resources = {} } = Astro.props
+const { lang, document, entry, fragment: fragmentIndex, resources = {} } = Astro.props
 const site: SitePlan = plans[lang]
-const ids = document?.sections ?? []
+const fragment = document && fragmentIndex !== undefined ? sectionAt(site, document, fragmentIndex) : undefined
+const sections = document && !fragment ? document.sections.map((_, i) => sectionAt(site, document, i)) : []
 const parent = document?.parent ? site.modules[document.parent] : undefined
 const root = import.meta.env.BASE_URL.replace(/\/?$/, '/')
 const locales = Object.keys(plans)
@@ -54,11 +56,6 @@ const alternates = locales.length > 1 && Object.fromEntries(
   locales.map(tag => [tag, root + tag.toLowerCase() + '/' + suffix]))
 const base = alternates ? root + lang.toLowerCase() + '/' : root
 const hrefFor = linkResolver(site, base)
-const sections = ids.map(id => ({
-  href: '#' + id,
-  label: title(site.modules[id]),
-  warning: fallback(site.modules[id].warnings, 'title'),
-}))
 const debug = site.warnings || Object.values(site.modules).some(mod =>
   mod.warnings || mod.items.some(item => item.warnings))
 ---
@@ -73,9 +70,9 @@ const debug = site.warnings || Object.values(site.modules).some(mod =>
   </head>
   <body class="zstro">
     {fragment ? (
-      <main data-zstro-resource={root + resources[fragment]}>
-        <a class="zs-back" href={hrefFor(fragment)}><span aria-hidden="true">←</span> {title(site.modules[fragment])}</a>
-        <Module site={site} module={site.modules[fragment]} base={base} hrefFor={hrefFor} />
+      <main data-zstro-resource={root + resources[fragment.anchor]}>
+        <a class="zs-back" href={base + suffix + fragment.href}><span aria-hidden="true">←</span> {fragment.label}</a>
+        <Module site={site} module={fragment.module} placement={fragment.placement} base={base} hrefFor={hrefFor} />
       </main>
     ) : entry && alternates ? <Entry site={site} alternates={alternates} /> : (
       <>
@@ -98,16 +95,16 @@ const debug = site.warnings || Object.values(site.modules).some(mod =>
         </header>
         <main data-zstro-sections>
           {parent && <a class="zs-back" href={hrefFor(parent.id)} data-zstro-fallback={fallback(parent.warnings, 'title')}><span aria-hidden="true">←</span> {title(parent)}</a>}
-          {ids.map(id => site.modules[id].loading.modules === 'lazy' ? (
-            <Deferred module={site.modules[id]} src={root + resources[id]}
+          {sections.map(({ module: mod, anchor, placement }) => mod.loading.modules === 'lazy' ? (
+            <Deferred module={mod} placement={placement} src={root + resources[anchor]}
               retry={site.ui?.retry} retryWarning={fallback(site.warnings, 'ui.retry')} />
           ) : (
-            <Module site={site} module={site.modules[id]} base={base} hrefFor={hrefFor} />
+            <Module site={site} module={mod} placement={placement} base={base} hrefFor={hrefFor} />
           ))}
         </main>
       </>
     )}
-    {!fragment && ids.some(id => site.modules[id].loading.modules === 'lazy') &&
+    {sections.some(section => section.module.loading.modules === 'lazy') &&
       <script is:inline type="module" data-zstro-loader set:html={loadingScript} />}
     {debug && <script is:inline type="module" set:html={warningScript} />}
   </body>

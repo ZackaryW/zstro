@@ -54,7 +54,7 @@ function trackSections(main: HTMLElement) {
     if (current === section) return
     current = section
     for (const link of anchors) {
-      if (link.hash === '#' + section.id) link.setAttribute('aria-current', 'location')
+      if (decodeURIComponent(link.hash.slice(1)) === section.id) link.setAttribute('aria-current', 'location')
       else link.removeAttribute('aria-current')
     }
   }
@@ -78,13 +78,14 @@ function trackSections(main: HTMLElement) {
   window.addEventListener('keydown', event => {
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) begin(event)
   })
-  // A jump's scrollend and hashchange can arrive after a new keydown.
-  // Keep the new gesture until it moves or another destination takes over.
+  // A previous scrollend can arrive after the next key has moved the viewport,
+  // but before that key's scroll event. Wait until we observe the movement.
   window.addEventListener('scrollend', () => {
-    if (gesture?.keyY !== scrollY) gesture = undefined
+    if (gesture?.keyY === undefined) gesture = undefined
   })
   window.addEventListener('scroll', () => {
     if (!gesture || gesture.hash !== location.hash || gesture.keyY === scrollY) return
+    gesture.keyY = undefined
     const line = readingLine()
     const target = fragmentTarget()
     if (target?.matches('[data-zstro-part="body"]')) {
@@ -94,7 +95,7 @@ function trackSections(main: HTMLElement) {
     const section = visibleSection(line)
     highlight(section)
     if (target === section) return
-    history.replaceState(history.state, '', '#' + section.id)
+    history.replaceState(history.state, '', '#' + encodeURIComponent(section.id))
     gesture.hash = location.hash
     // Replacing a history entry doesn't fire hashchange.
     refreshLanguages()

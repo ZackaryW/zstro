@@ -13,7 +13,7 @@ const alt = typeof data.alt === 'string' ? data.alt : ''
     {images[0] && <img src={images[0]} alt={alt} data-zstro-fallback={fallback(warnings, 'alt')} loading={imageHint(mod)} />}
     <span class="zs-caption">
       {typeof data.eyebrow === 'string' && <span class="zs-eyebrow" data-zstro-fallback={fallback(warnings, 'eyebrow')}>{data.eyebrow}</span>}
-      <strong data-zstro-fallback={fallback(warnings, 'title')}>{title(item ?? mod)}</strong>
+      <strong data-zstro-fallback={fallback(warnings, 'title')}>{title(item ?? mod, props.placement?.item)}</strong>
       {typeof data.description === 'string' && <span data-zstro-fallback={fallback(warnings, 'description')}>{data.description}</span>}
     </span>
   </span>

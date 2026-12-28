@@ -1,26 +1,28 @@
 ---
 import { templates } from 'virtual:zstro'
-import type { SiteModule, SitePlan } from '../core/index.js'
+import type { Placement, SiteModule, SitePlan } from '../core/index.js'
 import { collectionResolver, fallback, title, viewProps, type linkResolver } from '../std/site.js'
 import Modal from '../std/Modal.astro'
 
 interface Props {
   site: SitePlan
   module: SiteModule
+  placement?: Placement
   base: string
   hrefFor: ReturnType<typeof linkResolver>
 }
-const { site, module: mod, base, hrefFor } = Astro.props
+const { site, module: mod, placement, base, hrefFor } = Astro.props
 const { card: Card, index: Index, body: Body } = templates[mod.id]
 const itemsFor = collectionResolver(site)
-const props = viewProps(mod, undefined, hrefFor, itemsFor)
-const entries = mod.items.map(item => viewProps(mod, item, hrefFor, itemsFor))
+const props = viewProps(mod, undefined, hrefFor, itemsFor, placement)
+const entries = mod.items.map(item => viewProps(mod, item, hrefFor, itemsFor, placement))
+const label = title(mod, placement?.item)
 const modal = mod.template === 'std/modal'
 const { open, links } = mod.navigation
 const landing = open && site.modules[mod.navigation.entry ?? mod.children[0]]
 const targets = links.map(id => site.modules[id])
 ---
-<section id={mod.id} data-zstro-module={mod.id} data-zstro-template={mod.template}>
+<section id={props.id} data-zstro-module={mod.id} data-zstro-template={mod.template}>
   {modal || entries.length ? (
     <div data-zstro-part="index" data-zstro-fallback={mod.overrides.index && fallback(mod.warnings)}>
       <Index {...props} items={mod.items}>
@@ -45,16 +47,16 @@ const targets = links.map(id => site.modules[id])
     <article id={entry.id} data-zstro-part="body" tabindex="-1"
       data-zstro-fallback={mod.overrides.body && fallback(entry.item?.warnings)}>
       <Body {...entry} />
-      <a class="zs-back" href={'#' + mod.id} data-zstro-fallback={fallback(mod.warnings, 'title')}><span aria-hidden="true">↑</span> {title(mod)}</a>
+      <a class="zs-back" href={'#' + mod.id} data-zstro-fallback={fallback(mod.warnings, 'title')}><span aria-hidden="true">↑</span> {label}</a>
     </article>
   ))}
   {(open || targets.length > 0) && (
-    <nav class="zs-actions" aria-label={title(mod)} data-zstro-fallback={fallback(mod.warnings, 'title')}>
+    <nav class="zs-actions" aria-label={label} data-zstro-fallback={fallback(mod.warnings, 'title')}>
       {open && landing && (
         <div class="zs-children">
-          <a href={base + open.slice(1)} aria-label={title(mod) + ' — ' + title(landing)}
+          <a href={base + open.slice(1)} aria-label={label + ' — ' + title(landing)}
             data-zstro-fallback={fallback(mod.warnings, 'title') ?? fallback(landing.warnings, 'title')}>
-            {title(mod)} <span aria-hidden="true">→</span>
+            {label} <span aria-hidden="true">→</span>
           </a>
         </div>
       )}

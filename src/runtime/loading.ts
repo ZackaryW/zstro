@@ -65,7 +65,7 @@ async function load(section: HTMLElement, retry = false) {
     const resource = page.querySelector<HTMLElement>('main[data-zstro-resource]')
     const content = resource?.querySelector<HTMLElement>(':scope > section[data-zstro-module]')
     if (resource?.dataset.zstroResource !== src || page.documentElement.lang !== document.documentElement.lang ||
-        content?.id !== section.id || content.dataset.zstroModule !== section.id ||
+        content?.id !== section.id || content.dataset.zstroModule !== section.dataset.zstroModule ||
         content.dataset.zstroTemplate !== section.dataset.zstroTemplate) throw Error('Mismatched module')
     if (!content.querySelector('[data-zstro-part]')) throw Error('Empty module')
     for (const link of section.querySelectorAll('[data-zstro-item]')) {
