@@ -20,9 +20,16 @@ async function main() {
     '       zstro inspect [directory] --json',
     '       zstro ingest payload.json',
     '       zstro <dev|build> [directory] [--port 4321] [--debug]',
+    '       zstro gitops-install',
   ].join('\n')
   if (values.help) return console.log(usage)
   if (positionals.length > 2) throw Error(usage)
+
+  if (command === 'gitops-install') {
+    if (positionals.length !== 1 || Object.keys(values).length) throw Error(usage)
+    const { installWorkflow } = await import('./gitops/install.js')
+    return console.log(installWorkflow())
+  }
 
   const root = resolve(directory)
   if (values.json) {
