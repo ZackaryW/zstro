@@ -13,7 +13,7 @@ fr:
   heading: "Visiter {pier}"
 ```
 
-Use the module's `locale.yaml` for local wording. One dictionary covers the whole collection across sources. Numbered items use the ordinary module folder's dictionary. Child modules have their own scopes. Use the shared dictionary for the site title, `ui.languageMenu` and `ui.close`.
+Use the module's `locale.yaml` for local wording. One dictionary covers the whole collection across sources. Numbered items use the ordinary module folder's dictionary. Child modules have their own scopes. Use the shared dictionary for the site title, `ui.languageMenu` and `ui.close`. When automatic pages defer a module, include `ui.retry` in the shared dictionary for each language, for example `Retry` and `Réessayer`.
 
 Each key checks the module then the shared dictionary in the requested language, then repeats in the default language. Nested phrases use the calling module's scope. If the whole phrase falls back, its terms resolve in the fallback language. Dots in keys are literal. Double braces such as `{{pier}}` display a literal reference.
 

@@ -30,6 +30,36 @@ In a copy of Kitchen garden, inspect the actions in `src/notes_2/data.yaml` (Pla
 - Keep IDs stable across translations. Check the ordered inventory before choosing a new ID. Optional signed safe integer `order` values sort first, lowest to highest. For ties and unranked items, numeric IDs sort first by number, then named IDs sort by identifier. Numbered folders normalize leading zeros. An eyebrow or date in a record does not control the sort.
 - Avoid duplicate IDs across sources. Quote literal bracketed paths in shell commands. A record can include `title`, `description`, `body` and `alt`. Local views can consume extra fields.
 
+## Submit one new item from JSON
+
+Read `ingest.modules` in `zstro.yaml` for the permitted collection, source and fields. A missing policy disables submissions. Keep existing-item edits and nested fields such as City walks coordinates in the source files.
+
+For a gallery that accepts `title` and `order` in English and French, save this as `payload.json` outside the content folders.
+
+```json
+{
+  "module": "gallery",
+  "id": "clock-tower",
+  "data": { "order": 50 },
+  "text": {
+    "en": { "title": "Clock Tower" },
+    "fr": { "title": "Tour de l’horloge" }
+  }
+}
+```
+
+Use the same literal text fields for every declared locale. Keep `data` empty or supply an integer `order`. Without localization, omit `text` and put strings directly in `data` alongside any rank.
+
+Optional `images` are ordered, cover first. Check `ingest.assets` for permitted sources, formats and size. Each entry pairs `source` with exactly one value.
+
+| `source` | Value |
+| --- | --- |
+| `embed` | `base64` containing the encoded image bytes |
+| `github-release` | `assetId` as a positive number from the same repository |
+| `url` | `url` as a direct HTTPS link on an allowed host |
+
+Keep credentials out of the payload and temporary URLs out of Git and logs. Run `npx zstro ingest payload.json` from the site root. This writes source files. Compare the returned `files` list with the diff, inspect the new item, then check and build. An identical replay returns an empty list. A conflicting ID needs review.
+
 ## Worked example
 
 In City walks, use `clock-tower` with `order: 50` for Clock Tower after Tram. Add the record and a matching image under `src/[gallery]/`. Model the fields on Tram. Set `map.x` and `map.y` to the supplied percentages from 0 through 100. Use `map.label` only if a pin needs a different name, like Pilot Pier for Harbor. Put the name and time in the shared dictionary, and the stop description, body and image text in the gallery dictionary for each language. Use `eyebrow` for the localized time without a number. The map reads the gallery records directly. Review the overview counts, distances and route text for each language. Review `wayHome` in `src/directions/locale.yaml` for references to the previous last stop. After building, open `/en/welcome/#gallery`, follow the map link to `/en/welcome/gallery/#map`, and select the fifth pin. Verify the return to `/en/welcome/#gallery.clock-tower` and repeat under `fr` and `pt-br`.

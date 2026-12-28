@@ -18,4 +18,17 @@ To reuse records in an automatic view, read `Astro.props.itemsFor('gallery')`. T
 
 Inspecting a site reads filenames without executing components. Build and exercise any changed view, including keyboard navigation for controls and dismissal of dialogs.
 
-For deferred modules check `module.loading.images` in each image view. Register interactive custom elements from an eager sibling's script. In `connectedCallback` query controls inside the instance and install handlers once. A one-time scan during page startup can miss a deferred section. Check the first visit, a direct item link and the no-script fallback.
+## Load images and sections independently
+
+Read `loading` in `zstro.yaml`. The defaults are `images: auto` and `modules: eager`. In standard views, `auto` loads the first hero image eagerly and marks other images lazy. Use `lazy` or `eager` to set image hints explicitly. On automatic pages, `modules: lazy` defers a whole section. Each module overrides only the fields it sets.
+
+```yaml
+loading: { images: lazy, modules: lazy }
+modules:
+  welcome: { template: std/hero, loading: { modules: eager } }
+  gallery: std/gallery
+```
+
+Here Welcome renders inline with lazy images. Gallery loads as the reader approaches. On localized sites, add `ui.retry` to the shared dictionary. Test a failed request and retry in the active language.
+
+In custom image views read `module.loading.images` and translate `auto` into a native hint for the image's role. Register interactive custom elements from an eager sibling's script. In `connectedCallback` query controls inside the instance and install handlers once. A one-time scan during page startup can miss a deferred section. Check the first visit, a direct item link and the no-script fallback.

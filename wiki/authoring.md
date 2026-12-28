@@ -10,6 +10,8 @@ The npm package includes [zstro-author](../skills/zstro-author/SKILL.md). To opt
 2. Change the source records, images and translations. For an internal action, [link by ID](navigation.md#link-to-a-section-or-an-item) so the target can move.
 3. Run `npx zstro check --json`. Fix any errors and review warnings, then run `npx zstro build` and test the affected links.
 
+For [deferred sections](modules.md#choose-when-to-load-images-and-sections) and [JSON submissions](publishing.md), read the site’s `loading` and `ingest` settings in `zstro.yaml`. Inspection shows the complete collection even when sections load later. [GitHub automation](gitops.md) is optional.
+
 ## Add Clock Tower to City walks
 
 Try this in a copy of [City walks](../examples/walks) with Zstro installed. Provide a local picture and the new stop's coordinates, distance, and time. Give the agent this request.
