@@ -167,7 +167,24 @@ modules:
 
 Welcome is inline with lazy images. Gallery inherits both lazy settings. Technology downloads as a section and requests its images eagerly once mounted. Each field follows the module override, the site value, then the default. Parents organize navigation and pass no settings to children.
 
-Use `images: auto` for the standard hero rule or `lazy` and `eager` for explicit native image hints. Use `modules: eager` for inline sections or `lazy` to defer a whole section. Choosing image hints alone needs no extra script.
+Use `images: auto` for the standard hero rule or `lazy` and `eager` for explicit native image hints. Use `modules: eager` for inline sections or `lazy` to defer a whole section. Browsers honor the image hints even with JavaScript disabled.
+
+### Show progress while images arrive
+
+Zstro reserves space for standard images using their intrinsic width and height, including camera orientation, when the source file provides them. If a page starts with an inline standard hero, Zstro preloads its first eager image at high priority. Deferred sections, custom hero cards, and heroes with lazy images get no automatic preload. This keeps the rest of a gallery from competing with the cover.
+
+An automatic page shows a skeleton in each pending image slot and while fetching a deferred section. The original links and text remain usable. Images inserted later by custom views also participate. On load or failure the browser resumes the normal image styling. The brief highlight stays still for visitors who request reduced motion. With scripting off, browsers display the native images and fallback links.
+
+Set the colors in your global or module CSS. [Waterfront walks](../examples/pages/src/styling_global/loading.css) uses the colors of the bay.
+
+```css
+.zstro {
+  --zstro-skeleton: #d4e7e5;
+  --zstro-sheen: #f2f6ed;
+}
+```
+
+For custom images, set `width` and `height` or a CSS aspect ratio to reserve the right space. Add `data-zstro-skeleton="off"` on an individual `img` to keep its own loading treatment. For host-owned routes, [add the loader in the page head](astro.md#preload-assets-in-a-host-page).
 
 Custom views receive the effective image choice on `module.loading.images`. For example, a custom thumbnail can default to lazy loading.
 

@@ -16,6 +16,28 @@ export default defineConfig({ integrations: [zstro()] })
 
 For a host that already owns routing, use `zstro({ routes: false })`. Import `{ plan, templates }` from `virtual:zstro` in Astro frontmatter. For a tree, follow `plan.roots` and each module’s `children`. For explicit pages, follow `plan.pages`. The host supplies routes, navigation, markup and loading. Zstro injects no header, scroll tracking or deferred resources. For scripts outside Astro, `loadSite(root, { routes: false })` from `zstro/core` returns the same validated structure with filesystem paths.
 
+## Preload assets in a host page
+
+With `routes: false`, put `AssetLoader` once in the layout's `<head>` to enable [image skeletons](modules.md#show-progress-while-images-arrive). Its optional `preload` list emits native preload links. Select only assets the current page needs immediately.
+
+```astro
+---
+import AssetLoader from 'zstro/AssetLoader.astro'
+import { plan } from 'virtual:zstro'
+const cover = plan.modules.welcome.images[0]
+---
+<html>
+  <head>
+    <AssetLoader preload={cover ? [{ as: 'image', href: cover, fetchpriority: 'high' }] : []} />
+  </head>
+  <body>
+    {cover && <img src={cover} width="1000" height="800" alt="A blue railing above the bay" />}
+  </body>
+</html>
+```
+
+Use the same URL as the rendered asset. For responsive images, match `imagesrcset` and `imagesizes` to the image's `srcset` and `sizes` so the browser reuses the right file. Other supported destinations are `font`, `style`, `script` and `fetch`. Font hints default to anonymous CORS. A hint starts a request. The page still needs to use the resource normally.
+
 ## Render a tour at a custom URL
 
 Copy the [Waterfront walks](../examples/pages/zstro.yaml) declaration and sources into the host. Set the integration to `zstro({ variant: 'short', routes: false })`. The active ID is `plan.variant`, and `plan.pages.tour.sections` contains Harbor and Contact. Outside Astro, use `loadSite(root, { variant: 'short', routes: false })` for the same selection.

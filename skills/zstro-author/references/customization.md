@@ -45,4 +45,6 @@ modules:
 
 Here Welcome renders inline with lazy images. Gallery loads as the reader approaches. With `gallery[]`, each record loads independently. On localized sites, add `ui.retry` to the shared dictionary. Test a failed request and retry in the active language. Follow a deferred record’s native link without scripting and verify its return link reaches the same page and section.
 
+Zstro reserves known image dimensions and preloads the first eager image of a leading inline standard hero. Test the loading colors under a slow connection. In custom views provide dimensions or an aspect ratio. Keep native images for automatic skeletons, use `data-zstro-skeleton="off"` for an exception, and set `--zstro-skeleton` and `--zstro-sheen` in site CSS. For host-owned routes include `zstro/AssetLoader.astro` once in the head. Limit its optional `preload` list to critical page assets and match responsive hints to the actual image.
+
 In custom image views read `module.loading.images` and translate `auto` into a native hint for the image's role. Register interactive custom elements from an eager sibling's script. In `connectedCallback` query controls inside the instance and install handlers once. A one-time scan during page startup can miss a deferred section. Check the first visit, a direct item link and the no-script fallback.
