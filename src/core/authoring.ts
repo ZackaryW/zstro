@@ -30,7 +30,8 @@ function inventory(root: string, plan: SitePlan, origins: Origins) {
       sources: inputs.sources.map(path), file: path(inputs.file), translations: path(inputs.translations),
       overrides: Object.fromEntries(Object.entries(mod.overrides).map(([part, file]) => [part, path(file)])),
       items: mod.items.map(item => ({
-        id: item.id, file: path(inputs.items.get(item.id)), images: item.images.map(path),
+        id: item.id, ...(item.data.order === undefined ? {} : { order: item.data.order }),
+        file: path(inputs.items.get(item.id)), images: item.images.map(path),
       })),
     }]
   })
