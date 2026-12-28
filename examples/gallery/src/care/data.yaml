@@ -12,4 +12,4 @@ body: |-
   Sow at the depth on the packet. Water gently, let the pot drain, then label the pot with the variety and date.
 alt: A cutaway of a planted pot showing a seedling, branching roots and drops of water below the drainage hole.
 label: More questions at the bench
-href: ../../#notes
+href: { module: notes }

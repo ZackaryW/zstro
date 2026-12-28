@@ -3,4 +3,4 @@ title: Is my window sunny enough?
 body: Look for a sharp shadow on the sill every hour on a clear day. Six or more hours of direct sun suits the sun-loving crops. With three to five, try the part-shade picks.
 alt: Sunlight streaming through a window
 label: Compare crops
-href: ./introduction/#plants
+href: { module: plants }
