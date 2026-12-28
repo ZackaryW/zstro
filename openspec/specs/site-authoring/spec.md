@@ -1,0 +1,81 @@
+# site-authoring Specification
+
+## Purpose
+
+Let authors and coding agents locate the files behind a Zstro site, verify edits across languages and follow a repeatable authoring workflow.
+
+## Requirements
+
+### Requirement: Read-only JSON commands
+`zstro inspect [directory] --json` and `zstro check [directory] --json` SHALL use the same site validation as ordinary `check`, defaulting to the current directory. Each SHALL emit one JSON object on stdout with `schemaVersion: 1`, `valid`, `warnings` and `errors`. Valid sites SHALL exit 0, including with warnings. Invalid sites SHALL exit 1. Neither command SHALL write files, start a server or execute site components.
+
+#### Scenario: Inspect a site from another directory
+- **WHEN** an author inspects a site by directory and again from its root, with a local component that would throw if executed
+- **THEN** the reports match, no component executes and the site tree is unchanged
+
+#### Scenario: Check a clean site
+- **WHEN** an author checks a valid site with complete translations using JSON output
+- **THEN** the report contains `valid: true` and empty warning and error arrays, with no site inventory or surrounding console text
+
+#### Scenario: Reject invalid inputs
+- **WHEN** a site has a duplicate item or an unreadable declaration
+- **THEN** both JSON commands exit 1 with `valid: false` and a structured error, and inspection omits the incomplete site inventory
+
+### Requirement: Describe the editable site
+A successful inspection SHALL include the default-language `title`, `defaultLanguage`, ordered `languages`, shared `translations` path, ordered `roots` and `modules` keyed by ID. Each module SHALL report its template, parent, ordered children, contributing content folders, data file, local dictionary, overridden views and ordered items. Reports SHALL omit content bodies and dictionary contents.
+
+#### Scenario: Find the City walks gallery
+- **WHEN** a coding agent inspects City walks
+- **THEN** languages are `en`, `fr`, `pt-BR` in order, the gallery has parent `welcome`, child `map`, template `std/carousel`, dictionary `src/[gallery]/locale.yaml` and index override `src/mod_gallery/index.astro`
+
+#### Scenario: Inspect a site without localization
+- **WHEN** a site uses only `lang: fr` and contains `[gallery]/locale.yaml`
+- **THEN** inspection lists only French, reports null dictionary paths and preserves the item named `locale`
+
+### Requirement: Locate contributing files
+Inspection SHALL identify each item's ID, actual YAML file or null, and ordered image paths. Module `sources` SHALL list the contributing content directories in source and discovery order. Paths SHALL use forward slashes relative to the site root. The report SHALL preserve discovered filenames and item order without inventing files or exposing absolute filesystem paths.
+
+#### Scenario: Locate seasonal content
+- **WHEN** an agent inspects Kitchen garden
+- **THEN** the plant sources include `src/[plants]` and `season/[plants]`, and the tomato points to `season/[plants]/tomato.yaml` with the cover followed by both album images
+
+#### Scenario: Preserve nonstandard records
+- **WHEN** a site has numbered extensions `notes_10` and `notes_02` and an image-only gallery item
+- **THEN** inspection reports notes IDs `2` then `10` with the original folder names in their paths, and the image-only item has a null data file and its image path
+
+### Requirement: Diagnose authoring problems
+Both JSON commands SHALL report the same diagnostics for the same site. Each diagnostic SHALL include a stable code and a readable message, with site-relative file, field, module and item where known. Translation diagnostics SHALL identify the requested locale, failing key and ordered reference chain. A fallback SHALL also identify the supplying locale. Validation SHALL return the first fatal error and preserve any earlier warnings.
+
+#### Scenario: Repair a fallback
+- **WHEN** French `heading` uses `{venue}` in a gallery title and only English supplies `venue`
+- **THEN** the report stays valid with a `missing_translation` warning identifying `fr`, fallback `en`, the title's file and field, and the chain `["heading", "venue"]`
+
+#### Scenario: Detect a fatal translation error in another language
+- **WHEN** a reference in a non-default language is missing after fallback or forms a cycle
+- **THEN** validation fails with `unresolved_translation` or `translation_cycle` respectively and identifies the affected locale, source and chain
+
+#### Scenario: Keep each use identifiable
+- **WHEN** two distinct fields use the same fallback phrase and a shared UI label also falls back
+- **THEN** the report identifies each affected field separately and attributes the UI warning to the global dictionary without assigning a module
+
+### Requirement: Preserve human-readable behavior
+The existing text `check`, `dev` and `build` commands SHALL retain their existing output modes and exit behavior. Requesting JSON on an unsupported command SHALL fail before starting a server or build.
+
+#### Scenario: Run an existing script
+- **WHEN** a script runs `zstro check` without `--json` on a site with a recoverable translation fallback
+- **THEN** stdout still contains the site title and module count, the warning goes to stderr and the exit status is 0
+
+#### Scenario: Avoid accidentally starting a server
+- **WHEN** an agent invokes `zstro dev --json`
+- **THEN** the command reports a usage error and exits unsuccessfully without starting a server
+
+### Requirement: Distribute portable authoring guidance
+The distributed package SHALL include a self-contained `zstro-author` skill with a concise entry point and separate references for modules, localization and customization. It SHALL guide agents to inspect inputs, edit source files, verify related site content, resolve diagnostics and build the result. Installing the package SHALL leave agent settings untouched.
+
+#### Scenario: Use the skill outside the framework repository
+- **WHEN** an author installs the package in a new project
+- **THEN** the skill and its three linked references are available locally and usable without a framework checkout or a provider-specific service
+
+#### Scenario: Add a stop to an existing itinerary
+- **WHEN** an agent follows the skill to extend City walks
+- **THEN** the guidance covers the new record, image, translations and separately maintained map and stop counts, followed by JSON validation and verification of the built site
