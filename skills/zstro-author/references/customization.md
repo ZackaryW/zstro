@@ -1,0 +1,17 @@
+# Customizing a module
+
+Start with the existing template. Built-in sections include `std/hero`, `std/article` and `std/contact`. Collections can use `std/gallery` or `std/carousel`. Use `std/modal` for a disclosure that opens as a dialog with JavaScript.
+
+For styling, check `styling_global/` and `styling_<id>/` inside the declared sources. In module CSS use `:scope` to target the section. The `<id>_mobile/` folder is reserved. Use CSS media queries for responsive layouts.
+
+For markup or behavior, check the module's `overrides` across all sources. Override only the needed part in `mod_<id>/`.
+
+| File | Responsibility |
+| --- | --- |
+| `index.astro` | Collection heading and controls. Read `items` and render the supplied cards with `<slot />`. |
+| `card.astro` | Section content or item preview. Zstro wraps gallery previews in links and dialog previews in summaries. Avoid nested controls. |
+| `body.astro` | Expanded item details or dialog content. Preserve framework navigation around the body. |
+
+Views receive `module`, localized `data`, and `images` through `Astro.props`. Item views also have `item`, and linked items have `href`. Check for an absent image before using the first one. A fully local module uses `template: local` and requires `card.astro`.
+
+Inspecting a site reads filenames without executing components. Build and exercise any changed view, including keyboard navigation for controls and dismissal of dialogs.
