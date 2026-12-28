@@ -8,11 +8,8 @@ import { compile } from '../core/compile.js'
 import type { Origins } from '../core/discover.js'
 import type { SitePlan } from '../core/index.js'
 
-export interface Change {
-  path: string
-  content: string | Buffer
-  previous?: string
-}
+export type Change = { path: string; content: string; previous?: string }
+  | { path: string; file: string; previous?: never }
 
 // The compiler reads only YAML. Empty markers preserve the identity of
 // existing images and overrides without copying a site's full media library.
@@ -37,9 +34,10 @@ function preview(root: string, scratch: string, site: SitePlan, origins: Origins
     for (const path of Object.values(mod.overrides)) copy(path, true)
     for (const item of mod.items) for (const image of item.images) copy(image, true)
   }
-  for (const { path, content } of changes) {
-    folder(dirname(path))
-    writeFileSync(staged(path), content)
+  for (const change of changes) {
+    folder(dirname(change.path))
+    if ('file' in change) copyFileSync(change.file, staged(change.path))
+    else writeFileSync(staged(change.path), change.content)
   }
   compile(scratch, {}, () => {})
   return staged

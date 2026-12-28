@@ -1,10 +1,12 @@
-import { existsSync, lstatSync, readFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { parseDocument, stringify } from 'yaml'
 import { compile } from '../core/compile.js'
 import type { Origins } from '../core/discover.js'
 import { mapping, readData } from '../core/files.js'
+import { stageImages, type Acquire } from './images.js'
 import { install, type Change } from './stage.js'
 
 function allowKeys(value: Record<string, unknown>, keys: string[], field: string) {
@@ -48,9 +50,9 @@ function translations(path: string, locales: string[], text: unknown, fields: st
   return { path, previous, content: doc.toString() }
 }
 
-export async function ingest(root: string, payload: unknown) {
+export async function ingest(root: string, payload: unknown, acquire?: Acquire) {
   const input = mapping(payload, 'payload')
-  allowKeys(input, ['module', 'id', 'version', 'data', 'text'], 'payload')
+  allowKeys(input, ['module', 'id', 'version', 'data', 'text', 'images'], 'payload')
   if (input.version !== undefined && input.version !== 1) throw Error('Unsupported payload version.')
   const id = itemId(input.id)
   const origins: Origins = new Map()
@@ -61,7 +63,7 @@ export async function ingest(root: string, payload: unknown) {
   const origin = origins.get(module)!
   const path = join(dir, id + '.yaml')
   const existing = plan.modules[module].items.find(item => item.id.toLowerCase() === id)
-  if (existing && (origin.items.get(id) !== path || existing.images.length)) throw Error('Item conflict.')
+  if (existing && origin.items.get(id) !== path) throw Error('Item conflict.')
   const record = { ...mapping(input.data, 'ingest.data') }
   allowKeys(record, fields, 'data')
   for (const [name, value] of Object.entries(record)) {
@@ -76,13 +78,21 @@ export async function ingest(root: string, payload: unknown) {
   } else if (input.text !== undefined) {
     throw Error('Unexpected text without localization.')
   }
-  if (existing) {
-    if (!isDeepStrictEqual(record, readData(path, true))) throw Error('Item conflict.')
-    return []
+  if (existing && !isDeepStrictEqual(record, readData(path, true))) throw Error('Item conflict.')
+  const scratch = mkdtempSync(join(tmpdir(), 'zstro-media-'))
+  try {
+    const media = await stageImages(input.images, policy.assets, acquire, dir, id, scratch)
+    if (existing) {
+      if (existing.images.length !== media.length || media.some(({ path, file }, i) =>
+        path !== existing.images[i] || !readFileSync(path).equals(readFileSync(file)))) throw Error('Image conflict.')
+      return []
+    }
+    const changes: Change[] = [{ path, content: stringify(record) }, ...media]
+    if (dictionary) changes.push(dictionary)
+    return install(root, plan, origins, changes)
+  } finally {
+    rmSync(scratch, { recursive: true, force: true })
   }
-  const changes: Change[] = [{ path, content: stringify(record) }]
-  if (dictionary) changes.push(dictionary)
-  return install(root, plan, origins, changes)
 }
 
 export function ingestFile(root: string, file: string) {
