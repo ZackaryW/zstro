@@ -311,3 +311,28 @@ test('inspect separates a section from the action opening its children', t => {
   assert.equal(bad.errors[0].field, 'modules.guide.links.1')
   assert.ok(!('modules' in bad))
 })
+
+test('inspection exposes only explicit item ranks in the effective order', t => {
+  const { root, put } = site(t)
+  put('src/[gallery]/pier.yaml', { order: 0, body: 'Private copy' })
+  put('src/[gallery]/arch.webp', '')
+  put('src/gallery_02/data.yaml', { order: -5 })
+  const result = report('inspect', root)
+  assert.deepEqual(result.modules.gallery.items, [
+    { id: '2', order: -5, file: 'src/gallery_02/data.yaml', images: [] },
+    { id: 'pier', order: 0, file: 'src/[gallery]/pier.yaml', images: [] },
+    { id: 'arch', file: null, images: ['src/[gallery]/arch.webp'] },
+  ])
+})
+
+test('invalid item ranks point to the original numbered file in both reports', t => {
+  const { root, put } = site(t)
+  put('src/gallery_02/data.yaml', { order: '15' })
+  const result = report('inspect', root, 1)
+  assert.deepEqual(result, report('check', root, 1))
+  assert.equal(result.modules, undefined)
+  const { message, ...location } = result.errors[0]
+  assert.match(message, /safe integer/)
+  assert.deepEqual(location, { code: 'invalid_site', file: 'src/gallery_02/data.yaml',
+    module: 'gallery', item: '2', field: 'order' })
+})
