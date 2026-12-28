@@ -30,7 +30,7 @@ On success, look at `roots` for homepage order and `modules` for editable files.
   "translations": "src/[gallery]/locale.yaml",
   "overrides": { "index": "src/mod_gallery/index.astro" },
   "items": [
-    { "id": "harbor", "file": "src/[gallery]/harbor.yaml", "images": ["src/[gallery]/harbor.svg"] }
+    { "id": "harbor", "order": 10, "file": "src/[gallery]/harbor.yaml", "images": ["src/[gallery]/harbor.svg"] }
   ]
 }
 ```

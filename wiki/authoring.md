@@ -19,7 +19,9 @@ Try this in a copy of [City walks](../examples/walks) with Zstro installed. Prov
 The agent should make and verify the following changes.
 
 1. Run `npx zstro inspect --json`. Follow `modules.gallery` to the collection, its [dictionary](localization.md#reuse-a-phrase-in-two-modules), and its child map.
-2. Add `waterfront-clock.yaml` and a matching image in `src/[gallery]/`. This ID sorts after `tram`. Follow the existing stop fields, including the numbered eyebrow and image description.
+2. Add `clock-tower.yaml` and a matching image in `src/[gallery]/`. Use `order: 50` to follow Tram at 40. Follow the existing stop fields, including the numbered eyebrow and image description.
 3. Put the shared name and time in `locale.yaml`. Add gallery copy in `src/[gallery]/locale.yaml`. Update the three `overview` strings with the new counts and totals.
 4. Add the stop to [`src/map/data.yaml`](../examples/walks/src/map/data.yaml) using the same ID. Review the arrival and departure instructions in the map, welcome, overview and directions dictionaries. In particular, `wayHome` in `src/directions/locale.yaml` describes the return from the last stop.
-5. Run `npx zstro check --json`, resolve any missing translations, then run `npx zstro build`. Open `/en/welcome/gallery/#map` in the built site, select the fifth pin and switch languages. Verify that the title changes, the URL keeps `#gallery.waterfront-clock`, and the itinerary shows five stops in every language.
+5. Run `npx zstro check --json`, resolve any missing translations, then run `npx zstro build`. Open `/en/welcome/gallery/#map` in the built site, select the fifth pin and switch languages. Verify that the title changes, the URL keeps `#gallery.clock-tower`, and the itinerary shows five stops in every language.
+
+To move Clock Tower to second place, set `order: 15` and inspect again. The link stays the same. Update the handwritten numbers, map sequence, totals and directions to reflect the new route.
