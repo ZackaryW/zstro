@@ -1,5 +1,5 @@
 ---
-const { data } = Astro.props
+const { data, hrefFor } = Astro.props
 ---
 <header class="zs-intro">
   <span class="zs-eyebrow">{data.eyebrow}</span>
@@ -7,7 +7,7 @@ const { data } = Astro.props
   <p>{data.description}</p>
 </header>
 <div class="route-tools">
-  <a class="zs-action" href="./map/">{data.map} <span aria-hidden="true">→</span></a>
+  <a class="zs-action" href={hrefFor('map')}>{data.map} <span aria-hidden="true">→</span></a>
   <div class="stop-controls" hidden>
     <button aria-controls="stops" aria-label={data.previous}>←</button>
     <button aria-controls="stops" aria-label={data.next}>→</button>

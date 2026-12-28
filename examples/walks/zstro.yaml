@@ -8,7 +8,12 @@ localization:
     fr: { label: Français, shortLabel: FR }
     pt-BR: { label: Português (Brasil), shortLabel: PT }
 modules:
-  welcome: std/hero
-  gallery: { template: std/carousel, parent: welcome }
+  welcome:
+    template: std/hero
+    entry: gallery
+    links: [overview, gallery, directions]
+  overview: { template: std/article, parent: welcome }
+  gallery: { template: std/carousel, parent: welcome, entry: map }
+  directions: { template: std/article, parent: welcome, links: [map] }
   map: { template: local, parent: gallery }
   tips: std/modal

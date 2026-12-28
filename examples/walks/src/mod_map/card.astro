@@ -7,7 +7,7 @@ interface Stop {
   y: number
 }
 
-const { data } = Astro.props
+const { data, hrefFor } = Astro.props
 const stops: Stop[] = data.stops
 // Coordinates in the itinerary are percentages of the 5:4 chart.
 const route = stops.map(({ x, y }) => `${x * 5},${y * 4}`).join(' ')
@@ -48,13 +48,13 @@ const route = stops.map(({ x, y }) => `${x * 5},${y * 4}`).join(' ')
       <polyline points={route} fill="none" stroke="#ffda72" stroke-width="4" stroke-dasharray="9 6"/>
     </svg>
     {stops.map(({ x, y, name, id }, index) => (
-      <a href={'../#gallery.' + id} class="pin" style={`left:${x}%;top:${y}%`} aria-label={name}>{index + 1}</a>
+      <a href={hrefFor('gallery', id)} class="pin" style={`left:${x}%;top:${y}%`} aria-label={name}>{index + 1}</a>
     ))}
   </nav>
   <ol>
     {stops.map(({ id, name, time }, index) => (
       <li>
-        <a href={'../#gallery.' + id}>
+        <a href={hrefFor('gallery', id)}>
           <span class="number" aria-hidden="true">{index + 1}</span>
           <span><strong>{name}</strong><small>{time}</small></span>
           <span aria-hidden="true">→</span>

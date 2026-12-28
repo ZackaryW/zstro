@@ -52,7 +52,9 @@ test('the packed CLI serves and builds the kitchen garden', { timeout: 90_000 },
       assert.match(await page.innerText('dialog'), /centimetre/)
       await page.keyboard.press('Escape')
       await page.waitForSelector('dialog[open]', { state: 'detached' })
-      await page.waitForFunction(() => document.activeElement?.matches('#notes summary'))
+      // The close event moves the dialog body back and restores focus asynchronously.
+      await page.waitForFunction(() => document.activeElement?.matches('#notes summary')
+        && document.activeElement.parentElement.querySelector(':scope > article'))
       assert.equal(page.url(), server.url + '/')
       const catalog = server.url + '/introduction/#plants'
       const care = server.url + '/introduction/plants/#care'

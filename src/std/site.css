@@ -34,6 +34,7 @@
   .zs-header a, .zs-back, .zs-children a { text-decoration: none }
   .zs-header a:hover, .zs-back:hover, .zs-children a:hover { text-decoration: underline }
   .zs-actions { display: grid; gap: 1rem; padding-top: 1.5rem }
+  .zs-children { display: flex }
   .zs-links a { padding-block: .5rem }
   .zs-children span, .zs-action span { margin-inline-start: .5rem }
   .zs-back { display: inline-block; margin-top: 1.5rem }

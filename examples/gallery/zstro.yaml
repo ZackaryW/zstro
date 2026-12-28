@@ -3,8 +3,8 @@ title: The kitchen garden
 lang: en
 sources: [src, season]
 modules:
-  introduction: std/hero
-  plants: { template: std/gallery, parent: introduction }
+  introduction: { template: std/hero, entry: plants }
+  plants: { template: std/gallery, parent: introduction, entry: care }
   care: { template: std/article, parent: plants }
   notes: std/modal
   contact: std/contact

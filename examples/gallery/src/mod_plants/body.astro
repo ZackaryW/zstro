@@ -1,5 +1,5 @@
 ---
-const { data, images } = Astro.props
+const { data, images, hrefFor } = Astro.props
 const [cover, ...album] = images
 ---
 <div class="profile">
@@ -25,6 +25,6 @@ const [cover, ...album] = images
       <summary>{data.question}</summary>
       <p>{data.answer}</p>
     </details>
-    <a href="./care/">Potting guide <span aria-hidden="true">→</span></a>
+    <a href={hrefFor('care')}>Potting guide <span aria-hidden="true">→</span></a>
   </div>
 </div>

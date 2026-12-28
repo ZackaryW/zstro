@@ -16,6 +16,7 @@ const props = viewProps(mod, undefined, hrefFor)
 const entries = mod.items.map(item => viewProps(mod, item, hrefFor))
 const modal = mod.template === 'std/modal'
 const { open, links } = mod.navigation
+const landing = open && site.modules[mod.navigation.entry ?? mod.children[0]]
 const targets = links.map(id => site.modules[id])
 ---
 <section id={mod.id} data-zstro-module={mod.id} data-zstro-template={mod.template}>
@@ -47,10 +48,11 @@ const targets = links.map(id => site.modules[id])
     </article>
   ))}
   {(open || targets.length > 0) && (
-    <nav class="zs-actions" aria-label={title(mod)}>
-      {open && (
+    <nav class="zs-actions" aria-label={title(mod)} data-zstro-fallback={fallback(mod.warnings, 'title')}>
+      {open && landing && (
         <div class="zs-children">
-          <a href={base + open.slice(1)} data-zstro-fallback={fallback(mod.warnings, 'title')}>
+          <a href={base + open.slice(1)} aria-label={title(mod) + ' — ' + title(landing)}
+            data-zstro-fallback={fallback(mod.warnings, 'title') ?? fallback(landing.warnings, 'title')}>
             {title(mod)} <span aria-hidden="true">→</span>
           </a>
         </div>
