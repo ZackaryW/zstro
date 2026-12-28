@@ -1,7 +1,8 @@
 import { join, resolve } from 'node:path'
 import { readPolicy } from '../ingest/policy.js'
 import { checkActions, discover, type Origins } from './discover.js'
-import { composePages } from './pages.js'
+import { composePages, parsePages } from './pages.js'
+import { readVariants } from './variants.js'
 import { checkKeys, mapping, readData, sourceDirectories } from './files.js'
 import { readCatalogs } from './locales.js'
 import { localize, type LocaleOptions } from './resolve.js'
@@ -128,12 +129,13 @@ export function compile(
   const read = (path: string) => readData(path, !!report)
   const config = read(join(dir, 'zstro.yaml'))
   const file = 'zstro.yaml'
-  at({ file }, () => checkKeys(config, ['version', 'title', 'lang', 'localization', 'sources', 'modules', 'pages', 'loading', 'ingest'], file))
+  at({ file }, () => checkKeys(config, ['version', 'title', 'lang', 'localization', 'sources', 'modules', 'pages', 'variants', 'loading', 'ingest'], file))
   const { title = 'Zstro', lang = 'en' } = config
   if (config.version !== 1) throw invalid('zstro.yaml requires version: 1', { file, field: 'version' })
   if (typeof title !== 'string' || typeof lang !== 'string') {
     throw invalid('zstro.yaml title and lang must be strings', { file, field: typeof title !== 'string' ? 'title' : 'lang' })
   }
+  const variants = readVariants(config.variants, options.variant)
   const sources = at({ file, field: 'sources' }, () => sourceDirectories(dir, config.sources))
   const declarations = at({ file, field: 'modules' }, () => Object.entries(mapping(config.modules, 'zstro.yaml modules')))
   if (!declarations.length) throw invalid('zstro.yaml requires at least one module', { file, field: 'modules' })
@@ -160,11 +162,45 @@ export function compile(
     plan.lang = catalogs.config.default
   }
   const paths = discover(plan, read, catalogs, origins)
-  if (explicit) composePages(plan, config.pages)
-  checkActions(plan, paths)
+  const pages = explicit ? parsePages(plan, config.pages, variants) : undefined
   const policy = at({ file, field: 'ingest' }, () => readPolicy(config, plan))
-  if (!catalogs) return { plan, plans: { [lang]: plan }, policy }
-  const plans = Object.fromEntries(Object.keys(catalogs.config.locales).map(tag =>
-    [tag, localize(dir, plan, catalogs, tag, options, report)]))
-  return { plan: plans[plan.lang], plans, policy }
+
+  function resolveBuild(site: SitePlan) {
+    if (pages) composePages(site, pages)
+    checkActions(site, paths)
+    if (!catalogs) return { plan: site, plans: { [site.lang]: site }, policy }
+    const plans = Object.fromEntries(Object.keys(catalogs.config.locales).map(tag =>
+      [tag, localize(dir, site, catalogs, tag, options, report)]))
+    return { plan: plans[site.lang], plans, policy }
+  }
+  if (!variants) return resolveBuild(plan)
+
+  // Shared translations are validated for each build, but reported once per field.
+  const seen = new Set<string>()
+  function once<T>(write: (warning: T) => void) {
+    return (warning: T) => {
+      const key = JSON.stringify(warning)
+      if (!seen.has(key)) write(warning)
+      seen.add(key)
+    }
+  }
+  if (report) report = once(report)
+  else options = { ...options, onWarning: once<string>(options.onWarning ?? console.warn) }
+
+  let selected: ReturnType<typeof resolveBuild> | undefined
+  for (const variant of variants) {
+    // Navigation is filled in during composition. Keep record identity and file
+    // origins while giving each build independent module and destination objects.
+    const scoped = Object.fromEntries(Object.values(modules).map(mod => {
+      const copy = { ...mod, navigation: { ...mod.navigation } }
+      const path = paths.get(mod)
+      if (path) paths.set(copy, path)
+      return [mod.id, copy]
+    }))
+    const site = { ...plan, variant, variants, modules: scoped, documents: [...documents] }
+    const result = at({ variant }, () => resolveBuild(site))
+    if (variant === (options.variant ?? 'default')) selected = result
+    for (const mod of Object.values(scoped)) paths.delete(mod)
+  }
+  return selected!
 }

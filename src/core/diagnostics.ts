@@ -1,4 +1,5 @@
 export interface Location {
+  variant?: string
   file?: string
   field?: string
   module?: string

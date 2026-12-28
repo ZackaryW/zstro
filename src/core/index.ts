@@ -47,6 +47,9 @@ export interface SitePage {
 }
 
 export interface SitePlan {
+  /** Active build and declared IDs, omitted on sites without named builds. */
+  variant?: string
+  variants?: string[]
   title: string
   lang: string
   localization?: Localization

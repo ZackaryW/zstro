@@ -2,13 +2,19 @@ version: 1
 title: Waterfront walks
 sources: [src]
 
+variants:
+  default: {}
+  short: {}
+
 pages:
   home:
     - welcome
-    - stops[harbor]
-    - contact
+    - stops[harbor]@default
+    - stops[market]@short
+    - contact@default
   tour:
-    - stops[]
+    - stops[]@default
+    - stops[harbor]@short
     - contact
   guide:
     - stops

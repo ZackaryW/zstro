@@ -4,6 +4,8 @@ import type { Item, SitePlan } from './index.js'
 import type { Catalogs, Dictionary } from './locales.js'
 
 export interface LocaleOptions {
+  /** Select a declared build. Omission selects default on variant sites. */
+  variant?: string
   /** Retain relative per-field diagnostics for a local preview. */
   debug?: boolean
   /** Hosts with their own routes can omit the language selector. */

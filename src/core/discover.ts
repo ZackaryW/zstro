@@ -1,5 +1,5 @@
 import { extname, join } from 'node:path'
-import { destinationPath, namedAction } from './actions.js'
+import { destinationModule, destinationPath, destinations, namedAction } from './actions.js'
 import { at, invalid, SiteError } from './diagnostics.js'
 import { entries, type ReadData } from './files.js'
 import { dictionary, type Catalogs } from './locales.js'
@@ -186,16 +186,22 @@ export function discover(plan: SitePlan, read: ReadData, catalogs?: Catalogs, or
 
 // Targets may come from later sources or be selected on multiple pages.
 export function checkActions(plan: SitePlan, paths: Map<Item, string>) {
-  function checkAction(mod: SiteModule, record: Item) {
+  const sources = plan.variant && plan.pages ? destinations(plan).sources : undefined
+  function checkAction(mod: SiteModule, record: Item, published: boolean) {
     if (record.data.href === undefined) return
     const location = { file: paths.get(record), module: mod.id, item: record === mod ? undefined : record.id, field: 'href' }
     at(location, () => {
       const target = namedAction(record.data.href, !!plan.pages)
-      if (target) destinationPath(plan, target.module, target.item, target.page)
+      if (!target) return
+      // Inactive sources must still name real modules, records and pages.
+      const resolve = published ? destinationPath : destinationModule
+      resolve(plan, target.module, target.item, target.page)
     })
   }
   for (const mod of Object.values(plan.modules)) {
-    checkAction(mod, mod)
-    for (const item of mod.items) checkAction(mod, item)
+    const selected = sources?.get(mod.id)
+    const whole = !sources || selected?.has(null) === true
+    checkAction(mod, mod, whole)
+    for (const item of mod.items) checkAction(mod, item, whole || selected?.has(item.id) === true)
   }
 }
