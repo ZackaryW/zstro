@@ -18,3 +18,7 @@ Read the relevant reference as needed.
 - [Modules and collections](references/modules.md) for site structure, new items, albums and ordering.
 - [Localization](references/localization.md) for keys, dictionaries and diagnostic fields.
 - [Customization](references/customization.md) for styling and choosing which view to override.
+
+## When the owner requests automated publishing
+
+Check the site's `ingest` policy and use `npx zstro ingest payload.json` in a disposable copy to verify one new collection item. `npx zstro gitops-install` writes a reviewable workflow locally. Dispatching it to GitHub can commit and deploy changes, so confirm that the requested work includes publication. Check the accepted revision and the deployment outcome separately. If deployment fails after acceptance, retry the deploy job for the same current revision. The build already contains the images. See [installation and recovery](https://github.com/ZackaryW/zstro/blob/main/wiki/gitops.md).

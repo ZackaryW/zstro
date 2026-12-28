@@ -14,6 +14,7 @@
 
 ## Common tasks
 
+- [Install a private-repository workflow and recover a release](gitops.md)
 - [Start from the garden example](getting-started.md#start-your-own-site)
 - [Link a button to an item](navigation.md#link-to-a-section-or-an-item)
 - [Update links after the routing change](navigation.md#update-links-after-the-routing-change)
