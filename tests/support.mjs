@@ -4,13 +4,19 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { createServer as createProbe } from 'node:net'
-import { extname, join, resolve, sep } from 'node:path'
+import { dirname, extname, join, resolve, sep } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from 'playwright'
 
 export const project = resolve(import.meta.dirname, '..')
 
 export function run(cwd, command, args, env = {}) {
+  // On Windows npm is a command script. Run its JS entry point without a shell.
+  if (command === 'npm' && process.platform === 'win32') {
+    const npm = process.env.npm_execpath ?? join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js')
+    command = process.execPath
+    args = [npm, ...args]
+  }
   try {
     return execFileSync(command, args, {
       cwd, env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', ...env }, encoding: 'utf8',

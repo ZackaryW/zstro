@@ -11,6 +11,12 @@ const step = (job, id) => template.jobs[job]?.steps.find(entry => entry.id === i
 const record = 'src/[gallery]/clock.yaml'
 const article = 'title: Clock tower\n'
 
+// Use Git for Windows' Bash and GNU utilities when the system Bash launcher points to WSL.
+const windows = process.platform === 'win32'
+const bash = windows
+  ? join(execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim(), '../../../bin/bash.exe')
+  : 'bash'
+
 function fixture(t, adapter = true) {
   const work = join(project, '.work')
   mkdirSync(work, { recursive: true })
@@ -25,13 +31,32 @@ function fixture(t, adapter = true) {
     GITHUB_REF: 'refs/heads/main', RUNNER_TEMP: runner, GITHUB_EVENT_PATH: join(root, 'event.json'),
     GITHUB_OUTPUT: join(root, 'output'), LIVE: live,
   }
+  if (windows) {
+    // All job checkouts are siblings of runner. Avoid drive letters in GNU tar.
+    env.RUNNER_TEMP = '../runner'
+    // Git Bash ships sha256sum. --zero prevents backslashes in filenames from escaping the digest.
+    env.BASH_ENV = '../shasum.sh'
+    writeFileSync(join(root, 'shasum.sh'), `
+      shasum() { [[ $# == 3 && $1 == -a && $2 == 256 ]] && sha256sum --zero "$3"; }
+    `)
+    // The prepare step invokes shasum directly. Route only that command through the same function.
+    env.NODE_OPTIONS = '--require=../shasum.cjs'
+    writeFileSync(join(root, 'shasum.cjs'), `
+      const cp = require('node:child_process')
+      const run = cp.execFileSync
+      cp.execFileSync = (command, args, options) => command === 'shasum'
+        ? run('bash', ['-c', 'shasum "$@"', command, ...args], options)
+        : run(command, args, options)
+      require('node:module').syncBuiltinESMExports()
+    `)
+  }
   const git = (cwd, ...args) => execFileSync('git', args, { cwd, env, stdio: 'pipe', encoding: 'utf8' }).trim()
   const tip = () => git(remote, 'rev-parse', 'main')
   const outputs = () => Object.fromEntries(readFileSync(env.GITHUB_OUTPUT, 'utf8').trim().split('\n').map(line => line.split('=')))
   const run = (cwd, job, id, vars = {}) => {
     const command = step(job, id)?.run
     assert.ok(command, `Missing ${job} step ${id}`)
-    return spawnSync('bash', ['-euo', 'pipefail', '-c', command], {
+    return spawnSync(bash, ['-euo', 'pipefail', '-c', command], {
       cwd, encoding: 'utf8', env: { ...env, ...vars },
     })
   }

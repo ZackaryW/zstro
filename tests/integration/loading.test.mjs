@@ -97,7 +97,7 @@ test('localized static resources preserve native item links without scripting', 
     assert.doesNotMatch(item, /data-zstro-fallback|\.yaml/)
   }
   const pages = readdirSync(dist, { recursive: true }).filter(name => name.endsWith('.html'))
-  assert.equal(pages.filter(name => !name.includes('_zstro/')).length, 5)
+  assert.equal(pages.filter(name => !name.includes(join('_zstro', 'modules'))).length, 5)
   assert.equal(pages.length, 9)
   const { page, url } = await preview(t, dist, { javaScriptEnabled: false })
   const parent = url + '/tour/fr/guide/'
@@ -241,8 +241,11 @@ test('lazy navigation prioritizes the requested item, keeps history and permits 
       }
       await route.continue()
     })
+    // Let the observer request the preceding section before scrolling out of range.
+    const pendingStops = p.waitForRequest(req => req.url().includes('-stops/'))
     await p.goto(fr + '#details')
     await visible(p, 'details')
+    await pendingStops
     const length = await p.evaluate(() => history.length)
     await p.keyboard.press('End')
     await p.waitForFunction(() => location.hash === '#tips')

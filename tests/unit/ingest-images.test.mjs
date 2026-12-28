@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, symlinkSync } from 'node:fs'
+import { join } from 'node:path'
 import test from 'node:test'
 import sharp from 'sharp'
 import { ingest } from '../../dist/ingest/index.js'
@@ -44,7 +45,7 @@ test('album padding preserves order beyond two digits', async t => {
   assert.ok(files[2].endsWith('/001.png'))
   assert.ok(files.at(-1).endsWith('/100.png'))
   const [item] = loadSite(root).modules.gallery.items
-  assert.deepEqual(item.images, files.slice(1).map(name => root + '/' + name))
+  assert.deepEqual(item.images, files.slice(1).map(name => join(root, name)))
 })
 
 test('all descriptors and policy permissions are checked before any provider request', async t => {

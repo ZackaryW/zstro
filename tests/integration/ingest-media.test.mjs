@@ -39,7 +39,7 @@ https.get = (url, options, receive) => {
     { source: 'url', url: 'https://storage.example.com/test?signature=' + secret },
   ] }))
   function invoke(expired) {
-    const result = spawnSync(process.execPath, ['--import', path('mock.mjs'), cli, 'ingest', 'payload.json'], {
+    const result = spawnSync(process.execPath, ['--import', './mock.mjs', cli, 'ingest', 'payload.json'], {
       cwd: root, encoding: 'utf8',
       env: { ...process.env, GITHUB_REPOSITORY: 'owner/site', GH_TOKEN: secret, EXPIRED: expired },
     })

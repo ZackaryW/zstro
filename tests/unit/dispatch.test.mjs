@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import { test } from 'node:test'
 import { parse } from 'yaml'
 import { project } from '../support.mjs'
@@ -68,7 +68,7 @@ test('dispatch and direct ingestion see identical literal content outside the ch
   assert.equal(readFileSync(join(cwd, 'record'), 'utf8'), content)
   assert.equal(existsSync(join(cwd, 'BAD')), false)
   const transient = readFileSync(join(cwd, 'invoked'), 'utf8')
-  assert.ok(transient.startsWith(temp + '/'))
+  assert.ok(transient.startsWith(temp + sep))
   assert.equal(existsSync(transient), false)
   assert.deepEqual(readdirSync(temp), ['zstro-files.json'])
   assert.deepEqual(JSON.parse(readFileSync(join(temp, 'zstro-files.json'))), JSON.parse(direct).files)

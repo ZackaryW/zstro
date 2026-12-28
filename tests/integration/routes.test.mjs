@@ -8,7 +8,7 @@ import { walks } from '../walks.mjs'
 
 function pages(root) {
   return readdirSync(join(root, 'dist'), { recursive: true })
-    .filter(file => file.endsWith('.html')).sort()
+    .filter(file => file.endsWith('.html')).map(file => file.replaceAll('\\', '/')).sort()
 }
 
 const localizedPages = [
