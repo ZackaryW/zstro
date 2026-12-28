@@ -17,15 +17,16 @@ async function main() {
   const [command, directory = '.'] = positionals
   const usage = [
     'Usage: zstro check [directory] [--json]',
+    '       zstro inspect [directory] --json',
     '       zstro <dev|build> [directory] [--port 4321] [--debug]',
   ].join('\n')
   if (values.help) return console.log(usage)
-  if (!['dev', 'build', 'check'].includes(command) || positionals.length > 2) throw Error(usage)
+  if (positionals.length > 2) throw Error(usage)
 
   const root = resolve(directory)
   if (values.json) {
-    if (command !== 'check' || values.port !== undefined || values.debug) throw Error(usage)
-    const report = reportSite(root)
+    if (!['inspect', 'check'].includes(command) || values.port !== undefined || values.debug) throw Error(usage)
+    const report = reportSite(root, command === 'inspect')
     console.log(JSON.stringify(report))
     if (!report.valid) process.exitCode = 1
     return
@@ -35,6 +36,7 @@ async function main() {
     console.log(plan.title + ' · ' + Object.keys(plan.modules).length + ' modules')
     return
   }
+  if (command !== 'build' && command !== 'dev') throw Error(usage)
   const { build, dev } = await import('astro')
   const config = {
     root, configFile: false as const,

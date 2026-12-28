@@ -67,7 +67,18 @@ function order(a: Item, b: Item) {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
 }
 
-export function discover(plan: SitePlan, catalogs?: Catalogs) {
+// Kept outside SitePlan so paths never enter the generated Astro bindings.
+export type Origins = Map<string, {
+  sources: string[]
+  file?: string
+  translations?: string
+  items: Map<string, string | undefined>
+}>
+
+export function discover(plan: SitePlan, catalogs?: Catalogs, origins?: Origins) {
+  if (origins) {
+    for (const id of Object.keys(plan.modules)) origins.set(id, { sources: [], items: new Map() })
+  }
   const paths = catalogs?.paths ?? new Map<Item, string>()
   for (const source of plan.sources) {
     for (const folder of entries(source)) {
@@ -102,6 +113,8 @@ export function discover(plan: SitePlan, catalogs?: Catalogs) {
 
       // A numbered folder supplies its own record. Ordinary and bracketed
       // folders contribute to the same module, with one shared data.yaml.
+      const origin = origins?.get(id)
+      origin?.sources.push(dir)
       let target: Item = mod
       if (extension) {
         target = { id: String(BigInt(extension[2])), data: {}, images: [] }
@@ -116,6 +129,7 @@ export function discover(plan: SitePlan, catalogs?: Catalogs) {
         if (catalogs.modules.has(id)) throw invalid('Duplicate module dictionary.', location,
           `${id}: duplicate locale.yaml in ${dir}`)
         catalogs.modules.set(id, dictionary(file, catalogs.config, id))
+        if (origin) origin.translations = file
       }
       if (files.some(file => file.name === 'data.yaml')) {
         const path = join(dir, 'data.yaml')
@@ -138,6 +152,8 @@ export function discover(plan: SitePlan, catalogs?: Catalogs) {
       throw invalid(`${mod.id}: missing mod_${mod.id}/card.astro for local template`,
         { file: 'zstro.yaml', module: mod.id, field: `modules.${mod.id}.template` })
     }
+    const origin = origins?.get(mod.id)
+    if (origin) origin.file = paths.get(mod)
     mod.items.sort(order)
     const seen = new Set<string>()
     for (const item of mod.items) {
@@ -148,6 +164,7 @@ export function discover(plan: SitePlan, catalogs?: Catalogs) {
         })
       }
       seen.add(item.id)
+      origin?.items.set(item.id, paths.get(item))
     }
   }
 }

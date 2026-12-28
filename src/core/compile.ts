@@ -1,5 +1,5 @@
 import { join, resolve } from 'node:path'
-import { discover } from './discover.js'
+import { discover, type Origins } from './discover.js'
 import { checkKeys, mapping, readData, sourceDirectories } from './files.js'
 import { readCatalogs } from './locales.js'
 import { localize, type LocaleOptions } from './resolve.js'
@@ -59,7 +59,9 @@ function connect(modules: SitePlan['modules']) {
   return roots
 }
 
-export function compile(root: string, options: LocaleOptions, report?: (warning: Diagnostic) => void) {
+export function compile(
+  root: string, options: LocaleOptions, report?: (warning: Diagnostic) => void, origins?: Origins,
+) {
   const dir = resolve(root)
   const config = readData(join(dir, 'zstro.yaml'))
   const file = 'zstro.yaml'
@@ -79,7 +81,7 @@ export function compile(root: string, options: LocaleOptions, report?: (warning:
     plan.localization = catalogs.config
     plan.lang = catalogs.config.default
   }
-  discover(plan, catalogs)
+  discover(plan, catalogs, origins)
   if (!catalogs) return { plan, plans: { [lang]: plan } }
   const plans = Object.fromEntries(Object.keys(catalogs.config.locales).map(tag =>
     [tag, localize(dir, plan, catalogs, tag, options, report)]))
