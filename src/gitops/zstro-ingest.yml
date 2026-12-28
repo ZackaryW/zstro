@@ -24,4 +24,8 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: npm ci
+      - name: Ingest one submission
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node node_modules/zstro/dist/gitops/receive.js
       - run: node_modules/.bin/zstro check --json
