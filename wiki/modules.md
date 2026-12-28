@@ -79,3 +79,31 @@ const { hrefFor } = Astro.props
 ```
 
 For built-in actions, [set the destination in YAML](navigation.md#link-to-a-section-or-an-item). If your Astro project owns its routes, [supply the destination in the host page](astro.md#resolve-an-action-in-a-host-page).
+
+## Choose when to load images and sections
+
+By default a page includes every section. Standard views request the first hero image eagerly and mark other images lazy. Leave out `loading` to keep these defaults.
+
+```yaml
+version: 1
+sources: [src]
+loading: { images: lazy, modules: lazy }
+modules:
+  welcome: { template: std/hero, loading: { modules: eager } }
+  gallery: std/gallery
+  technology: { template: std/article, loading: { images: eager } }
+```
+
+Welcome is inline with lazy images. Gallery inherits both lazy settings. Technology downloads as a section and requests its images eagerly once mounted. Each field follows the module override, the site value, then the default. Parents organize navigation and pass no settings to children.
+
+Use `images: auto` for the standard hero rule or `lazy` and `eager` for explicit native image hints. Use `modules: eager` for inline sections or `lazy` to defer a whole section. Choosing image hints alone needs no extra script.
+
+Custom views receive the effective image choice on `module.loading.images`. For example, a custom thumbnail can default to lazy loading.
+
+```astro
+---
+const { module: mod, images, data } = Astro.props
+const loading = mod.loading.images === 'auto' ? 'lazy' : mod.loading.images
+---
+{images[0] && <img src={images[0]} alt={data.alt ?? ''} loading={loading} />}
+```
