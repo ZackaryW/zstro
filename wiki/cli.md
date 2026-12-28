@@ -107,3 +107,7 @@ Change only the French value to `harbor: "{harbor}"`. This creates a cycle. The 
 ```
 
 Restore `harbor: Le port` under `fr` and rerun the check. Zstro reports the first error and keeps any earlier warnings in the report. Other error codes include `unresolved_translation`, `invalid_yaml`, `duplicate_item`, and `invalid_site`.
+
+## Install GitHub Actions
+
+Run `npx zstro gitops-install` in a site root to create `.github/workflows/zstro-ingest.yml` for review. The installer runs locally, preserves identical files and stops on conflicting files or symlinks. Follow the [repository setup](gitops.md) to configure access and dispatch a submission.
