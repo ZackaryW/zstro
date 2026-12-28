@@ -61,24 +61,30 @@ function trackSections(main: HTMLElement) {
 
   // Loading media, restoring history and focusing controls can scroll the
   // browser too. Only a reader gesture should replace a shared address.
-  let reading = false
+  let gesture: { hash: string, keyY?: number } | undefined
   function restore() {
-    reading = false
+    if (gesture?.hash !== location.hash) gesture = undefined
     highlight(fragmentTarget()?.closest<HTMLElement>('[data-zstro-module]') ?? visibleSection(readingLine()))
     refreshLanguages()
   }
-  function begin() { reading = true }
+  function begin(event: Event) {
+    gesture = { hash: location.hash, keyY: event.type === 'keydown' ? scrollY : undefined }
+  }
   window.addEventListener('wheel', begin, { passive: true })
   window.addEventListener('touchmove', begin, { passive: true })
   window.addEventListener('pointerdown', event => {
-    if (event.button === 1 || event.clientX >= document.documentElement.clientWidth) begin()
+    if (event.button === 1 || event.clientX >= document.documentElement.clientWidth) begin(event)
   })
   window.addEventListener('keydown', event => {
-    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) begin()
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) begin(event)
   })
-  window.addEventListener('scrollend', () => { reading = false })
+  // A jump's scrollend and hashchange can arrive after a new keydown.
+  // Keep the new gesture until it moves or another destination takes over.
+  window.addEventListener('scrollend', () => {
+    if (gesture?.keyY !== scrollY) gesture = undefined
+  })
   window.addEventListener('scroll', () => {
-    if (!reading) return
+    if (!gesture || gesture.hash !== location.hash || gesture.keyY === scrollY) return
     const line = readingLine()
     const target = fragmentTarget()
     if (target?.matches('[data-zstro-part="body"]')) {
@@ -89,6 +95,7 @@ function trackSections(main: HTMLElement) {
     highlight(section)
     if (target === section) return
     history.replaceState(history.state, '', '#' + section.id)
+    gesture.hash = location.hash
     // Replacing a history entry doesn't fire hashchange.
     refreshLanguages()
   })
