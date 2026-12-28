@@ -1,3 +1,4 @@
+import { destinationModule } from '../core/actions.js'
 import type { Item, SiteModule, SitePlan, Warnings } from '../core/index.js'
 
 function itemAnchor(moduleId: string, itemId: string) {
@@ -7,13 +8,9 @@ function itemAnchor(moduleId: string, itemId: string) {
 
 export function linkResolver(site: SitePlan, base: string) {
   return (moduleId: string, itemId?: string) => {
-    if (!Object.hasOwn(site.modules, moduleId)) throw Error(`Unknown module: ${moduleId}`)
-    const mod = site.modules[moduleId]
+    const mod = destinationModule(site, moduleId, itemId)
     const section = base + mod.navigation.section.slice(1)
     if (itemId === undefined) return section
-    if (mod.template === 'std/modal' || !mod.items.some(item => item.id === itemId)) {
-      throw Error(`Module "${moduleId}" has no body for item "${itemId}"`)
-    }
     return section.split('#')[0] + '#' + encodeURIComponent(itemAnchor(moduleId, itemId))
   }
 }

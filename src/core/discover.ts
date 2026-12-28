@@ -1,4 +1,5 @@
 import { extname, join } from 'node:path'
+import { destinationModule, namedAction } from './actions.js'
 import { at, invalid, SiteError } from './diagnostics.js'
 import { entries, type ReadData } from './files.js'
 import { dictionary, type Catalogs } from './locales.js'
@@ -166,5 +167,19 @@ export function discover(plan: SitePlan, read: ReadData, catalogs?: Catalogs, or
       seen.add(item.id)
       origin?.items.set(item.id, paths.get(item))
     }
+  }
+
+  // Targets may live in a later source. Keep the referring record's location.
+  function checkAction(mod: SiteModule, record: Item) {
+    if (record.data.href === undefined) return
+    const location = { file: paths.get(record), module: mod.id, item: record === mod ? undefined : record.id, field: 'href' }
+    at(location, () => {
+      const target = namedAction(record.data.href)
+      if (target) destinationModule(plan, target.module, target.item)
+    })
+  }
+  for (const mod of Object.values(plan.modules)) {
+    checkAction(mod, mod)
+    for (const item of mod.items) checkAction(mod, item)
   }
 }
