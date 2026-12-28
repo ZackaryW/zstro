@@ -6,9 +6,10 @@ test('the plant guide combines seasonal crops, nested care and three replaceable
   const { modules, sources } = loadSite('examples/gallery')
   assert.equal(sources.length, 2)
   assert.equal(modules.care.parent, 'plants')
-  const actions = modules.notes.items.slice(1).map(note => new URL(note.data.href, 'https://example.org/'))
-  assert.deepEqual(actions.map(url => url.pathname + url.hash),
-    [modules.plants.navigation.section, modules.care.navigation.section])
+  assert.deepEqual(modules.notes.items.slice(1).map(note => note.data.href), [
+    { module: 'plants' }, { module: 'care' },
+  ])
+  assert.deepEqual(modules.care.data.href, { module: 'notes' })
   assert.deepEqual(Object.keys(modules.plants.overrides).sort(), ['body', 'card', 'index'])
   assert.deepEqual(modules.plants.items.map(item => item.id),
     ['basil', 'chives', 'lettuce', 'peas', 'radish', 'tomato'])

@@ -3,6 +3,7 @@ import { once } from 'node:events'
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { test } from 'node:test'
+import { parse, stringify } from 'yaml'
 import { chrome, install, project, run, serve, startDev } from '../support.mjs'
 
 function installExample(t, name) {
@@ -128,6 +129,43 @@ test('the packed CLI serves and builds the kitchen garden', { timeout: 90_000 },
   } finally {
     await browser.close()
   }
+})
+
+test('garden actions follow Care to a different parent without editing the notes', async t => {
+  const { root, cli } = installExample(t, 'gallery')
+  const config = join(root, 'zstro.yaml')
+  const site = parse(readFileSync(config, 'utf8'))
+  site.modules.care.parent = 'introduction'
+  delete site.modules.plants.entry
+  writeFileSync(config, stringify(site))
+
+  const inspect = JSON.parse(run(root, process.execPath, [cli, 'inspect', '--json']))
+  const care = '/introduction/#care'
+  assert.equal(inspect.modules.care.navigation.section, care)
+  run(root, process.execPath, [cli, 'build'])
+  assert.ok(!existsSync(join(root, 'dist/introduction/plants/index.html')))
+
+  const server = await serve(join(root, 'dist'))
+  t.after(server.close)
+  const browser = await chrome()
+  t.after(() => browser.close())
+  const page = await browser.newPage({ javaScriptEnabled: false })
+  await page.goto(server.url)
+  await page.locator('#notes summary').nth(2).click()
+  const note = page.getByRole('link', { name: /Read the potting guide/ })
+  assert.equal(await note.evaluate(a => a.href), server.url + care)
+  await note.click()
+  assert.equal(page.url(), server.url + care)
+  assert.match(await page.innerText('#care'), /drainage/)
+  await page.getByRole('link', { name: /More questions at the bench/ }).click()
+  assert.equal(page.url(), server.url + '/#notes')
+
+  await page.locator('#notes summary').nth(1).click()
+  await page.getByRole('link', { name: /Compare crops/ }).click()
+  assert.equal(page.url(), server.url + '/introduction/#plants')
+  await page.click('a[href="#plants.tomato"]')
+  await page.click('[id="plants.tomato"] .profile a')
+  assert.equal(page.url(), server.url + care)
 })
 
 test('City walks links the carousel, translations, street map and tips', { timeout: 90_000 }, async t => {
