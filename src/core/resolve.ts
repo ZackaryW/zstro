@@ -37,7 +37,7 @@ function translator(catalogs: Catalogs, requested: string, options: LocaleOption
     return new SiteError({ code, message, key: chain.at(-1), chain })
   }
 
-  function expand(template: string, lang: string, chain: string[]): Phrase {
+  function expand(template: string, lang: string, chain: string[], onFallback?: (path: string[]) => void): Phrase {
     let missing: Phrase['missing']
     let text = ''
     let start = 0
@@ -58,10 +58,16 @@ function translator(catalogs: Catalogs, requested: string, options: LocaleOption
       const id = source + ':' + key
       if (active.has(id)) throw failure('translation cycle', path, 'translation_cycle')
       if (path.length > maxDepth) throw failure('translation depth limit at', path)
+      // JSON reports keep earlier fallbacks even if a later term in this field fails.
+      if (lang !== source) onFallback?.(path)
       let phrase = cache.get(id)
-      if (!phrase) {
+      if (phrase) {
+        if (onFallback && phrase.missing) {
+          for (const nested of phrase.missing.values()) onFallback([...path, ...nested])
+        }
+      } else {
         active.add(id)
-        phrase = expand(raw, source, path)
+        phrase = expand(raw, source, path, onFallback)
         active.delete(id)
         cache.set(id, phrase)
       }
@@ -90,9 +96,22 @@ function translator(catalogs: Catalogs, requested: string, options: LocaleOption
       }
       if (typeof value !== 'string' || !value.includes('{')) return value
       const location = [module, item, name].filter(Boolean).join(' / ') + ' in ' + file
+      const warning = (label: string) =>
+        `Missing ${requested} translation for ${label}. Showing ${fallback}. Field ${location}.`
+      let seen: Set<string> | undefined
+      const onFallback = report && ((chain: string[]) => {
+        const label = chain.join(' -> ')
+        if (seen?.has(label)) return
+        seen ??= new Set()
+        seen.add(label)
+        report({
+          code: 'missing_translation', message: warning(label), file, field: name, module, item,
+          locale: requested, fallback, key: chain.at(-1), chain,
+        })
+      })
       let phrase: Phrase
       try {
-        phrase = expand(value, requested, [])
+        phrase = expand(value, requested, [], onFallback)
       } catch (error) {
         if (!(error instanceof SiteError)) throw error
         throw new SiteError({
@@ -100,18 +119,11 @@ function translator(catalogs: Catalogs, requested: string, options: LocaleOption
           message: `${requested} ${location}: ${error.message}`,
         })
       }
-      if (!phrase.missing) return phrase.text
-      for (const [label, chain] of phrase.missing) {
-        const message = `Missing ${requested} translation for ${label}. Showing ${fallback}. Field ${location}.`
-        if (report) {
-          report({
-            code: 'missing_translation', message, file, field: name, module, item,
-            locale: requested, fallback, key: chain.at(-1), chain,
-          })
-        } else {
-          const warn = options.onWarning ?? console.warn
-          warn(message)
-        }
+      if (report || !phrase.missing) return phrase.text
+      for (const label of phrase.missing.keys()) {
+        const message = warning(label)
+        const warn = options.onWarning ?? console.warn
+        warn(message)
         if (options.debug) {
           const warnings = owner.warnings ??= Object.create(null)
           const messages = warnings[name] ??= []

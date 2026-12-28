@@ -1,6 +1,6 @@
 import { extname, join } from 'node:path'
 import { at, invalid, SiteError } from './diagnostics.js'
-import { entries, readData } from './files.js'
+import { entries, type ReadData } from './files.js'
 import { dictionary, type Catalogs } from './locales.js'
 import type { Item, SiteModule, SitePlan } from './index.js'
 
@@ -27,7 +27,7 @@ function overrides(mod: SiteModule, dir: string) {
 }
 
 function collection(dir: string, files: ReturnType<typeof entries>, module: string,
-  paths: Map<Item, string>, localized: boolean) {
+  paths: Map<Item, string>, localized: boolean, read: ReadData) {
   const items = new Map<string, Item>()
   function item(id: string) {
     if (!/^[\p{L}\p{N}_][\p{L}\p{N}\p{M} ._-]*$/u.test(id)) {
@@ -43,7 +43,7 @@ function collection(dir: string, files: ReturnType<typeof entries>, module: stri
     if (file.name.endsWith('.yaml')) {
       if (localized && file.name === 'locale.yaml') continue
       const record = item(stem)
-      record.data = at({ module, item: stem }, () => readData(path))
+      record.data = at({ module, item: stem }, () => read(path))
       paths.set(record, path)
     } else if (image.test(file.name)) item(stem).images.push(path)
   }
@@ -75,7 +75,7 @@ export type Origins = Map<string, {
   items: Map<string, string | undefined>
 }>
 
-export function discover(plan: SitePlan, catalogs?: Catalogs, origins?: Origins) {
+export function discover(plan: SitePlan, read: ReadData, catalogs?: Catalogs, origins?: Origins) {
   if (origins) {
     for (const id of Object.keys(plan.modules)) origins.set(id, { sources: [], items: new Map() })
   }
@@ -128,18 +128,18 @@ export function discover(plan: SitePlan, catalogs?: Catalogs, origins?: Origins)
           `${dir}: put locale.yaml in ${id}/ instead`)
         if (catalogs.modules.has(id)) throw invalid('Duplicate module dictionary.', location,
           `${id}: duplicate locale.yaml in ${dir}`)
-        catalogs.modules.set(id, dictionary(file, catalogs.config, id))
+        catalogs.modules.set(id, dictionary(file, catalogs.config, read, id))
         if (origin) origin.translations = file
       }
       if (files.some(file => file.name === 'data.yaml')) {
         const path = join(dir, 'data.yaml')
         if (paths.has(target)) throw invalid('Duplicate module data.', { file: path, module: id },
           `${id}: duplicate module data in ${dir}`)
-        target.data = at({ module: id, item: extension ? target.id : undefined }, () => readData(path))
+        target.data = at({ module: id, item: extension ? target.id : undefined }, () => read(path))
         paths.set(target, path)
       }
       if (bracket) {
-        mod.items.push(...collection(dir, files, id, paths, !!catalogs))
+        mod.items.push(...collection(dir, files, id, paths, !!catalogs, read))
       } else {
         for (const file of files) {
           if (file.isFile() && image.test(file.name)) target.images.push(join(dir, file.name))

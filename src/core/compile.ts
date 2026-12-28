@@ -17,7 +17,7 @@ function declaration(id: string, raw: unknown): SiteModule {
   }
   const location = { file: 'zstro.yaml', module: id, field: 'modules.' + id }
   const config = typeof raw === 'string' ? { template: raw } : at(location, () => mapping(raw, id))
-  at(location, () => checkKeys(config, ['template', 'parent'], id))
+  at(location, () => checkKeys(config, ['template', 'parent'], id, location.field + '.'))
   const { template, parent = null } = config
   if (typeof template !== 'string' || !templates.has(template)) {
     throw invalid('Unknown template.', { ...location, field: location.field + '.template' },
@@ -63,7 +63,8 @@ export function compile(
   root: string, options: LocaleOptions, report?: (warning: Diagnostic) => void, origins?: Origins,
 ) {
   const dir = resolve(root)
-  const config = readData(join(dir, 'zstro.yaml'))
+  const read = (path: string) => readData(path, !!report)
+  const config = read(join(dir, 'zstro.yaml'))
   const file = 'zstro.yaml'
   at({ file }, () => checkKeys(config, ['version', 'title', 'lang', 'localization', 'sources', 'modules'], file))
   const { title = 'Zstro', lang = 'en' } = config
@@ -76,12 +77,12 @@ export function compile(
   if (!declarations.length) throw invalid('zstro.yaml requires at least one module', { file, field: 'modules' })
   const modules = Object.fromEntries(declarations.map(([id, raw]) => [id, declaration(id, raw)]))
   const plan: SitePlan = { title, lang, sources, modules, roots: connect(modules), styles: [] }
-  const catalogs = readCatalogs(dir, config)
+  const catalogs = readCatalogs(dir, config, read)
   if (catalogs) {
     plan.localization = catalogs.config
     plan.lang = catalogs.config.default
   }
-  discover(plan, catalogs, origins)
+  discover(plan, read, catalogs, origins)
   if (!catalogs) return { plan, plans: { [lang]: plan } }
   const plans = Object.fromEntries(Object.keys(catalogs.config.locales).map(tag =>
     [tag, localize(dir, plan, catalogs, tag, options, report)]))

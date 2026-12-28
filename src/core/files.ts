@@ -3,10 +3,10 @@ import { join, win32 } from 'node:path'
 import { parse } from 'yaml'
 import { at, invalid, SiteError } from './diagnostics.js'
 
-export function checkKeys(obj: Record<string, unknown>, allowed: string[], context: string) {
+export function checkKeys(obj: Record<string, unknown>, allowed: string[], context: string, prefix = '') {
   for (const key of Object.keys(obj)) {
     if (!allowed.includes(key)) {
-      throw invalid('Unknown field.', /^[\w.-]+$/.test(key) ? { field: key } : {}, `${context}: unknown field ${key}`)
+      throw invalid('Unknown field.', /^[\w.-]+$/.test(key) ? { field: prefix + key } : {}, `${context}: unknown field ${key}`)
     }
   }
 }
@@ -18,7 +18,9 @@ export function mapping(value: unknown, context: string): Record<string, unknown
   return value as Record<string, unknown>
 }
 
-export function readData(path: string): Record<string, unknown> {
+export type ReadData = (path: string) => Record<string, unknown>
+
+export function readData(path: string, json: boolean): Record<string, unknown> {
   let source: string
   try {
     if (!lstatSync(path).isFile()) throw new Error(`Expected a regular file at ${path}`)
@@ -28,7 +30,8 @@ export function readData(path: string): Record<string, unknown> {
   }
   let value: unknown
   try {
-    value = parse(source, { maxAliasCount: 0 })
+    // YAML warnings can print excerpts. 'error' still rejects malformed and multi-document inputs.
+    value = parse(source, { maxAliasCount: 0, logLevel: json ? 'error' : 'warn' })
   } catch (cause) {
     throw new SiteError({ code: 'invalid_yaml', file: path, message: 'Invalid YAML syntax or duplicate key.' },
       `${path}: ${cause}`)
