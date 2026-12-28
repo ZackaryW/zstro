@@ -1,0 +1,221 @@
+# Zstro guide
+
+[Run a demo](README.md#try-it) · [Build a site](#build-a-static-site) · [Organize content](#declare-the-site) · [Use Astro](#use-inside-astro) · [Translate a site](#publish-in-more-than-one-language) · [Debug translations](#inspect-missing-translations)
+
+## Build a static site
+
+From the repository root, use Node.js 24 or newer and run `npm ci` once. Build the package, check the garden’s configuration, then generate its pages.
+
+```sh
+npm run build
+node dist/cli.js check examples/gallery
+node dist/cli.js build examples/gallery
+```
+
+The static site lands in `examples/gallery/dist/`. Replace `examples/gallery` with `examples/walks` to build the multilingual example.
+
+### Start your own site
+
+1. Copy `zstro.yaml`, `src/`, and `season/` from [Kitchen garden](examples/gallery) into an empty directory. Change the homepage title in `src/introduction/data.yaml`.
+2. Run `npm pack` in the Zstro checkout. In your new site directory, install the resulting package with `npm install /path/to/zstro-0.1.0.tgz`, using the path to the tarball you just built.
+3. Run `npx zstro dev` in your site directory. Open the URL in the terminal and check your new title.
+
+| Command | What it does |
+| --- | --- |
+| `npx zstro check` | Validate the site and its translations. |
+| `npx zstro dev` | Start a local preview. Add `--port 4322` to choose a port. |
+| `npx zstro build` | Write the static site to `dist/`. |
+
+Each command accepts an optional site directory, for example `npx zstro check ./my-site`.
+
+## Explore the demos
+
+Run `npm run demo` for the garden or `npm run demo -- walks` for City walks. Pass options after the name, as in `npm run demo -- walks --port 4322`.
+
+**Kitchen garden** · Open **Plant guide**, filter six crops by light and choose **Cherry tomato**. Compare the flower and fruit in its album, then open the care guide at `/plants/care/`. Back on the homepage, open any of the three questions at the potting bench.
+
+- The [site declaration](examples/gallery/zstro.yaml) combines two sources. The [seasonal crops](examples/gallery/season) join the [main collection](examples/gallery/src/%5Bplants%5D). Try changing `sources` to `[src]` in a copy. The guide drops from six crops to four. The filters and counts come from the remaining items.
+- [Plant views](examples/gallery/src/mod_plants) customize the index, card and body independently. [Scoped styles](examples/gallery/src/styling_plants) belong to the guide. Remove those two folders in a copy to try the standard gallery with the same records.
+
+**City walks** · Open **Visit the waterfront** and scroll through four stops in the fictional town of Bellavista. Select **The harbor**, switch to French and check that `#gallery.harbor` stays in the address. Follow the route map to another stop and open the travel tips on the homepage.
+
+- [Shared translations](examples/walks/locale.yaml) and the [gallery dictionary](examples/walks/src/%5Bgallery%5D/locale.yaml) reuse a sentence with different destinations.
+- The [map view](examples/walks/src/mod_map) draws a route through the coordinates in [map data](examples/walks/src/map/data.yaml). Open `/pt-br/gallery/map/` and select a pin to visit its stop. Try editing `market.time` under `pt-BR` in the shared dictionary. The map and carousel both use that value.
+
+## Declare the site
+
+The garden declares its page structure in `zstro.yaml`. Zstro discovers content in both listed folders. The same declaration works with just YAML and images.
+
+```yaml
+version: 1
+title: The kitchen garden
+lang: en
+sources: [src, season]
+modules:
+  introduction: std/hero
+  plants: { template: std/gallery, parent: introduction }
+  care: { template: std/article, parent: plants }
+  notes: std/modal
+  contact: std/contact
+```
+
+A module with a missing or null parent is a section on the homepage. Declaration order controls the sequence of sections and child links. The introduction links to `/plants/`. Its care guide lives at `/plants/care/`. Module names are independent of templates.
+
+| Inside a source folder | Effect |
+| --- | --- |
+| `introduction/data.yaml` | Set fields such as `title`, `eyebrow`, `description` and `body`. Place images alongside. |
+| `[plants]/data.yaml` | Title and description for the collection. |
+| `[plants]/lettuce.yaml`, `[plants]/lettuce.svg` | One item with a cover. The card links to `#plants.lettuce`. |
+| `[plants]/tomato/` inside `season` | Add an album to the tomato record. The matching cover comes first, followed by the images in filename order. |
+| `notes_1/data.yaml`, `notes_2/data.yaml` | Explicit numbered items within notes, ordered numerically. |
+| `mod_plants/index.astro`, `card.astro`, `body.astro` | The index filters crops by sunlight, the card previews each crop and the body shows planting advice. Remove one file to restore its standard view. |
+| `styling_global/*.css` | Site-wide rules. |
+| `styling_plants/*.css` | Rules scoped to the plants section. Use `:scope` for the section itself. |
+| `plants_mobile/` | Reserved placeholder. Its contents have no effect in this release. |
+
+### Customize a template
+
+Use `std/hero`, `std/article` or `std/contact` for scrolling sections. Use `std/gallery` or `std/carousel` for collections. A collection renders an index of cards and the corresponding bodies. A `std/modal` card opens a dialog and falls back to a native disclosure without JavaScript. Contact fields include `email` and `phone`.
+
+To change just the plant cards, edit [`mod_plants/card.astro`](examples/gallery/src/mod_plants/card.astro). Remove that file to use the built-in card while keeping the custom filter and planting advice.
+
+A local `index.astro`, `card.astro` or `body.astro` in `mod_<id>/` overrides the matching part. The index receives `items` and renders the cards through `<slot />`. Views receive `module`, `data`, `images` and, for items, `item`. Linked items also receive `href`. Use `template: local` to supply your own `card.astro`.
+
+## Use inside Astro
+
+```js
+// astro.config.mjs
+import { defineConfig } from 'astro/config'
+import { zstro } from 'zstro'
+
+export default defineConfig({ integrations: [zstro()] })
+```
+
+For a host that already owns routing, use `zstro({ routes: false })`. Import `{ plan, templates }` from `virtual:zstro` in Astro frontmatter. Use `plan.roots` and each module’s `children` to compose the layout. Render `templates[id].card` with the props your view expects. For scripts outside Astro, `loadSite(root)` from `zstro/core` returns the same validated structure with filesystem paths.
+
+## Publish in more than one language
+
+Start with [City walks](examples/walks). Keep a single module tree for all languages. In `zstro.yaml`, list the languages in display order and choose a default.
+
+```yaml
+version: 1
+title: "{siteTitle}"
+sources: [src]
+localization:
+  default: en
+  locales:
+    en: { label: English, shortLabel: EN }
+    fr: { label: Français, shortLabel: FR }
+    pt-BR: { label: Português (Brasil), shortLabel: PT }
+modules:
+  welcome: std/hero
+  gallery: { template: std/carousel, parent: welcome }
+  map: { template: local, parent: gallery }
+  tips: std/modal
+```
+
+Put a shared `locale.yaml` beside `zstro.yaml`. Each language contains a flat mapping of keys to strings. An optional `src/[gallery]/locale.yaml` can override wording for every item in that collection. A regular module can use `src/welcome/locale.yaml`. For numbered records like `notes_1` and `notes_2`, put the dictionary in `notes/locale.yaml`. Use one dictionary per module across all sources.
+
+Before enabling localization, rename any collection item called `locale.yaml` and its matching media. The name is reserved for the dictionary when localization is enabled. Existing sites can keep `lang` on its own. If both settings are present, `lang` must agree with the default.
+
+```sh
+npm run build
+node dist/cli.js check examples/walks
+```
+
+### Reuse a phrase in two modules
+
+A phrase can refer to another key. This excerpt from the shared `locale.yaml` shows two languages.
+
+```yaml
+en:
+  siteTitle: City walks
+  venue: the museum
+  heading: "Visit {venue}"
+  harbor: The harbor
+  ui.languageMenu: Choose language
+fr:
+  siteTitle: Balades en ville
+  venue: le musée
+  heading: "Visiter {venue}"
+  harbor: Le port
+  ui.languageMenu: Choisir la langue
+```
+
+Use `title: "{heading}"` in both modules’ `data.yaml` files and `title: "{harbor}"` in `src/[gallery]/harbor.yaml`. The gallery overrides the venue in `src/[gallery]/locale.yaml`. These are the relevant entries.
+
+```yaml
+en: { venue: the waterfront }
+fr: { venue: les quais }
+```
+
+| Language | Welcome | Gallery | Gallery item |
+| --- | --- | --- | --- |
+| English | Visit the museum | Visit the waterfront | The harbor |
+| French | Visiter le musée | Visiter les quais | Le port |
+
+References work inside lists and mappings too. Use letters, digits, underscores, hyphens and dots in keys. Dots are literal. Write `{{heading}}` to display `{heading}`. Messages are plain text.
+
+Each reference checks the module, then the shared dictionary in the requested language. The same order applies in the default language if both miss. Child modules have their own scope. The site title and framework controls use only the shared file.
+
+Remove French `harbor` from the sample and run `node dist/cli.js check examples/walks`. The check succeeds and reports where French will display “The harbor”. A missing term inside a French phrase replaces just that term. If a whole phrase falls back to English, its terms resolve in English too. Remove the English key as well and the command fails. Cycles also fail. Keep references within 64 levels and expanded fields within one million characters. Restore both keys before continuing.
+
+### Publish localized pages
+
+Publishing a second language adds a lowercase prefix to every page, including the default language. With Astro’s `base: '/guide/'`, the English and French galleries are at `/guide/en/gallery/` and `/guide/fr/gallery/`. Both use the same `#gallery.harbor` anchor. A regional tag such as `pt-BR` gives you `/guide/pt-br/` with `lang="pt-BR"`.
+
+The entry page at `/guide/` links to each homepage. With JavaScript it keeps the query and fragment and chooses an exact browser language, then a matching base language, then the configured default. Direct localized links always win. A single language keeps the original unprefixed paths. When adding languages, redirect old child URLs to their prefixed equivalents or keep those URLs with your own Astro routes.
+
+### Choose a language in a host page
+
+With `zstro({ routes: false })`, Zstro supplies the plans and views. Your host owns the URLs, layout and language selection. For example, render the French welcome card at `/visite/` by saving this page as `src/pages/visite.astro`.
+
+```astro
+---
+import { plans, templates } from 'virtual:zstro'
+const site = plans.fr
+const welcome = site.modules.welcome
+const Card = templates.welcome.card
+---
+<html lang={site.lang}>
+  <head><title>{site.title}</title></head>
+  <body><Card module={welcome} data={welcome.data} images={welcome.images} /></body>
+</html>
+```
+
+The existing `plan` export still selects the default language. Use canonical tags such as `plans['pt-BR']` to access other languages. Each plan uses the same templates and image URLs. Outside Astro, import `loadSitePlans` from `zstro/core` and call `const { plan, plans } = loadSitePlans(root)` to get the same languages with local media paths.
+
+### Switch languages
+
+With two or more languages, automatic pages keep the site title, section links and current language in a fixed header. The selector shows the active `shortLabel` (or `label` when omitted). Open it to see the full labels in declaration order. Escape closes the list and returns focus to the control.
+
+Supply `ui.languageMenu` in the shared `locale.yaml` for the selector's accessible name. Supply `ui.close` there for the close button on any `std/modal` dialog. For example, use `"Choisir la langue"` and `"Fermer"` in French.
+
+From `/en/gallery/?view=grid#gallery.harbor`, choose **Français** to open `/fr/gallery/?view=grid#gallery.harbor`. The links work without JavaScript and lead to the same page in the chosen language. JavaScript carries over the query and matching section or item fragment. On small screens without scripts, the section links scroll horizontally within the bar.
+
+With `routes: false`, you can omit `ui.languageMenu` if the host supplies its own navigation. To use the built-in selector, include that key and place the component wherever you want it. Pass the active plan and your own page URLs keyed by language tag. This French page offers an English version at `/walks/` without adding a site header.
+
+```astro
+---
+import { plans } from 'virtual:zstro'
+import LanguageSelector from 'zstro/LanguageSelector.astro'
+
+const urls = { en: '/walks/', fr: '/balades/' }
+---
+<LanguageSelector plan={plans.fr} urls={urls} />
+```
+
+### Inspect missing translations
+
+In this checkout, remove the French `harbor` entry from `examples/walks/locale.yaml` and run `npm run demo -- walks`. On `/fr/gallery/` the card displays **The harbor** in red. Hover over, focus or tap the warning symbol to see which translation is missing (`fr`), which language supplied it (`en`) and where it was used (`title` in `src/[gallery]/harbor.yaml`). Escape dismisses the explanation and keeps focus on the warning. Restore the translation and the warning disappears on reload.
+
+The warning also shows the chain of keys for a missing term inside a phrase. For an image description or accessible label, look beside the image or control. A custom view gets a warning at the edge of the affected part.
+
+For a static preview, run `node dist/cli.js build examples/walks --debug`. Installed projects can use `npx zstro build --debug` or `zstro({ debug: true })`. With `routes: false`, hosts can read `warnings` on the plan, module or item in development and debug builds. Each affected field maps to a list of messages.
+
+Before publishing, rebuild without `--debug` or remove the integration’s `debug` option. For the sample, run `node dist/cli.js build examples/walks`. The normal build still reports missing translations and displays fallback text. It omits warning controls, diagnostic scripts, styles and source paths.
+
+## Verify
+
+- `npm test` builds the package and checks discovery, validation, translation and route helpers.
+- `npm run test:integration` installs the tarball into temporary projects and runs local Chrome. It covers the garden, localized pages, language switching, debug warnings and host-controlled routes. The fixtures are self-contained.
