@@ -226,6 +226,8 @@ Run `npx zstro check --json` after editing. If you remove the tomato record and 
 
 Use a string for a literal URL such as `https://example.org/`. `check` validates named destinations only. Verify literal URLs separately in the built site. Zstro reserves the mapping form of a record’s top-level `href` for actions. Keep unrelated fields under a separate key such as `metadata`.
 
+On automatic pages, Zstro includes the deployment base and current language. For a gallery under Welcome, `href: { module: gallery, item: "港 2" }` on a French page under `/tour/` becomes `/tour/fr/welcome/#gallery.%E6%B8%AF~2`. Supply the original ID and let Zstro encode it. The action is an ordinary link that works without JavaScript.
+
 ### Scroll between sections
 
 In City walks, compare three ways to open the itinerary.
@@ -357,6 +359,25 @@ Remove French `harbor` from the sample and run `node dist/cli.js check examples/
 Publishing a second language adds a lowercase prefix to every page, including the default language. With Astro’s `base: '/guide/'`, the English and French galleries are at `/guide/en/welcome/` and `/guide/fr/welcome/`. Both use the same `#gallery.harbor` anchor. A regional tag such as `pt-BR` gives you `/guide/pt-br/` with `lang="pt-BR"`.
 
 The entry page at `/guide/` links to each homepage. With JavaScript it keeps the query and fragment and chooses an exact browser language, then a matching base language, then the configured default. Direct localized links always win. A single language keeps the original unprefixed paths. When adding languages, redirect old child URLs to their prefixed equivalents or keep those URLs with your own Astro routes.
+
+### Resolve an action in a host page
+
+With `zstro({ routes: false })`, pass `hrefFor` to a standard card or body that renders a named action. Suppose `welcome` uses `std/hero` with the potting guide action above, and your Astro site publishes `care` at `/handbook/pots/`. In `src/pages/index.astro`, give the card that destination.
+
+```astro
+---
+import { plan, templates } from 'virtual:zstro'
+const welcome = plan.modules.welcome
+const Card = templates.welcome.card
+function hrefFor(moduleId: string) {
+  if (moduleId === 'care') return '/handbook/pots/'
+  throw new Error('Unknown destination ' + moduleId)
+}
+---
+<Card module={welcome} data={welcome.data} images={welcome.images} hrefFor={hrefFor} />
+```
+
+The host supplies the page at `/handbook/pots/`. When an action names an item, `hrefFor` receives its ID as the second argument. Omitting the resolver for a named action in a standard body fails the build. Literal links work without a resolver.
 
 ### Choose a language in a host page
 
