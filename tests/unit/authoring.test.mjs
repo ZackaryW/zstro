@@ -156,8 +156,8 @@ test('inspection reports the localized module tree and real override paths witho
     parent: 'welcome', children: ['map'], template: 'std/carousel', sources: ['src/[gallery]'],
     file: 'src/[gallery]/data.yaml', translations: 'src/[gallery]/locale.yaml',
     overrides: { index: 'src/mod_gallery/index.astro' },
-    items: ['harbor', 'market', 'observatory', 'tram'].map(id => ({
-      id, file: 'src/[gallery]/' + id + '.yaml', images: ['src/[gallery]/' + id + '.svg'],
+    items: ['harbor', 'market', 'observatory', 'tram'].map((id, index) => ({
+      id, order: (index + 1) * 10, file: 'src/[gallery]/' + id + '.yaml', images: ['src/[gallery]/' + id + '.svg'],
     })),
   })
   assert.equal(modules.welcome.parent, null)

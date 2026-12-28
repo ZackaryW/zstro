@@ -28,6 +28,7 @@ test('every language of City walks has a full itinerary, directions and translat
     assert.deepEqual(modules.welcome.children, ['overview', 'gallery', 'directions'])
     assert.equal(modules.gallery.template, 'std/carousel')
     assert.deepEqual(modules.gallery.items.map(item => item.id), ['harbor', 'market', 'observatory', 'tram'])
+    assert.deepEqual(modules.gallery.items.map(item => item.data.order), [10, 20, 30, 40])
     for (const item of modules.gallery.items) {
       assert.ok(item.images.length && item.data.alt && item.data.body)
     }
