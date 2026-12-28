@@ -78,6 +78,29 @@ For a failure example, change only the French value to `harbor: "{harbor}"`. Thi
 
 Fix the first error and rerun the check. Earlier warnings stay in the report. Other error codes include `unresolved_translation`, `invalid_yaml`, `duplicate_item`, and `invalid_site`.
 
+## Inspect a site before editing
+
+Run `npx zstro inspect --json` in an installed project. In this checkout, run `node dist/cli.js inspect examples/walks --json`. Inspection validates the site without rendering it. An invalid site returns the same diagnostics as a JSON check and no partial inventory.
+
+On success, look at `roots` for homepage order and `modules` for editable files. City walks lists `en`, `fr`, and `pt-BR` in `languages`, with `en` as `defaultLanguage`. The shared dictionary is `locale.yaml`. This excerpt from `modules.gallery` shows the first item.
+
+```json
+{
+  "template": "std/carousel",
+  "parent": "welcome",
+  "children": ["map"],
+  "sources": ["src/[gallery]"],
+  "file": "src/[gallery]/data.yaml",
+  "translations": "src/[gallery]/locale.yaml",
+  "overrides": { "index": "src/mod_gallery/index.astro" },
+  "items": [
+    { "id": "harbor", "file": "src/[gallery]/harbor.yaml", "images": ["src/[gallery]/harbor.svg"] }
+  ]
+}
+```
+
+Try `node dist/cli.js inspect examples/gallery --json` to see how multiple sources work. The plant guide draws from `src/[plants]` and `season/[plants]`. The tomato record lives in `season/[plants]/tomato.yaml`. Follow each item's `file` and ordered `images` paths. An image-only item has a null `file`. A null `translations` means that scope has no dictionary.
+
 ## Explore the demos
 
 Run `npm run demo` for the garden or `npm run demo -- walks` for City walks. Pass options after the name, as in `npm run demo -- walks --port 4322`.
