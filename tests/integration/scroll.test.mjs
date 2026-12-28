@@ -120,6 +120,7 @@ test('localized navigation preserves deep links and tracks the section being rea
     // the anchor jump just after Home, before the first keyboard scroll.
     await page.evaluate(() => {
       window.addEventListener('keydown', () => {
+        document.dispatchEvent(new Event('scroll', { bubbles: true }))
         document.dispatchEvent(new Event('scrollend', { bubbles: true }))
         window.dispatchEvent(new HashChangeEvent('hashchange', { newURL: location.href }))
       }, { once: true })
