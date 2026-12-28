@@ -20,7 +20,7 @@ Inspecting a site reads filenames without executing components. Build and exerci
 
 ## Render a record as a section
 
-Check `pages` in the inspection report. In Waterfront walks, home features `stops[harbor]`, tour expands `stops[]` and guide uses the whole `stops` gallery. On automatic pages with explicit lists, read `Astro.props.placement` to identify the page, source selector, module and selected item. A whole module has `placement.item === null`. A tree-based site omits `placement`.
+Check `pages` in the inspection report. In the default Waterfront walks build, home features `stops[harbor]@default`, tour expands `stops[]@default` and guide uses the whole `stops` gallery. On automatic pages with explicit lists, read `Astro.props.placement` to identify the page, source selector, module and selected item. A whole module has `placement.item === null`. A tree-based site omits `placement`.
 
 For a selected record the card receives its data, images and warnings on `module`. Its module ID stays `stops`, `module.items` is empty and `Astro.props.item` is undefined. Use `itemsFor('stops')` for the full inventory. Keep the outer section’s `placement.anchor` unique. Derive control IDs from `Astro.props.id`, for example `id + '-details'`. The source `placement.index` is shared by every record from the same expansion.
 

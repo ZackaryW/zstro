@@ -11,9 +11,12 @@ The [Waterfront walks example](https://github.com/ZackaryWang/zstro/tree/main/ex
 ```yaml
 version: 1
 sources: [src]
+variants:
+  default: {}
+  short: {}
 pages:
-  home: [welcome, "stops[harbor]", contact]
-  tour: ["stops[]", contact]
+  home: [welcome, "stops[harbor]@default", "stops[market]@short", contact@default]
+  tour: ["stops[]@default", "stops[harbor]@short", contact]
   guide: [stops]
 modules:
   welcome: { template: std/hero, links: [stops] }
@@ -21,15 +24,17 @@ modules:
   contact: std/contact
 ```
 
-- `home` is required and maps to `/`. It features `stops[harbor]` as one complete section at `/#stops.harbor`. Use the exact record ID from inspection.
-- `stops[]` places one section per record on `/tour/` in collection order. An empty expansion contributes no sections.
+Use a single trailing `@name` to include a selector only in that build. Shared entries have no suffix. Use the exact ID from `variants`. Zstro checks every build, so links from shared sources must resolve in each one.
+
+- `home` is required and maps to `/`. By default it features `stops[harbor]@default` as one complete section at `/#stops.harbor`. Use the exact record ID from inspection.
+- `stops[]@default` places one section per record on `/tour/` in collection order. An empty expansion contributes no sections.
 - `stops` on `/guide/` renders the gallery once, with linked details. Keep the gallery and its individual sections on separate pages to avoid duplicate anchors.
 
-Read `pages.tour.sections` in `npx zstro inspect --json`. Each stop points back to selector `stops[]` at index 0. Match the section's `item` to `modules.stops.items[].id`. In a selected record's view, derive control IDs from `placement.anchor` and read the full collection with `itemsFor('stops')`.
+Read `pages.tour.sections` in `npx zstro inspect --json`. Each stop points back to selector `stops[]@default` at index 0. Compare `npx zstro inspect --json --variant short`. Market is featured at home, and Harbor at index 1 is the only tour stop. Match the section's `item` to `modules.stops.items[].id`. In a selected record's view, derive control IDs from `placement.anchor` and read the full collection with `itemsFor('stops')`.
 
-In a copy, add `src/[stops]/bridge.yaml` with `order: 20`, `title: Bridge` and alt text for a matching `bridge.svg`. Leave the page lists alone. Reinspect, run `npx zstro check --json` and build. Check Harbor, Bridge, Market in that order at `/tour/` and `/guide/#stops`. Open `/tour/#stops.bridge` and `/guide/#stops.bridge` and verify both images. Home should still feature only Harbor.
+In a copy, add `src/[stops]/bridge.yaml` with `order: 20`, `title: Bridge` and alt text for a matching `bridge.svg`. Leave the page lists alone. Reinspect, run `npx zstro check --json` and build. Check Harbor, Bridge, Market in that order at `/tour/` and `/guide/#stops`. Open `/tour/#stops.bridge` and `/guide/#stops.bridge` and verify both images. The default homepage still features Harbor. Build short too and check that Bridge appears in the gallery and stays off the short tour.
 
-Harbor has three addresses. Follow `src/welcome/data.yaml` and qualify the action as `href: { page: tour, module: stops, item: harbor }` or use `hrefFor('stops', 'harbor', 'tour')` in a view. Confirm it opens `/tour/#stops.harbor`. If validation reports ambiguous targets, use the intended candidate page. Reserve `links` for unique whole sections such as `/guide/#stops`. For [host-controlled routes](https://github.com/ZackaryWang/zstro/blob/main/wiki/astro.md#render-a-tour-at-a-custom-url), check the host's resolver and build.
+In the default build, Harbor has three addresses. Follow `src/welcome/data.yaml` and qualify the action as `href: { page: tour, module: stops, item: harbor }` or use `hrefFor('stops', 'harbor', 'tour')` in a view. Confirm it opens `/tour/#stops.harbor`. If validation reports ambiguous targets, use the intended candidate page. Reserve `links` for unique whole sections such as `/guide/#stops`. For [host-controlled routes](https://github.com/ZackaryWang/zstro/blob/main/wiki/astro.md#render-a-tour-at-a-custom-url), check the host's resolver and build.
 
 ## Link sections in a module tree
 

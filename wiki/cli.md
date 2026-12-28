@@ -15,6 +15,32 @@ Use `npx zstro` in an [installed site](getting-started.md#start-your-own-site). 
 
 Omit the directory to use the current folder. `inspect` and `check` are read-only. They validate the inputs without executing custom views. Build the site to exercise those views.
 
+## Build two variants
+
+For a site with `variants`, add `--variant <id>` to `inspect`, `check`, `dev` or `build`. Omitting the flag selects the required `default` entry. Names are case-sensitive, start with an ASCII letter and can include letters, digits, underscores and hyphens. Two names cannot differ only in case. Sites without variants use the original commands and reject explicit selection.
+
+In [Waterfront walks](../examples/pages/zstro.yaml), `contact@default` includes a whole section only on the default homepage. On the tour, `stops[]@default` expands the collection for the full walk and `stops[harbor]@short` selects one stop for the short walk. Unqualified entries appear in both. Each build keeps the same paths.
+
+From a clean checkout after `npm ci` and `npm run build`, run these commands. Stop each preview with Ctrl+C before continuing. The copy commands use Node and assume fresh destination directories.
+
+```sh
+node dist/cli.js dev examples/pages
+node dist/cli.js inspect examples/pages --json
+node dist/cli.js check examples/pages --json
+node dist/cli.js build examples/pages
+node -e "require('node:fs').cpSync('examples/pages/dist', '.work/full', {recursive:true})"
+
+node dist/cli.js dev examples/pages --variant short
+node dist/cli.js inspect examples/pages --json --variant short
+node dist/cli.js check examples/pages --json --variant short
+node dist/cli.js build examples/pages --variant short
+node -e "require('node:fs').cpSync('examples/pages/dist', '.work/short', {recursive:true})"
+```
+
+Each standalone build replaces the previous `dist/`. Keep the saved sites separate. In Chrome, open **Start at the harbor**. The full tour includes Market. The short tour goes directly from Harbor to Contact. Both galleries list both stops. Excluding a placement leaves the record available to views and can leave its assets public. For custom URLs and output directories, [let the Astro host own the routes](astro.md#render-a-tour-at-a-custom-url).
+
+Inspection adds `variant` and the ordered list `variants`. The inventory includes every record. Page sections reflect the selected build. Checking validates every declared build, so a broken link in short can block default. Read the diagnostic's `variant`, `file` and `field` when present.
+
 ## Ingest a collection item
 
 From the site root, `npx zstro ingest payload.json` accepts one JSON file. The [site policy](publishing.md) selects the destination and permitted fields. A successful command prints `files` as a JSON array of changed paths relative to the site root. An identical replay returns an empty list. A failed submission exits unsuccessfully without installing a partial item.
@@ -68,7 +94,7 @@ Read `pages.tour.path` and `pages.tour.sections` for the published order. In the
 
 ```json
 {
-  "page": "tour", "index": 0, "selector": "stops[]", "module": "stops",
+  "page": "tour", "index": 0, "selector": "stops[]@default", "module": "stops",
   "item": "market", "anchor": "stops.market", "location": "/tour/#stops.market"
 }
 ```
@@ -93,7 +119,7 @@ A complete site exits 0.
 
 ### Invalid page selectors
 
-In a copy of Waterfront walks, change `stops[harbor]` on home to `stops[harbr]`. Both JSON commands report `invalid_site` in `zstro.yaml` at `pages.home.1`. Restore the spelling and rerun the check. If two entries share an anchor, the error identifies both positions. For an ambiguous action, [choose its destination page](navigation.md#choose-a-destination-page).
+In a copy of Waterfront walks, change `stops[harbor]@default` on home to `stops[harbr]@default`. Both JSON commands report `invalid_site` in `zstro.yaml` at `pages.home.1`. Restore the spelling and rerun the check. If two entries share an anchor, the error identifies both positions. For an ambiguous action, [choose its destination page](navigation.md#choose-a-destination-page).
 
 ### Missing translation
 

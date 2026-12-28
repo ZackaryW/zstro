@@ -31,27 +31,39 @@ A module with a missing or null parent is a section on the homepage. Declaration
 version: 1
 title: Waterfront walks
 sources: [src]
+
+variants:
+  default: {}
+  short: {}
+
 pages:
   home:
     - welcome
-    - stops[harbor]
-    - contact
+    - stops[harbor]@default
+    - stops[market]@short
+    - contact@default
   tour:
-    - stops[]
+    - stops[]@default
+    - stops[harbor]@short
     - contact
   guide:
     - stops
+
 modules:
   welcome: { template: std/hero, links: [stops] }
   stops: std/gallery
   contact: std/contact
 ```
 
-| Selector | Result |
-| --- | --- |
-| `stops[harbor]` | One complete section at `/#stops.harbor`. The text and cover come from `harbor.yaml` and `harbor.svg`. |
-| `stops[]` | One section per stop in [collection order](#order-a-collection), starting at `/tour/#stops.harbor`. An empty collection adds no sections. |
-| `stops` | One gallery at `/guide/#stops`. Its cards link to details such as `/guide/#stops.harbor`. |
+If you declare `variants`, include `default`. Zstro selects it when you omit the build choice. Append one exact `@name` to a selector to include it only in that build. Entries without a suffix appear in every build.
+
+| Page | `default` | `short` |
+| --- | --- | --- |
+| `/` | Welcome, Harbor, Contact | Welcome, Market |
+| `/tour/` | Harbor, Market, Contact | Harbor, Contact |
+| `/guide/` | Full gallery | Full gallery |
+
+`stops[harbor]` selects one complete section. `stops[]` expands to one section per stop in [collection order](#order-a-collection). The bare `stops` renders one gallery with links to details such as `/guide/#stops.harbor`. A page stays available even if every entry is excluded or expands to zero sections.
 
 Declare `home` for `/`. Each other page ID gives a path such as `/tour/`. Start IDs with an ASCII letter and use letters, digits, underscores or hyphens. Avoid names that differ only in case. List sections in reading order. In a YAML flow list, quote bracketed selectors as in `tour: ["stops[]", contact]`. Select records by their exact ID, including any spaces.
 
@@ -76,7 +88,7 @@ For a quick test, use this illustration for `bridge.svg`.
 </svg>
 ```
 
-Leave `zstro.yaml` unchanged. [Inspect and build](cli.md#inspect-explicit-pages) the copy. Harbor (10), Bridge (20) and Market (30) should appear in that order on the tour and in the gallery. Open `/tour/#stops.bridge` and follow the second gallery card to `/guide/#stops.bridge`. Check the illustration in both places. Home still features only Harbor. Its [welcome action](navigation.md#choose-a-destination-page) opens Harbor on the tour.
+Leave `zstro.yaml` unchanged. [Inspect and build](cli.md) each variant of the copy. In `default`, verify Harbor (10), Bridge (20) and Market (30) on the tour. Open `/tour/#stops.bridge` and check the illustration. The `short` tour still has only Harbor before Contact. Both galleries gain Bridge as the second card at `/guide/#stops.bridge`. The homepages keep their original featured stops.
 
 ## Organize content
 

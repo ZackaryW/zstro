@@ -39,16 +39,22 @@ For [Waterfront walks](examples/pages), run `npm run demo -- pages`. **Start at 
 
 ## Feature a stop on more than one page
 
-These lists come from the [Waterfront walks declaration](examples/pages/zstro.yaml). Each entry places content in reading order.
+These lists come from the [Waterfront walks declaration](examples/pages/zstro.yaml). An entry without a suffix appears in every build. A trailing `@name` includes that entry only in the named build. Try `npm run demo -- pages --variant short` to see Market on the homepage and a one-stop tour.
 
 ```yaml
+variants:
+  default: {}
+  short: {}
+
 pages:
   home:
     - welcome
-    - stops[harbor]
-    - contact
+    - stops[harbor]@default
+    - stops[market]@short
+    - contact@default
   tour:
-    - stops[]
+    - stops[]@default
+    - stops[harbor]@short
     - contact
   guide:
     - stops
@@ -56,13 +62,13 @@ pages:
 
 | Selector | What appears |
 | --- | --- |
-| `stops[harbor]` | One complete Harbor section on the homepage |
-| `stops[]` | One section per record on the tour, in collection order |
+| `stops[harbor]@default` | One complete Harbor section on the default homepage |
+| `stops[]@default` | One section per record on the default tour, in collection order |
 | `stops` | The full gallery with cards and linked details in the guide |
 
-Harbor appears on all three pages. The [welcome action](examples/pages/src/welcome/data.yaml) uses `href: { page: tour, module: stops, item: harbor }` to pick the tour. The gallery as a whole appears only once, so `links: [stops]` can point to it directly.
+In the default build, Harbor appears on all three pages. The [welcome action](examples/pages/src/welcome/data.yaml) uses `href: { page: tour, module: stops, item: harbor }` to pick the tour. The gallery as a whole appears only once, so `links: [stops]` can point to it directly.
 
-In a copy of the example, add `bridge.yaml` and `bridge.svg` to [`src/[stops]/`](examples/pages/src/%5Bstops%5D). Give the record a title, alt text and `order: 20`. Bridge now falls between Harbor (10) and Market (30) on the tour and in the gallery. The homepage still features only Harbor.
+In a copy of the example, add `bridge.yaml` and `bridge.svg` to [`src/[stops]/`](examples/pages/src/%5Bstops%5D). Give the record a title, alt text and `order: 20`. Bridge now falls between Harbor (10) and Market (30) on the default tour and in both galleries. The short tour still features only Harbor. Neither homepage changes.
 
 ## Check the demos
 

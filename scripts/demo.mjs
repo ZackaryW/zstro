@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process'
 
 const demos = ['gallery', 'walks', 'pages']
-const usage = `Usage: npm run demo -- [${demos.join('|')}] [--port 4321] [--debug]`
+const usage = `Usage: npm run demo -- [${demos.join('|')}] [--variant <id>] [--port 4321] [--debug]
+Use pages --variant short for the one-stop tour. Omit --variant for the default demo.`
 
 export function demoArgs(args) {
   const named = args.length > 0 && !args[0].startsWith('-')

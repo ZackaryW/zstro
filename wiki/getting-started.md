@@ -33,9 +33,9 @@ Follow the arrow under **Visit the museum** to `/en/welcome/#gallery`. Scroll up
 
 Run `npm run demo -- pages` to see [explicit pages](modules.md#compose-pages-explicitly). On the homepage, choose **Start at the harbor** to open `/tour/#stops.harbor`. Select **Market** in the navigation. In a narrow window, press Home and End to see the address change to `#stops.harbor` and then `#contact`.
 
-Use the site title to return home. Choose **Waterfront gallery** at `/guide/#stops` and open the Market card. Compare its details with the same stop on the tour.
+Stop the server and run `npm run demo -- pages --variant short`. Market replaces Harbor on the homepage. **Start at the harbor** opens the same tour address, where Harbor leads straight to **Walk with us**. Return home through the site title and choose **Waterfront gallery** at `/guide/#stops`. Both builds include the Market card there.
 
-Try [adding Bridge](modules.md#add-bridge) to a copy. You only need `zstro.yaml` and `src/` from [the example](../examples/pages).
+Try [adding Bridge](modules.md#add-bridge) to a copy with just `zstro.yaml` and `src/` from [the example](../examples/pages). Bridge joins the default tour and both galleries. See the [CLI guide](cli.md) to build each variant and keep both outputs.
 
 ## Build a static site
 

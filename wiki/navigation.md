@@ -73,14 +73,16 @@ On automatic pages, Zstro includes the deployment base and current language. For
 
 ## Choose a destination page
 
-In [Waterfront walks](../examples/pages), Harbor appears at `/#stops.harbor`, `/tour/#stops.harbor` and `/guide/#stops.harbor`. The last address opens the gallery's Harbor details. The [welcome record](../examples/pages/src/welcome/data.yaml) picks the tour explicitly.
+In [Waterfront walks](../examples/pages), both builds publish Harbor on the tour at `/tour/#stops.harbor` and in the gallery at `/guide/#stops.harbor`. Only `default` also features it at `/#stops.harbor`. The shared [welcome record](../examples/pages/src/welcome/data.yaml) picks the tour explicitly.
 
 ```yaml
 label: Start at the harbor
 href: { page: tour, module: stops, item: harbor }
 ```
 
-In a custom view the equivalent call is `hrefFor('stops', 'harbor', 'tour')`. For a whole section shared by two pages, use `href: { page: home, module: contact }` or `hrefFor('contact', undefined, 'home')`. The `links` list accepts only module IDs with one whole section. Here `links: [stops]` opens `/guide/#stops`.
+In a custom view the equivalent call is `hrefFor('stops', 'harbor', 'tour')`. To reach Contact in both builds, use `href: { page: tour, module: contact }` or `hrefFor('contact', undefined, 'tour')`. The `links` list accepts only module IDs with one whole section. Here `links: [stops]` opens `/guide/#stops`.
+
+Zstro checks every declared variant. Changing the welcome action to `item: market` fails for `short` because Market is absent from its tour. Its gallery entry cannot satisfy a link to `page: tour`. A source and its target can both be exclusive to one build, but every reference must still name existing modules, records and pages.
 
 Omit `page` when there is a single destination. If a check reports ambiguity, choose one of the candidate pages. A record must be published there as a section or an indexed body. A selected modal such as `notes[2]` has a section address. Its dialog opens only when the reader activates the trigger. [Astro hosts](astro.md#resolve-an-action-in-a-host-page) can supply their own URLs.
 
@@ -122,6 +124,8 @@ An explicit link to a parent goes to its section. Its primary action opens its c
 ## Defer a section
 
 In a copy of Waterfront walks, change `stops: std/gallery` to `stops: { template: std/gallery, loading: { modules: lazy } }`. Each stop on the tour now loads independently. Without JavaScript, follow the Harbor link in the section at `/tour/#stops.harbor`. The return link takes you back to Harbor on that tour. The full gallery on `/guide/` still loads as one section.
+
+On the `short` tour, Zstro skips Market’s navigation link, placeholder and deferred HTML resource. Market still appears on the homepage and in the gallery. Views retain the full collection, and the build can still include imported assets and files from `public/`.
 
 In a multilingual guide, keep the opening and closing sections inline and defer the stops and details.
 

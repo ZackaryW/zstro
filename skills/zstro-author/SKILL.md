@@ -1,6 +1,6 @@
 ---
 name: zstro-author
-description: Edit a Zstro site declared in zstro.yaml. Use for explicit pages, module trees, featured records, ordered galleries, images, translations, custom Astro views, shared collections, lazy loading, JSON submissions, GitHub publishing and static build checks.
+description: Edit a Zstro site declared in zstro.yaml. Use for build variants, explicit pages, module trees, featured records, ordered galleries, images, translations, custom Astro views, shared collections, lazy loading, JSON submissions, GitHub publishing and static build checks.
 ---
 
 # Author a Zstro site
@@ -12,6 +12,8 @@ Work from the site directory containing `zstro.yaml`. The commands below use the
 3. Check for related authored data. Views using `itemsFor` follow the collection. Review handwritten counts, directions and translated summaries separately. Follow the item's ID and shared keys. Use supplied assets and facts, and flag missing details that affect the requested result.
 4. Run `npx zstro check --json`. Read stdout even on exit 1. Resolve the first error and rerun. Exit 0 can still carry fallback warnings. Explain any remaining warnings and distinguish them from new ones.
 5. Run `npx zstro build` for standalone sites. For a host Astro app use its own build command to exercise the host's routes. Verify the changed pages, item links, images and relevant languages in the output.
+
+When inspection lists `variants`, repeat inspection, preview, check and build with `--variant <id>` for each affected build. Omitting the flag selects `default`. Keep each standalone `dist/` separately before the next build replaces it. Use `zstro({ variant: 'short', routes: false })` when an Astro host owns the URLs. Verify the selected page order and links in Chrome. A filtered section can still have publicly accessible source assets and appear elsewhere through `itemsFor`.
 
 Read the relevant reference as needed.
 
