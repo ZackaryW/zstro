@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import test from 'node:test'
@@ -29,7 +29,7 @@ function site(t) {
 }
 
 function report(command, root, status = 0, cwd = process.cwd()) {
-  const args = [cli, command, ...root ? [root] : [], '--json']
+  const args = [cli, command, ...(root ? [root] : []), '--json']
   const result = spawnSync(process.execPath, args, { cwd, encoding: 'utf8', timeout: 5000 })
   assert.ifError(result.error)
   assert.equal(result.status, status, result.stderr)
@@ -138,4 +138,89 @@ test('invalid inputs report the affected file without leaking paths, stacks or Y
   checkError('invalid_site', 'zstro.yaml')
   rmSync(join(root, 'zstro.yaml'))
   checkError('invalid_site', 'zstro.yaml')
+})
+
+test('inspection reports the localized module tree and real override paths without copying content', () => {
+  const result = report('inspect', 'examples/walks')
+  const { modules, ...site } = result
+  assert.deepEqual(site, {
+    ...clean, title: 'City walks', defaultLanguage: 'en', languages: ['en', 'fr', 'pt-BR'],
+    translations: 'locale.yaml', roots: ['welcome', 'tips'],
+  })
+  assert.deepEqual(Object.keys(modules), ['welcome', 'gallery', 'map', 'tips'])
+  assert.deepEqual(modules.gallery, {
+    parent: 'welcome', children: ['map'], template: 'std/carousel', sources: ['src/[gallery]'],
+    file: 'src/[gallery]/data.yaml', translations: 'src/[gallery]/locale.yaml',
+    overrides: { index: 'src/mod_gallery/index.astro' },
+    items: ['harbor', 'market', 'observatory', 'tram'].map(id => ({
+      id, file: 'src/[gallery]/' + id + '.yaml', images: ['src/[gallery]/' + id + '.svg'],
+    })),
+  })
+  assert.equal(modules.welcome.parent, null)
+  assert.deepEqual(modules.map.overrides, { card: 'src/mod_map/card.astro' })
+  assert.ok(!JSON.stringify(result).includes(process.cwd()))
+  assert.doesNotMatch(JSON.stringify(result), /le musée|The harbor|pier\.lead/)
+})
+
+test('inspection finds the seasonal tomato and keeps album order across sources', () => {
+  const { modules, languages, translations } = report('inspect', 'examples/gallery')
+  assert.deepEqual(languages, ['en'])
+  assert.equal(translations, null)
+  assert.deepEqual(modules.plants.sources, ['src/[plants]', 'season/[plants]'])
+  assert.deepEqual(modules.plants.items.at(-1), {
+    id: 'tomato', file: 'season/[plants]/tomato.yaml',
+    images: ['season/[plants]/tomato.svg', 'season/[plants]/tomato/01-flower.svg',
+      'season/[plants]/tomato/02-fruit.svg'],
+  })
+  assert.deepEqual(modules.notes.sources, ['src/notes', 'src/notes_1', 'src/notes_2', 'src/notes_3'])
+  assert.deepEqual(modules.plants.overrides, {
+    body: 'src/mod_plants/body.astro', index: 'src/mod_plants/index.astro', card: 'src/mod_plants/card.astro',
+  })
+})
+
+test('inspection preserves original filenames without executing components or writing files', t => {
+  const { root, put } = site(t)
+  put('zstro.yaml', { version: 1, lang: 'fr', sources: ['src'], modules: {
+    gallery: 'std/gallery', notes: 'std/modal', extra: 'local',
+  } })
+  put('src/[gallery]/locale.yaml', { title: 'Locale' })
+  put('src/[gallery]/photo.svg', '<svg/>')
+  put('src/notes_02/data.yaml', {})
+  put('src/notes_10/data.yaml', {})
+  put('src/mod_extra/card.astro', '---\nthrow Error("must never execute")\n---\n')
+  const snapshot = () => readdirSync(root, { recursive: true }).sort()
+    .map(name => [name, statSync(join(root, name)).mtimeMs])
+  const before = snapshot()
+  const result = report('inspect', root)
+  assert.deepEqual(report('inspect', undefined, 0, root), result)
+  assert.deepEqual(snapshot(), before)
+  assert.deepEqual(result.languages, ['fr'])
+  assert.equal(result.translations, null)
+  const { gallery, extra, notes } = result.modules
+  assert.equal(gallery.translations, null)
+  assert.deepEqual(gallery.items[0], { id: 'locale', file: 'src/[gallery]/locale.yaml', images: [] })
+  assert.deepEqual(gallery.items[1], { id: 'photo', file: null, images: ['src/[gallery]/photo.svg'] })
+  assert.deepEqual(notes.items, [
+    { id: '2', file: 'src/notes_02/data.yaml', images: [] },
+    { id: '10', file: 'src/notes_10/data.yaml', images: [] },
+  ])
+  assert.deepEqual(extra.sources, [])
+  assert.equal(extra.file, null)
+  assert.deepEqual(extra.items, [])
+  const usage = spawnSync(process.execPath, [cli, 'inspect'], { cwd: root, encoding: 'utf8' })
+  assert.equal(usage.status, 1)
+  assert.match(usage.stderr, /inspect .*--json/)
+})
+
+test('inspection shares validation diagnostics and withholds partial inventory on failure', t => {
+  const { root, put, en, fr } = site(t)
+  delete fr.venue
+  put('locale.yaml', { en, fr })
+  const warnings = report('check', root).warnings
+  assert.deepEqual(report('inspect', root).warnings, warnings)
+  delete en.venue
+  put('locale.yaml', { en, fr })
+  assert.deepEqual(report('inspect', root, 1), report('check', root, 1))
+  put('zstro.yaml', 'broken: [')
+  assert.deepEqual(report('inspect', root, 1), report('check', root, 1))
 })
