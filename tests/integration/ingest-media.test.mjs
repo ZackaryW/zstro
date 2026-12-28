@@ -63,7 +63,7 @@ https.get = (url, options, receive) => {
     assert.ok(!html.includes(secret) && !html.includes('storage.example.com'))
     for (const ext of ['webp', 'jpg', 'png']) {
       const source = [...html.matchAll(/<img[^>]+src="([^"]+)"/g)].find(match => match[1].endsWith('.' + ext))
-      assert.ok(source && existsSync(path(source[1])))
+      assert.ok(source && existsSync(join(root, 'dist', source[1])), 'Expected built ' + ext + ' image')
     }
   }
 })

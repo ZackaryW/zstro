@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import sharp from 'sharp'
+import { download } from './download.js'
 import type { AssetPolicy } from './policy.js'
 
 export type Remote = { source: 'github-release'; assetId: number } | { source: 'url'; url: URL }
@@ -43,7 +44,7 @@ async function format(bytes: Buffer) {
   return info.format === 'jpeg' ? 'jpg' : info.format
 }
 
-export async function stageImages(raw: unknown, policy: AssetPolicy, acquire: Acquire | undefined,
+export async function stageImages(raw: unknown, policy: AssetPolicy, acquire: Acquire = download,
   dir: string, id: string, scratch: string) {
   if (raw === undefined || Array.isArray(raw) && !raw.length) return []
   if (!Array.isArray(raw) || !policy) throw Error('Images disabled or invalid images list.')
@@ -54,7 +55,7 @@ export async function stageImages(raw: unknown, policy: AssetPolicy, acquire: Ac
     let bytes: Buffer
     let ext: string
     try {
-      bytes = image.source === 'embed' ? decode(image.base64, policy.limit) : await acquire!(image, policy.limit)
+      bytes = image.source === 'embed' ? decode(image.base64, policy.limit) : await acquire(image, policy.limit)
       if (!bytes.length || bytes.length > policy.limit) throw Error()
       ext = await format(bytes)
     } catch {
