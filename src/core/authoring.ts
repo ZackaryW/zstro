@@ -26,7 +26,7 @@ function inventory(root: string, plan: SitePlan, origins: Origins) {
     const inputs = origins.get(mod.id)!
     return [mod.id, {
       template: mod.template, parent: mod.parent, children: mod.children,
-      navigation: mod.navigation,
+      navigation: { ...mod.navigation, section: mod.navigation.section || null },
       sources: inputs.sources.map(path), file: path(inputs.file), translations: path(inputs.translations),
       overrides: Object.fromEntries(Object.entries(mod.overrides).map(([part, file]) => [part, path(file)])),
       items: mod.items.map(item => ({
@@ -40,6 +40,7 @@ function inventory(root: string, plan: SitePlan, origins: Origins) {
     languages: plan.localization ? Object.keys(plan.localization.locales) : [plan.lang],
     translations: plan.localization ? 'locale.yaml' : null,
     roots: plan.roots, modules: Object.fromEntries(modules),
+    ...(plan.pages && { pages: plan.pages }),
   }
 }
 

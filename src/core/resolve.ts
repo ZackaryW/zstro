@@ -148,10 +148,14 @@ export function localize(root: string, plan: SitePlan, catalogs: Catalogs, lang:
   if (menu && Object.keys(catalogs.config.locales).length > 1) {
     site.ui.languageMenu = label('{ui.languageMenu}', 'ui.languageMenu') as string
   }
-  if (options.routes !== false && Object.values(site.modules).some(mod => mod.loading.modules === 'lazy')) {
+  // Unlisted modules and empty expansions render no automatic controls.
+  const rendered = site.pages && options.routes !== false
+    ? Object.values(site.pages).flatMap(page => page.sections.map(s => site.modules[s.module]))
+    : Object.values(site.modules)
+  if (options.routes !== false && rendered.some(mod => mod.loading.modules === 'lazy')) {
     site.ui.retry = label('{ui.retry}', 'ui.retry') as string
   }
-  if (Object.values(site.modules).some(mod => mod.template === 'std/modal')) {
+  if (rendered.some(mod => mod.template === 'std/modal')) {
     site.ui.close = label('{ui.close}', 'ui.close') as string
   }
   for (const mod of Object.values(site.modules)) {

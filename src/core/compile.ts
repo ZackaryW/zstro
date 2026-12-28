@@ -1,6 +1,7 @@
 import { join, resolve } from 'node:path'
 import { readPolicy } from '../ingest/policy.js'
-import { discover, type Origins } from './discover.js'
+import { checkActions, discover, type Origins } from './discover.js'
+import { composePages } from './pages.js'
 import { checkKeys, mapping, readData, sourceDirectories } from './files.js'
 import { readCatalogs } from './locales.js'
 import { localize, type LocaleOptions } from './resolve.js'
@@ -31,7 +32,7 @@ function loading(raw: unknown, inherited: Loading, module?: string): Loading {
   })
 }
 
-function declaration(id: string, raw: unknown, defaults: Loading): SiteModule {
+function declaration(id: string, raw: unknown, defaults: Loading, explicit: boolean): SiteModule {
   if (!/^[a-zA-Z][\w-]*$/.test(id) || /^(mod_|styling_)|_(mobile|\d+)$/.test(id)) {
     throw invalid('Invalid or reserved module ID.', { file: 'zstro.yaml', field: 'modules' },
       `Invalid or reserved module ID: ${id}`)
@@ -39,6 +40,11 @@ function declaration(id: string, raw: unknown, defaults: Loading): SiteModule {
   const location = { file: 'zstro.yaml', module: id, field: 'modules.' + id }
   const config = typeof raw === 'string' ? { template: raw } : at(location, () => mapping(raw, id))
   at(location, () => checkKeys(config, ['template', 'parent', 'entry', 'links', 'loading'], id, location.field + '.'))
+  for (const key of ['parent', 'entry']) {
+    if (explicit && Object.hasOwn(config, key)) {
+      throw invalid(`Remove ${key} when declaring pages.`, { ...location, field: location.field + '.' + key })
+    }
+  }
   const { template, parent = null } = config
   if (typeof template !== 'string' || !templates.has(template)) {
     throw invalid('Unknown template.', { ...location, field: location.field + '.template' },
@@ -96,18 +102,10 @@ function compose(modules: SitePlan['modules'], roots: string[]) {
   for (const doc of documents) {
     for (const id of doc.sections) {
       const { children, navigation } = modules[id]
-      const { entry, links } = navigation
+      const { entry } = navigation
       const location = (key: string) => ({ file: 'zstro.yaml', module: id, field: 'modules.' + id + '.' + key })
       if (entry !== null && !children.includes(entry)) {
         throw invalid(`${id}: entry must name a direct child.`, location('entry'))
-      }
-      const seen = new Set<string>()
-      for (const [i, target] of links.entries()) {
-        if (typeof target !== 'string' || !Object.hasOwn(modules, target)) {
-          throw invalid(`${id}: unknown module at links[${i}].`, location('links.' + i))
-        }
-        if (seen.has(target)) throw invalid(`${id}: duplicate link to ${target}.`, location('links.' + i))
-        seen.add(target)
       }
       navigation.section = doc.path + '#' + id
       if (!children.length) continue
@@ -130,7 +128,7 @@ export function compile(
   const read = (path: string) => readData(path, !!report)
   const config = read(join(dir, 'zstro.yaml'))
   const file = 'zstro.yaml'
-  at({ file }, () => checkKeys(config, ['version', 'title', 'lang', 'localization', 'sources', 'modules', 'loading', 'ingest'], file))
+  at({ file }, () => checkKeys(config, ['version', 'title', 'lang', 'localization', 'sources', 'modules', 'pages', 'loading', 'ingest'], file))
   const { title = 'Zstro', lang = 'en' } = config
   if (config.version !== 1) throw invalid('zstro.yaml requires version: 1', { file, field: 'version' })
   if (typeof title !== 'string' || typeof lang !== 'string') {
@@ -140,15 +138,30 @@ export function compile(
   const declarations = at({ file, field: 'modules' }, () => Object.entries(mapping(config.modules, 'zstro.yaml modules')))
   if (!declarations.length) throw invalid('zstro.yaml requires at least one module', { file, field: 'modules' })
   const defaults = loading(config.loading, { images: 'auto', modules: 'eager' })
-  const modules = Object.fromEntries(declarations.map(([id, raw]) => [id, declaration(id, raw, defaults)]))
-  const roots = connect(modules)
-  const plan: SitePlan = { title, lang, sources, modules, roots, documents: compose(modules, roots), styles: [] }
+  const explicit = Object.hasOwn(config, 'pages')
+  const modules = Object.fromEntries(declarations.map(([id, raw]) => [id, declaration(id, raw, defaults, explicit)]))
+  for (const { id, navigation } of Object.values(modules)) {
+    const seen = new Set<string>()
+    for (const [i, target] of navigation.links.entries()) {
+      const location = { file, module: id, field: `modules.${id}.links.${i}` }
+      if (typeof target !== 'string' || !Object.hasOwn(modules, target)) {
+        throw invalid(`${id}: unknown module at links[${i}].`, location)
+      }
+      if (seen.has(target)) throw invalid(`${id}: duplicate link to ${target}.`, location)
+      seen.add(target)
+    }
+  }
+  const roots = explicit ? [] : connect(modules)
+  const documents = explicit ? [] : compose(modules, roots)
+  const plan: SitePlan = { title, lang, sources, modules, roots, documents, styles: [] }
   const catalogs = readCatalogs(dir, config, read)
   if (catalogs) {
     plan.localization = catalogs.config
     plan.lang = catalogs.config.default
   }
-  discover(plan, read, catalogs, origins)
+  const paths = discover(plan, read, catalogs, origins)
+  if (explicit) composePages(plan, config.pages)
+  checkActions(plan, paths)
   const policy = at({ file, field: 'ingest' }, () => readPolicy(config, plan))
   if (!catalogs) return { plan, plans: { [lang]: plan }, policy }
   const plans = Object.fromEntries(Object.keys(catalogs.config.locales).map(tag =>

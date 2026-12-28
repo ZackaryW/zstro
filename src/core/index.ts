@@ -30,6 +30,22 @@ export interface SiteModule extends Item {
   mobile: boolean
 }
 
+/** One authored entry may produce several sections, all sharing its source index. */
+export interface Placement {
+  page: string
+  index: number
+  selector: string
+  module: string
+  item: string | null
+  anchor: string
+  location: string
+}
+
+export interface SitePage {
+  path: string
+  sections: Placement[]
+}
+
 export interface SitePlan {
   title: string
   lang: string
@@ -37,7 +53,8 @@ export interface SitePlan {
   ui?: { languageMenu?: string; close?: string; retry?: string }
   warnings?: Warnings
   roots: string[]
-  documents: { path: string; parent: string | null; sections: string[] }[]
+  pages?: Record<string, SitePage>
+  documents: { path: string; parent: string | null; sections: string[]; page?: string }[]
   modules: Record<string, SiteModule>
   styles: string[]
   sources: string[]
