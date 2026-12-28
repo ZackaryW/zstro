@@ -82,6 +82,16 @@ export async function ingest(root: string, payload: unknown, acquire?: Acquire) 
   const scratch = mkdtempSync(join(tmpdir(), 'zstro-media-'))
   try {
     const media = await stageImages(input.images, policy.assets, acquire, dir, id, scratch)
+    // A provider can take seconds to reply. Rediscover links, item identities
+    // and policy after that wait, before using any saved destination paths.
+    if (media.length) {
+      const current: Origins = new Map()
+      const refreshed = compile(root, {}, () => {}, current)
+      if (!isDeepStrictEqual(policy, refreshed.policy) || !isDeepStrictEqual(origins, current) ||
+        !isDeepStrictEqual(plan.modules[module], refreshed.plan.modules[module])) {
+        throw Error('Ingestion conflict. Site inputs changed while downloading images.')
+      }
+    }
     if (existing) {
       if (existing.images.length !== media.length || media.some(({ path, file }, i) =>
         path !== existing.images[i] || !readFileSync(path).equals(readFileSync(file)))) throw Error('Image conflict.')
