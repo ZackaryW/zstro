@@ -228,6 +228,14 @@ Use a string for a literal URL such as `https://example.org/`. `check` validates
 
 On automatic pages, Zstro includes the deployment base and current language. For a gallery under Welcome, `href: { module: gallery, item: "港 2" }` on a French page under `/tour/` becomes `/tour/fr/welcome/#gallery.%E6%B8%AF~2`. Supply the original ID and let Zstro encode it. The action is an ordinary link that works without JavaScript.
 
+### Move the potting guide
+
+Try this in a copy of Kitchen garden. In `src/notes_2/data.yaml`, **Compare crops** targets `plants`. In `src/notes_3/data.yaml`, **Read the potting guide** targets `care`. The action in `src/care/data.yaml` returns to `notes`.
+
+1. In `zstro.yaml`, change `parent: plants` to `parent: introduction` under `care` and remove `entry: care` from `plants`. Care and Plants now share a parent. Leave all three actions unchanged.
+2. Run `npx zstro check --json` and `npx zstro inspect --json` from the copy. Look for `modules.care.navigation.section` to change from `/introduction/plants/#care` to `/introduction/#care`.
+3. Run `npx zstro build` with a clean output directory. Open **Which pot should I use?** on the homepage and follow **Read the potting guide**. Choose **More questions at the bench** to return to `/#notes`. In the second note, follow **Compare crops**, open **Cherry tomato** and use its profile link to reach the same guide.
+
 ### Scroll between sections
 
 In City walks, compare three ways to open the itinerary.

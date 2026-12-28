@@ -17,6 +17,12 @@ Put the hero's text in `src/welcome/data.yaml` and collection-wide text in `src/
 
 In the built site, disable JavaScript and check the primary link to `/welcome/#places`, the shortcut to `/welcome/#food` and the bare document at `/welcome/`. The bare document starts at the top. With JavaScript enabled, scroll between sections and check that the highlighted link and address follow you. Back should return to the previous page in one step. On a multilingual site, switch languages and check that the section stays selected.
 
+## Link a content action
+
+Use `npx zstro inspect --json` to choose the module and optional item IDs. Pair a translated `label` with `href: { module: care }` for a section or `href: { module: plants, item: tomato }` for an indexed body. Use literal IDs, quote numeric IDs and target a modal's section when linking to it. `check` validates the named targets. Test literal URL strings separately in the browser.
+
+In a copy of Kitchen garden, inspect the actions in `src/notes_2/data.yaml` (Plants), `src/notes_3/data.yaml` (Care) and `src/care/data.yaml` (back to Notes). Set Care's parent to `introduction` and remove Plants' obsolete `entry: care` in `zstro.yaml`. Leave the three actions alone. Run `npx zstro check --json`, inspect again and verify Care moved from `/introduction/plants/#care` to `/introduction/#care`. Run `npx zstro build` with clean output. Follow the third note to Care, return to `/#notes`, then use **Compare crops** in the second note and open a plant profile to verify its link reaches the same guide.
+
 ## Add an item
 
 - Match the existing convention. In a bracketed collection, pair `pier.yaml` and `pier.svg` by stem. For an album place additional images under `pier/`. The cover comes first, then album files in filename order.
