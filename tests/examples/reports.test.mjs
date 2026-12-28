@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
 
-function report(name) {
+function report(name, variant) {
+  const args = variant ? ['--variant', variant] : []
   const outputs = ['inspect', 'check'].map(command =>
-    spawnSync(process.execPath, ['dist/cli.js', command, 'examples/' + name, '--json'], { encoding: 'utf8' }))
+    spawnSync(process.execPath, ['dist/cli.js', command, 'examples/' + name, '--json', ...args], { encoding: 'utf8' }))
   const [inspection, check] = outputs.map(output => {
     assert.equal(output.status, 0, output.stderr || output.stdout)
     const result = JSON.parse(output.stdout)
@@ -19,6 +20,7 @@ function report(name) {
 
 test('Kitchen garden opens the nested guide and pairs all three tomato images', () => {
   const site = report('gallery')
+  assert.equal('variant' in site || 'variants' in site, false)
   assert.equal(site.pages, undefined)
   assert.equal(site.modules.introduction.navigation.open, '/introduction/#plants')
   assert.equal(site.modules.plants.navigation.open, '/introduction/plants/#care')
@@ -35,7 +37,11 @@ test('City walks shares a ranked route and a map across three languages', () => 
 })
 
 test('Waterfront walks traces the featured stop, ordered tour and gallery to the same records', () => {
-  const { pages, modules } = report('pages')
+  const site = report('pages')
+  assert.deepEqual(site, report('pages', 'default'))
+  assert.equal(site.variant, 'default')
+  assert.deepEqual(site.variants, ['default', 'short'])
+  const { pages, modules } = site
   assert.deepEqual(modules.stops.items.map(item => [item.id, item.order, item.images.length]),
     [['harbor', 10, 1], ['market', 30, 1]])
   assert.equal(modules.stops.navigation.section, '/guide/#stops')
@@ -43,12 +49,22 @@ test('Waterfront walks traces the featured stop, ordered tour and gallery to the
   assert.deepEqual(Object.keys(pages).sort(), ['guide', 'home', 'tour'])
   assert.deepEqual(pages.home.sections.map(section => section.location),
     ['/#welcome', '/#stops.harbor', '/#contact'])
-  assert.equal(pages.home.sections[1].selector, 'stops[harbor]')
+  assert.equal(pages.home.sections[1].selector, 'stops[harbor]@default')
   assert.equal(pages.tour.path, '/tour/')
   assert.deepEqual(pages.tour.sections.map(s => [s.index, s.selector, s.module, s.item, s.location]), [
-    [0, 'stops[]', 'stops', 'harbor', '/tour/#stops.harbor'],
-    [0, 'stops[]', 'stops', 'market', '/tour/#stops.market'],
-    [1, 'contact', 'contact', null, '/tour/#contact'],
+    [0, 'stops[]@default', 'stops', 'harbor', '/tour/#stops.harbor'],
+    [0, 'stops[]@default', 'stops', 'market', '/tour/#stops.market'],
+    [2, 'contact', 'contact', null, '/tour/#contact'],
   ])
   assert.deepEqual(pages.guide.sections.map(section => section.location), ['/guide/#stops'])
+
+  const short = report('pages', 'short')
+  assert.equal(short.variant, 'short')
+  assert.deepEqual(short.modules.stops.items, modules.stops.items)
+  assert.equal(short.modules.contact.navigation.section, '/tour/#contact')
+  assert.deepEqual(short.pages.home.sections.map(s => [s.index, s.location]), [[0, '/#welcome'], [2, '/#stops.market']])
+  assert.deepEqual(short.pages.tour.sections.map(s => [s.index, s.selector, s.location]), [
+    [1, 'stops[harbor]@short', '/tour/#stops.harbor'], [2, 'contact', '/tour/#contact'],
+  ])
+  assert.deepEqual(short.pages.guide, pages.guide)
 })

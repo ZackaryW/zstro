@@ -2,7 +2,7 @@ import { isAbsolute, relative, sep, win32 } from 'node:path'
 import { compile } from './compile.js'
 import { SiteError, type Diagnostic } from './diagnostics.js'
 import type { Origins } from './discover.js'
-import type { SitePlan } from './index.js'
+import type { LocaleOptions, SitePlan } from './index.js'
 
 function sitePath(root: string, file: string) {
   const name = isAbsolute(file) ? relative(root, file) : file
@@ -40,16 +40,17 @@ function inventory(root: string, plan: SitePlan, origins: Origins) {
     languages: plan.localization ? Object.keys(plan.localization.locales) : [plan.lang],
     translations: plan.localization ? 'locale.yaml' : null,
     roots: plan.roots, modules: Object.fromEntries(modules),
+    ...(plan.variant && { variant: plan.variant, variants: plan.variants }),
     ...(plan.pages && { pages: plan.pages }),
   }
 }
 
-export function reportSite(root: string, inspect: boolean) {
+export function reportSite(root: string, inspect: boolean, options: Pick<LocaleOptions, 'variant'> = {}) {
   const warnings: Diagnostic[] = []
   const report = { schemaVersion: 1, warnings }
   try {
     const origins: Origins | undefined = inspect ? new Map() : undefined
-    const { plan } = compile(root, {}, warning => warnings.push(warning), origins)
+    const { plan } = compile(root, options, warning => warnings.push(warning), origins)
     const site = origins && inventory(root, plan, origins)
     return { ...report, valid: true, errors: [], ...site }
   } catch (error) {

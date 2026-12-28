@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { test } from 'node:test'
 import { chrome, project, run, serve } from '../support.mjs'
 
 // Use the checkout's CLI and dependencies, with each site's writes confined to its own copy.
-async function preview(t, name, edit) {
+async function preview(t, name, edit, variant) {
   const work = join(project, '.work')
   mkdirSync(work, { recursive: true })
   const root = mkdtempSync(join(work, name + '-'))
@@ -16,15 +16,16 @@ async function preview(t, name, edit) {
   })
   edit?.(root)
   const cli = (...args) => run(root, process.execPath, [join(project, 'dist/cli.js'), ...args])
-  const report = JSON.parse(cli('inspect', '--json'))
-  cli('build')
+  const args = variant ? ['--variant', variant] : []
+  const report = JSON.parse(cli('inspect', '--json', ...args))
+  cli('build', ...args)
   const server = await serve(join(root, 'dist'))
   t.after(server.close)
   const browser = await chrome()
   t.after(() => browser.close())
   const page = await browser.newPage({ viewport: { width: 375, height: 780 }, reducedMotion: 'reduce' })
   page.setDefaultTimeout(6000)
-  return { page, url: server.url, report }
+  return { page, url: server.url, report, root, browser, cli }
 }
 
 async function images(locator, count) {
@@ -45,32 +46,42 @@ function addBridge(root) {
   </svg>`)
 }
 
-for (const edited of [false, true]) {
-  test('Waterfront walks ' + (edited ? 'after adding Bridge' : 'as shipped'), async t => {
-    const { page, url, report } = await preview(t, 'pages', edited ? addBridge : undefined)
+for (const variant of ['default', 'short']) for (const edited of [false, true]) {
+  test('Waterfront walks ' + variant + (edited ? ' after adding Bridge' : ' as shipped'), async t => {
+    const { page, url, report } = await preview(t, 'pages', edited ? addBridge : undefined, variant)
+    const short = variant === 'short'
     const stops = edited ? ['harbor', 'bridge', 'market'] : ['harbor', 'market']
     const anchors = stops.map(id => 'stops.' + id)
     const sections = page.locator('main > [data-zstro-module]')
     async function checkSections(id, expected) {
       assert.deepEqual(report.pages[id].sections.map(section => section.anchor), expected)
+      const html = await (await page.request.get(url + report.pages[id].path)).text()
+      const built = await page.evaluate(text => {
+        const doc = new DOMParser().parseFromString(text, 'text/html')
+        return [...doc.querySelectorAll('main > [data-zstro-module]')].map(node => node.id)
+      }, html)
+      assert.deepEqual(built, expected)
       assert.deepEqual(await sections.evaluateAll(nodes => nodes.map(node => node.id)), expected)
+      assert.deepEqual(await page.locator('header nav a').evaluateAll(nodes => nodes.map(node => node.hash)),
+        expected.map(anchor => '#' + anchor))
     }
     await page.goto(url)
-    await checkSections('home', ['welcome', 'stops.harbor', 'contact'])
+    await checkSections('home', short ? ['welcome', 'stops.market'] : ['welcome', 'stops.harbor', 'contact'])
     await images(page.locator('#welcome'), 1)
     assert.match(await page.locator('#welcome img').getAttribute('alt'), /blue railing/)
-    const harbor = page.locator('[id="stops.harbor"]')
-    assert.equal(await harbor.locator('h2').innerText(), 'Harbor')
-    await images(harbor, 1)
+    const featured = sections.nth(1)
+    assert.equal(await featured.locator('h2').innerText(), short ? 'Market' : 'Harbor')
+    await images(featured, 1)
     await page.locator('#welcome .zs-action').click()
     await page.waitForURL(url + '/tour/#stops.harbor')
-    await checkSections('tour', [...anchors, 'contact'])
+    await checkSections('tour', short ? ['stops.harbor', 'contact'] : [...anchors, 'contact'])
     const records = sections.and(page.locator('[data-zstro-module="stops"]'))
-    assert.deepEqual(await records.locator('h2').allInnerTexts(), edited ? ['Harbor', 'Bridge', 'Market'] : ['Harbor', 'Market'])
+    assert.deepEqual(await records.locator('h2').allInnerTexts(), short ? ['Harbor'] : edited ? ['Harbor', 'Bridge', 'Market'] : ['Harbor', 'Market'])
     assert.equal(await records.locator('.zs-index, .zs-back').count(), 0)
-    await images(records, stops.length)
-    await page.locator('header nav a[href="#stops.market"]').click()
-    await page.waitForURL(url + '/tour/#stops.market')
+    await images(records, short ? 1 : stops.length)
+    const next = short ? '#contact' : '#stops.market'
+    await page.locator('header nav a[href="' + next + '"]').click()
+    await page.waitForURL(url + '/tour/' + next)
     await page.keyboard.press('Home')
     await page.waitForURL(url + '/tour/#stops.harbor')
     await page.keyboard.press('End')
@@ -90,6 +101,45 @@ for (const edited of [false, true]) {
     await page.waitForURL(url + '/guide/#stops')
   })
 }
+
+test('Waterfront walks rejects a stale lazy section and keeps native Harbor links', async t => {
+  const { root, page, url, browser, cli } = await preview(t, 'pages', dir => {
+    const file = join(dir, 'zstro.yaml')
+    writeFileSync(file, readFileSync(file, 'utf8').replace('stops: std/gallery',
+      'stops: { template: std/gallery, loading: { modules: lazy } }'))
+  })
+  const tour = url + '/tour/#stops.harbor'
+  const native = await browser.newPage({ javaScriptEnabled: false })
+  const harbor = native.locator('[id="stops.harbor"] h2 a')
+  await native.goto(tour)
+  const oldPath = await harbor.getAttribute('href')
+  const oldResponse = await page.request.get(url + oldPath)
+  assert.ok(oldResponse.ok())
+  const oldHTML = await oldResponse.text()
+
+  cli('build', '--variant', 'short')
+  assert.equal((await page.request.get(url + oldPath)).status(), 404)
+  const resources = readdirSync(join(root, 'dist/_zstro/modules'), { recursive: true })
+    .map(path => path.replaceAll('\\', '/')).filter(path => path.includes('/tour/') && path.endsWith('.html'))
+  assert.equal(resources.length, 1)
+  await native.reload()
+  assert.equal(await native.locator('[id="stops.market"], a[href="#stops.market"]').count(), 0)
+  const path = await harbor.getAttribute('href')
+  assert.notEqual(path, oldPath)
+  await harbor.click()
+  await native.waitForURL(url + path)
+  await native.locator('main > .zs-back').click()
+  await native.waitForURL(tour)
+
+  // The old response has the same language, module, anchor and position.
+  await page.route(url + path, route => route.fulfill({ contentType: 'text/html', body: oldHTML }), { times: 1 })
+  await page.goto(tour)
+  const section = page.locator('[id="stops.harbor"]')
+  await section.getByRole('button', { name: 'Retry' }).click()
+  await section.locator('[data-zstro-part]').first().waitFor()
+  assert.equal(await section.getAttribute('data-zstro-src'), null)
+  assert.equal(await section.locator('h2').innerText(), 'Harbor')
+})
 
 test('Kitchen garden filters the plant guide and opens the tomato album and care guide', async t => {
   const { page, url } = await preview(t, 'gallery')

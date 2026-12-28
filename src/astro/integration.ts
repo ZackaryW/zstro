@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { hash, randomUUID } from 'node:crypto'
 import { join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { AstroIntegration } from 'astro'
@@ -6,6 +6,8 @@ import { loadSitePlans } from '../core/index.js'
 import { bindings } from './bindings.js'
 
 export interface ZstroOptions {
+  /** Select one declared build, defaulting to "default" on variant sites. */
+  variant?: string
   /** Disable automatic routes in hosts that supply their own pages. */
   routes?: boolean
   /** Show field-level translation warnings in static previews. Always on in dev. */
@@ -15,7 +17,7 @@ export interface ZstroOptions {
 const virtual = 'virtual:zstro'
 const resolved = '\0' + virtual
 
-export function zstro({ routes = true, debug = false }: ZstroOptions = {}): AstroIntegration {
+export function zstro({ routes = true, debug = false, variant }: ZstroOptions = {}): AstroIntegration {
   return {
     name: 'zstro',
     hooks: {
@@ -33,7 +35,7 @@ export function zstro({ routes = true, debug = false }: ZstroOptions = {}): Astr
       },
       'astro:config:setup'({ config, command, injectRoute, updateConfig, addWatchFile }) {
         const root = fileURLToPath(config.root)
-        const load = () => loadSitePlans(root, { routes, debug: command === 'dev' || debug })
+        const load = () => loadSitePlans(root, { routes, variant, debug: command === 'dev' || debug })
         const initial = load()
         const { sources, localization } = initial.plan
         const dictionary = localization && join(root, 'locale.yaml')
@@ -43,9 +45,9 @@ export function zstro({ routes = true, debug = false }: ZstroOptions = {}): Astr
           for (const mod of Object.values(site.plan.modules)) {
             for (const path of mod.styles) scope.set(path.replaceAll('\\', '/'), mod.id)
           }
-          // A stable dev address allows hot reloads. Production HTML must not
-          // accidentally load a different release's fragments after a deploy.
-          const revision = command === 'dev' ? 'dev' : randomUUID()
+          // Keep dev addresses stable across edits but distinct across builds.
+          const release = command === 'dev' ? 'dev' : randomUUID()
+          const revision = site.plan.variant ? hash('sha256', release + ':' + site.plan.variant, 'base64url') : release
           return `export const revision = "${revision}"\n` + bindings(site)
         }
         let source = compile(initial)
