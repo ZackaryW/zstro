@@ -17,3 +17,5 @@ Views receive `module`, localized `data`, and `images` through `Astro.props`. It
 To reuse records in an automatic view, read `Astro.props.itemsFor('gallery')`. Treat the returned records as read-only. Each keeps its source module's localized data, image URLs and order. Link to a body with `hrefFor('gallery', item.id)`. Empty modules return an empty list. Unknown modules fail at build time. A host with its own routes can read `plans[lang].modules.gallery.items` and choose its own URLs.
 
 Inspecting a site reads filenames without executing components. Build and exercise any changed view, including keyboard navigation for controls and dismissal of dialogs.
+
+For deferred modules check `module.loading.images` in each image view. Register interactive custom elements from an eager sibling's script. In `connectedCallback` query controls inside the instance and install handlers once. A one-time scan during page startup can miss a deferred section. Check the first visit, a direct item link and the no-script fallback.

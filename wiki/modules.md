@@ -107,3 +107,20 @@ const loading = mod.loading.images === 'auto' ? 'lazy' : mod.loading.images
 ---
 {images[0] && <img src={images[0]} alt={data.alt ?? ''} loading={loading} />}
 ```
+
+### Register controls before a section arrives
+
+An eager sibling can register a custom element in its Astro script. In `mod_overview/card.astro` put this script alongside the overview markup.
+
+```astro
+<script>
+  customElements.define('route-step', class extends HTMLElement {
+    connectedCallback() {
+      const control = this.querySelector('button')
+      if (control) control.onclick = () => this.toggleAttribute('data-active')
+    }
+  })
+</script>
+```
+
+Use `<route-step><button type="button">Choose</button></route-step>` in the deferred view. Each instance connects when inserted. Keep links and disclosures usable without scripting. Scripts in a downloaded section are never replayed. Try the direct item address in a fresh tab and test the control again after scrolling away and back.
