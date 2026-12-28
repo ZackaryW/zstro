@@ -53,6 +53,20 @@ To change just the plant cards, edit [`mod_plants/card.astro`](../examples/galle
 
 A local `index.astro`, `card.astro` or `body.astro` in `mod_<id>/` overrides the matching part. The index receives `items` and renders the cards through `<slot />`. Views receive `module`, `data`, `images` and, for items, `item`. Linked items also receive `href`. Use `template: local` to supply your own `card.astro`.
 
+### Use a collection in another module
+
+On automatic pages a custom index, card or body can read another module's localized items at build time. For example, a City walks map can list the gallery stops in order.
+
+```astro
+---
+const { itemsFor, hrefFor } = Astro.props
+const stops = itemsFor('gallery')
+---
+{stops.map(stop => <a href={hrefFor('gallery', stop.id)}>{stop.data.title}</a>)}
+```
+
+Treat the result as read-only. Each item has its original `id`, resolved `data` and `images`, plus any translation warnings. The collection uses the source module's translations. An empty module gives `[]`. A misspelled module fails the build. Run a build after editing views because inspection reads only the declarations and files.
+
 ### Link from a custom view
 
 Automatic pages also pass `hrefFor` to custom views. Use the module ID to find a section. Add an item ID to find a non-modal body. The result includes the deployment base and current language. Unknown destinations fail the build. For example, a [City walks](../examples/walks) view can link to the harbor item.

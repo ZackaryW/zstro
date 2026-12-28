@@ -14,4 +14,6 @@ For markup or behavior, check the module's `overrides` across all sources. Overr
 
 Views receive `module`, localized `data`, and `images` through `Astro.props`. Item views also have `item`, and linked items have `href`. On automatic pages, use `Astro.props.hrefFor('gallery')` for a section or `Astro.props.hrefFor('gallery', 'harbor')` for a body. These include the current locale and site base. Check for an absent image before using the first one. A fully local module uses `template: local` and requires `card.astro`.
 
+To reuse records in an automatic view, read `Astro.props.itemsFor('gallery')`. Treat the returned records as read-only. Each keeps its source module's localized data, image URLs and order. Link to a body with `hrefFor('gallery', item.id)`. Empty modules return an empty list. Unknown modules fail at build time. A host with its own routes can read `plans[lang].modules.gallery.items` and choose its own URLs.
+
 Inspecting a site reads filenames without executing components. Build and exercise any changed view, including keyboard navigation for controls and dismissal of dialogs.
