@@ -10,8 +10,10 @@ Use `npx zstro` in an [installed site](getting-started.md#start-your-own-site). 
 | `npx zstro check [directory] [--json]` | Validate site data, named actions and translations. |
 | `npx zstro dev [directory] [--port 4321]` | Preview the site with live translation warnings. |
 | `npx zstro build [directory] [--debug]` | Generate static pages. Use `--debug` to inspect [translation warnings](localization.md#inspect-missing-translations) in the output. |
+| `npx zstro ingest payload.json` | [Add one item](#ingest-a-collection-item) to an approved collection. |
+| `npx zstro gitops-install` | [Create a GitHub Actions workflow](#install-github-actions) for review. |
 
-Omit the directory to use the current folder. Both JSON commands are read-only. They validate the inputs without executing custom views. Build the site to exercise those views.
+Omit the directory to use the current folder. `inspect` and `check` are read-only. They validate the inputs without executing custom views. Build the site to exercise those views.
 
 ## Ingest a collection item
 

@@ -49,9 +49,10 @@ In [`src/[plants]/`](examples/gallery/src/%5Bplants%5D), Zstro pairs `lettuce.ya
 
 With the [CLI installed](wiki/getting-started.md#start-your-own-site), run `npx zstro check` and `npx zstro build` locally or in CI. Deploy `dist/` to a static host.
 
-## Roadmap
+## Grow a site
 
-- **Infinite scrolling** — Load more items from prebuilt static files as visitors reach the end of a long collection.
-- **Automated publishing** — Let agents send content payloads to a configurable endpoint that triggers a Git provider workflow. A [GitHub Actions workflow](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#repository_dispatch), for example, could update the source files, validate the site, and deploy a new static build.
+- **Keep views in sync.** Give each stop an [optional order](wiki/modules.md#order-a-collection). City walks uses [one collection](wiki/modules.md#use-a-collection-in-another-module) for both the carousel and the map.
+- **Load long pages in sections.** [Configure loading](wiki/modules.md#choose-when-to-load-images-and-sections) in `zstro.yaml` to defer images or entire sections until visitors scroll near them.
+- **Accept new content.** Run [`npx zstro ingest payload.json`](wiki/publishing.md) to add a translated item with images. Use [`npx zstro gitops-install`](wiki/gitops.md) to set up the same submission process through GitHub Actions in a private repository.
 
 [Build your own site](wiki/getting-started.md#start-your-own-site) · [Customize a template](wiki/modules.md#customize-a-template) · [Add languages](wiki/localization.md) · [Use Zstro inside Astro](wiki/astro.md)
