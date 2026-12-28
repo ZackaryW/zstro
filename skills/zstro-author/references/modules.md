@@ -15,6 +15,8 @@ modules:
 
 Put the hero's text in `src/welcome/data.yaml` and collection-wide text in `src/[places]/data.yaml`. Roots share the homepage. Each parent opens one document of its children in declaration order. Set `entry` to a direct child to land there, or omit it for the top. Use `links` for an ordered list of shortcuts to any module. Check `navigation.section` and `navigation.open` separately in inspection. Replace old individual child URLs and verify the new links in the built HTML. Use a simple ID such as `places`. Suffixes like `_1` and `_mobile` have special meanings.
 
+In the built site, disable JavaScript and check the primary link to `/welcome/#places`, the shortcut to `/welcome/#food` and the bare document at `/welcome/`. The bare document starts at the top. With JavaScript enabled, scroll between sections and check that the highlighted link and address follow you. Back should return to the previous page in one step. On a multilingual site, switch languages and check that the section stays selected.
+
 ## Add an item
 
 - Match the existing convention. In a bracketed collection, pair `pier.yaml` and `pier.svg` by stem. For an album place additional images under `pier/`. The cover comes first, then album files in filename order.

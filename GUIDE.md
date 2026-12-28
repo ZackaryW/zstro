@@ -204,6 +204,18 @@ Inspect the site with `npx zstro inspect --json`. The `modules.guide.navigation`
 
 Leaves have `open: null`. Modules without an entry or explicit links report `entry: null` and `links: []`.
 
+### Scroll between sections
+
+In City walks, compare three ways to open the itinerary.
+
+- Open `/en/welcome/` directly to start at the top.
+- Use the welcome module’s primary link to land at `/en/welcome/#gallery`.
+- Follow `/en/welcome/#directions` to jump to the final section.
+
+All three links work with JavaScript disabled. From the gallery, scroll up to **Before you set off** or down to **Back to the museum**.
+
+With JavaScript enabled, the navigation marks the current section and updates the address as you scroll. Switch to French at **Back to the museum** and you’ll land at `/fr/welcome/#directions`. Scrolling adds no extra steps to Back. A direct item link such as `/en/welcome/#gallery.harbor` keeps its fragment while that item is visible.
+
 ### Update links after the routing change
 
 Each parent now opens its own document. Children appear as sections, including an only child. Replace old links in content and custom views before publishing. Clean the output directory so old pages do not linger.
