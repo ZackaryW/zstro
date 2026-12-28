@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } f
 import { basename, dirname, join } from 'node:path'
 import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
+import sharp from 'sharp'
 import { parse, stringify } from 'yaml'
 import { chrome, install, project as repo, run, serve, startDev } from '../support.mjs'
 
@@ -39,6 +40,31 @@ test('standard and local views share image policy without requesting module reso
   assert.deepEqual(hints(), ['lazy', 'lazy', 'eager', 'eager', 'eager'])
   assert.ok(!readdirSync(dist).includes('_zstro'))
   assert.doesNotMatch(html('index.html'), /data-zstro-src|data-zstro-loader/)
+})
+
+test('standard images reserve their oriented dimensions and tolerate unreadable files', async t => {
+  const { put, zstro, dist } = project(t)
+  put('zstro.yaml', 'version: 1\nsources: [src]\nmodules:\n  plants: std/gallery\n')
+  put('src/[plants]/drawing.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60"/>')
+  const jpeg = await sharp({ create: { width: 50, height: 30, channels: 3, background: '#024' } })
+    .withMetadata({ orientation: 6 }).jpeg().toBuffer()
+  put('src/[plants]/portrait.jpg', jpeg)
+  put('src/[plants]/unreadable.png', 'invalid')
+  zstro('build')
+  const { page, url } = await preview(t, dist)
+  await page.goto(url)
+  for (const [ext, width, height] of [['svg', '90', '60'], ['jpg', '30', '50'], ['png', null, null]]) {
+    const images = page.locator('img[src$=".' + ext + '"]')
+    assert.equal(await images.count(), 2)
+    for (const image of await images.all()) {
+      assert.equal(await image.getAttribute('width'), width)
+      assert.equal(await image.getAttribute('height'), height)
+      // Lazy images outside the viewport can legitimately remain pending.
+      await image.scrollIntoViewIfNeeded()
+      await image.evaluate(img => img.decode().catch(() => {}))
+      assert.equal(await image.evaluate(img => img.complete && img.naturalWidth > 0), ext !== 'png')
+    }
+  }
 })
 
 function guide(t) {

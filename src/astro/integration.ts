@@ -16,6 +16,18 @@ export interface ZstroOptions {
 
 const virtual = 'virtual:zstro'
 const resolved = '\0' + virtual
+const sizeQuery = '?zstro-size'
+
+async function imageSize(file: string) {
+  try {
+    const { default: sharp } = await import('sharp')
+    const { autoOrient } = await sharp(file).metadata()
+    return autoOrient
+  } catch {
+    // Keep serving the original URL even when we cannot read its dimensions.
+    return undefined
+  }
+}
 
 export function zstro({ routes = true, debug = false, variant }: ZstroOptions = {}): AstroIntegration {
   return {
@@ -30,6 +42,9 @@ export function zstro({ routes = true, debug = false, variant }: ZstroOptions = 
             export const plans: Record<string, typeof plan>
             type Component = import('astro').AstroGlobal['self']
             export const templates: Record<string, Record<'index' | 'card' | 'body', Component>>
+          }
+          declare module 'virtual:zstro/media' {
+            export const imageSizes: ReadonlyMap<string, { width: number; height: number } | undefined>
           }`,
         })
       },
@@ -48,7 +63,8 @@ export function zstro({ routes = true, debug = false, variant }: ZstroOptions = 
           // Keep dev addresses stable across edits but distinct across builds.
           const release = command === 'dev' ? 'dev' : randomUUID()
           const revision = site.plan.variant ? hash('sha256', release + ':' + site.plan.variant, 'base64url') : release
-          return `export const revision = "${revision}"\n` + bindings(site)
+          const source = bindings(site)
+          return { site: `export const revision = "${revision}"\n` + source.site, media: source.media }
         }
         let source = compile(initial)
         addWatchFile(join(root, 'zstro.yaml'))
@@ -65,10 +81,15 @@ export function zstro({ routes = true, debug = false, variant }: ZstroOptions = 
               name: 'zstro:site',
               enforce: 'pre',
               resolveId(id) {
-                if (id === virtual) return resolved
+                if (id === virtual || id === virtual + '/media') return '\0' + id
               },
-              load(id) {
-                if (id === resolved) return source
+              async load(id) {
+                if (id === resolved) return source.site
+                if (id === resolved + '/media') return source.media
+                if (id.endsWith(sizeQuery)) {
+                  const size = await imageSize(id.slice(0, -sizeQuery.length))
+                  return 'export default ' + JSON.stringify(size)
+                }
               },
               transform(code, id) {
                 const module = scope.get(id.split('?')[0])

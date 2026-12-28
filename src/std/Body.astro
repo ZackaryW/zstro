@@ -1,4 +1,5 @@
 ---
+import { imageSizes } from 'virtual:zstro/media'
 import { namedAction } from '../core/actions.js'
 import { fallback, imageHint, title, type ViewProps } from './site.js'
 
@@ -37,7 +38,7 @@ if (target) {
   {images.length > 0 && (
     <div class="zs-media">
       {images.map((src, i) => (
-        <img src={src} alt={i ? '' : alt} data-zstro-fallback={i ? undefined : fallback(warnings, 'alt')}
+        <img src={src} {...imageSizes.get(src)} alt={i ? '' : alt} data-zstro-fallback={i ? undefined : fallback(warnings, 'alt')}
           loading={imageHint(mod, hero && i === 0)} />
       ))}
     </div>

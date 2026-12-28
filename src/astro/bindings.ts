@@ -29,19 +29,26 @@ export function bindings({ plan, plans }: ReturnType<typeof loadSitePlans>) {
 
   const files = [...images]
   const path = (file: string) => JSON.stringify(file.replaceAll('\\', '/'))
+  // Keep media separate so the standard views can read sizes without importing themselves.
+  const media = [
+    ...files.map((file, i) => 'import url' + i + ' from ' + path(file + '?url&no-inline')),
+    ...files.map((file, i) => 'import size' + i + ' from ' + path(file + '?zstro-size')),
+    'export const media = new Map([' + files.map((file, i) => '[' + JSON.stringify(file) + ',url' + i + ']').join(',') + '])',
+    'export const imageSizes = new Map([' + files.map((_, i) => '[url' + i + ',size' + i + ']').join(',') + '])',
+  ].join('\n')
   // YAML values stay JSON data, even if a field name is "__proto__".
-  return [
+  const site = [
     ...styles.map(file => 'import ' + path(file)),
     ...Array.from(imports, ([file, name]) => 'import ' + name + ' from ' + path(file)),
-    ...files.map((file, i) => 'import url' + i + ' from ' + path(file + '?url&no-inline')),
+    'import { media } from "virtual:zstro/media"',
     'export const templates = {' + templates.join(',') + '}',
     'export const plans = JSON.parse(' + JSON.stringify(JSON.stringify(plans)) + ')',
     'export const plan = plans[' + JSON.stringify(plan.lang) + ']',
-    'const media = new Map([' + files.map((file, i) => '[' + JSON.stringify(file) + ',url' + i + ']').join(',') + '])',
     'for (const site of Object.values(plans)) {',
     '  for (const mod of Object.values(site.modules)) {',
     '    for (const item of [mod, ...mod.items]) item.images = item.images.map(file => media.get(file))',
     '  }',
     '}',
   ].join('\n')
+  return { site, media }
 }
