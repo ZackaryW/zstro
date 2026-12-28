@@ -250,3 +250,33 @@ test('invalid action mappings identify the exact field in the source record', t 
     }, mapping)
   }
 })
+
+test('merge ranks across sources before numeric and named IDs, keeping covers and albums', t => {
+  const { load, put, path } = site(t, 'gallery: std/gallery', {
+    'src/[gallery]/data.yaml': 'order: custom',
+    'src/[gallery]/apple.yaml': 'order: 10',
+    'src/[gallery]/apple.jpg': '',
+    'src/[gallery]/apple/02.jpg': '',
+    'src/[gallery]/apple/01.png': '',
+    'src/gallery_10/data.yaml': 'order: 10',
+    'extra/gallery_02/data.yaml': 'order: 10',
+    'extra/[gallery]/z.yaml': 'order: -1',
+    'src/[gallery]/zero.yaml': 'order: 0',
+    'src/[gallery]/unranked.yaml': 'meta: { order: custom }',
+    'src/[gallery]/1.webp': '',
+    'extra/[gallery]/last.yaml': 'order: 9007199254740991',
+  }, '[src, extra]')
+  const { items } = load().modules.gallery
+  assert.deepEqual(items.map(item => item.id), ['z', 'zero', '2', '10', 'apple', 'last', '1', 'unranked'])
+  assert.deepEqual(items[4].images, ['apple.jpg', 'apple/01.png', 'apple/02.jpg'].map(name => path('src/[gallery]/' + name)))
+  put('extra/[gallery]/apple.yaml', 'order: 1')
+  assert.throws(load, /duplicate item apple/)
+})
+
+test('reject invalid ranks even for a single item', t => {
+  const { load, put } = site(t)
+  for (const value of ['null', 'true', '"2"', '1.2', '9007199254740992', '-9007199254740992', '"{rank}"', '[]', '{}']) {
+    put('src/[gallery]/solo.yaml', 'order: ' + value)
+    assert.throws(load, /order.*safe integer/, value)
+  }
+})

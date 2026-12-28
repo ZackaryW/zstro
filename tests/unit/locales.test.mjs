@@ -132,3 +132,18 @@ test('action IDs stay literal while labels and string URLs use the active langua
   assert.throws(() => loadSitePlans(root), error =>
     error.diagnostic.code === 'invalid_site' && error.diagnostic.field === 'href.item')
 })
+
+test('sorting uses the same rank in every locale before resolving titles', t => {
+  const { load, put, root } = site(t)
+  put('src/[walks]/harbor.yaml', { order: -10, title: '{pier}' })
+  put('src/[walks]/locale.yaml', { en: { pier: 'Harbor' }, 'pt-BR': { pier: 'Porto' } })
+  load()
+  const { plans } = loadSitePlans(root)
+  for (const [language, title] of [['en', 'Harbor'], ['pt-BR', 'Porto']]) {
+    const items = plans[language].modules.walks.items
+    assert.deepEqual(items.map(item => item.id), ['harbor', '2'])
+    assert.equal(items[0].data.title, title)
+  }
+  put('src/[walks]/harbor.yaml', { order: '{pier}' })
+  assert.throws(load, /order.*safe integer/)
+})
