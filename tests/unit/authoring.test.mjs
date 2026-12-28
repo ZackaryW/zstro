@@ -229,7 +229,7 @@ test('a failed phrase retains earlier fallback locations, including a cached ter
   const { root, put, en, fr } = site(t)
   delete fr.venue
   put('locale.yaml', {
-    en, fr: { ...fr, heading: '{start} {unknown}', start: 'Visiter {venue}' },
+    en: { ...en, start: 'Visit {venue}' }, fr: { ...fr, heading: '{start} {unknown}', start: 'Visiter {venue}' },
   })
   put('src/[gallery]/pier.yaml', { intro: '{start}', title: '{heading}' })
   const result = report('check', root, 1)
