@@ -27,7 +27,7 @@ Run `npm run demo -- walks` for City walks. Pass options after the name, as in `
 Follow the arrow under **Visit the museum** to `/en/welcome/#gallery`. Scroll up for the meeting point or down through four stops in the fictional town of Bellavista. Select **The harbor**, switch to French and check that `#gallery.harbor` stays in the address. Follow the route map to another stop and open the travel tips on the homepage.
 
 - [Shared translations](../examples/walks/locale.yaml) and the [gallery dictionary](../examples/walks/src/%5Bgallery%5D/locale.yaml) reuse a sentence with different destinations.
-- The [map view](../examples/walks/src/mod_map) draws a route through the coordinates in [map data](../examples/walks/src/map/data.yaml). Open `/pt-br/welcome/gallery/#map` and select a pin to visit its stop. Try editing `market.time` under `pt-BR` in the shared dictionary. The map and carousel both use that value.
+- The [map view](../examples/walks/src/mod_map) draws a route through the coordinates in each [gallery record](../examples/walks/src/%5Bgallery%5D/harbor.yaml). Open `/pt-br/welcome/gallery/#map` and select a pin to visit its stop. Try editing `market.time` under `pt-BR` in the shared dictionary. The map and carousel both use that value.
 
 ## Build a static site
 
