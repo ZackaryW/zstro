@@ -204,6 +204,28 @@ Inspect the site with `npx zstro inspect --json`. The `modules.guide.navigation`
 
 Leaves have `open: null`. Modules without an entry or explicit links report `entry: null` and `links: []`.
 
+### Link to a section or an item
+
+Use `npx zstro inspect --json` to find the module ID and its `items[].id` values. In a module or item YAML file, pair the action label with a destination. For example, a garden note can link to the potting guide.
+
+```yaml
+label: Read the potting guide
+href: { module: care }
+```
+
+To open a particular plant profile, add its item ID.
+
+```yaml
+label: View tomato
+href: { module: plants, item: tomato }
+```
+
+Keep the IDs literal across languages. Quote numbered IDs such as `"2"`. You can link to a modal section like `notes`. Individual dialogs have no body anchor.
+
+Run `npx zstro check --json` after editing. If you remove the tomato record and its images, the second example reports `invalid_site` at `href.item` in the file containing the action. Restore the item or update the ID, then run the check again.
+
+Use a string for a literal URL such as `https://example.org/`. `check` validates named destinations only. Verify literal URLs separately in the built site. Zstro reserves the mapping form of a record’s top-level `href` for actions. Keep unrelated fields under a separate key such as `metadata`.
+
 ### Scroll between sections
 
 In City walks, compare three ways to open the itinerary.
