@@ -1,11 +1,12 @@
 import { spawnSync } from 'node:child_process'
 
-const usage = 'Usage: npm run demo -- [gallery|walks] [--port 4321] [--debug]'
+const demos = ['gallery', 'walks', 'pages']
+const usage = `Usage: npm run demo -- [${demos.join('|')}] [--port 4321] [--debug]`
 
 export function demoArgs(args) {
   const named = args.length > 0 && !args[0].startsWith('-')
   const name = named ? args[0] : 'gallery'
-  if (name !== 'gallery' && name !== 'walks') throw Error(`Unknown demo "${name}". ${usage}`)
+  if (!demos.includes(name)) throw Error(`Unknown demo "${name}". ${usage}`)
   return ['dev', 'examples/' + name, ...args.slice(named ? 1 : 0)]
 }
 

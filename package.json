@@ -28,6 +28,7 @@
     "build": "tsc && node scripts/copy-views.mjs",
     "prepack": "npm run build",
     "test": "npm run build && node --test tests/unit/*.test.mjs",
+    "test:examples": "npm run build && node --test tests/examples/reports.test.mjs && node --test tests/examples/browser.test.mjs",
     "test:integration": "npm run build && node --test --test-concurrency=3 tests/integration/*.test.mjs",
     "demo": "npm run build && node scripts/demo.mjs"
   },

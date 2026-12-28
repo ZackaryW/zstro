@@ -8,11 +8,13 @@ test('the demo defaults to the garden and keeps flags without a name', () => {
   assert.deepEqual(demoArgs(['--port', '4322']), ['dev', 'examples/gallery', '--port', '4322'])
 })
 
-test('City walks gets its own directory and the remaining development options', () => {
-  assert.deepEqual(demoArgs(['walks', '--port', '4322', '--debug']),
-    ['dev', 'examples/walks', '--port', '4322', '--debug'])
-})
+for (const name of ['walks', 'pages']) {
+  test(`${name} gets its own directory and the remaining development options`, () => {
+    assert.deepEqual(demoArgs([name, '--port', '4322', '--debug']),
+      ['dev', 'examples/' + name, '--port', '4322', '--debug'])
+  })
+}
 
 test('unknown demo names list the available choices', () => {
-  assert.throws(() => demoArgs(['missing']), /gallery.*walks/)
+  assert.throws(() => demoArgs(['missing']), /gallery.*walks.*pages/)
 })
