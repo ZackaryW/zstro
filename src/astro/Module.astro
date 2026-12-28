@@ -1,7 +1,7 @@
 ---
 import { templates } from 'virtual:zstro'
 import type { SiteModule, SitePlan } from '../core/index.js'
-import { fallback, title, viewProps, type linkResolver } from '../std/site.js'
+import { collectionResolver, fallback, title, viewProps, type linkResolver } from '../std/site.js'
 import Modal from '../std/Modal.astro'
 
 interface Props {
@@ -12,8 +12,9 @@ interface Props {
 }
 const { site, module: mod, base, hrefFor } = Astro.props
 const { card: Card, index: Index, body: Body } = templates[mod.id]
-const props = viewProps(mod, undefined, hrefFor)
-const entries = mod.items.map(item => viewProps(mod, item, hrefFor))
+const itemsFor = collectionResolver(site)
+const props = viewProps(mod, undefined, hrefFor, itemsFor)
+const entries = mod.items.map(item => viewProps(mod, item, hrefFor, itemsFor))
 const modal = mod.template === 'std/modal'
 const { open, links } = mod.navigation
 const landing = open && site.modules[mod.navigation.entry ?? mod.children[0]]

@@ -28,11 +28,23 @@ export function fallback(warnings?: Warnings, ...fields: string[]) {
   if (affected.length) return JSON.stringify(Object.fromEntries(affected.map(field => [field, warnings[field]])))
 }
 
-export function viewProps(mod: SiteModule, item?: Item, hrefFor?: ReturnType<typeof linkResolver>) {
+type CollectionItem = Readonly<{
+  id: string
+  data: Readonly<Item['data']>
+  images: readonly string[]
+  warnings?: Readonly<Warnings>
+}>
+
+export function collectionResolver(site: SitePlan) {
+  return (moduleId: string): readonly CollectionItem[] => destinationModule(site, moduleId).items
+}
+
+export function viewProps(mod: SiteModule, item?: Item, hrefFor?: ReturnType<typeof linkResolver>,
+  itemsFor?: ReturnType<typeof collectionResolver>) {
   const { data, images } = item ?? mod
   const id = item ? itemAnchor(mod.id, item.id) : mod.id
   const href = item && mod.template !== 'std/modal' ? '#' + encodeURIComponent(id) : undefined
-  return { id, href, hrefFor, module: mod, item, data, images }
+  return { id, href, hrefFor, itemsFor, module: mod, item, data, images }
 }
 
 export type ViewProps = ReturnType<typeof viewProps>
