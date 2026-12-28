@@ -37,6 +37,15 @@ On success, look at `roots` for homepage order and `modules` for editable files.
 
 Try `node dist/cli.js inspect examples/gallery --json` to see how multiple sources work. The plant guide draws from `src/[plants]` and `season/[plants]`. The tomato record lives in `season/[plants]/tomato.yaml`. Follow each item's `file` and ordered `images` paths. An image-only item has a null `file`. A null `translations` means that scope has no dictionary.
 
+The `items` array follows display order. Only explicitly ranked records have an `order` field. For example, these entries show a ranked stop and an unranked image.
+
+```json
+[
+  { "id": "clock-tower", "order": 15, "file": "src/[gallery]/clock-tower.yaml", "images": [] },
+  { "id": "arch", "file": null, "images": ["src/[gallery]/arch.webp"] }
+]
+```
+
 Use the [navigation fields](navigation.md#open-a-guide-in-the-middle) to distinguish a section’s address from the page it opens.
 
 ## Check a site as JSON
