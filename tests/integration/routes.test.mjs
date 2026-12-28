@@ -16,12 +16,12 @@ const localizedPages = [
   ...['en', 'fr'].flatMap(tag => ['', 'welcome/', 'welcome/gallery/'].map(path => `guide/${tag}/${path}index.html`)),
 ].sort()
 
-async function preview(t, root) {
+async function preview(t, root, base = '/guide/') {
   const server = await serve(join(root, 'dist'))
   t.after(server.close)
   const browser = await chrome()
   t.after(() => browser.close())
-  return { url: server.url + '/guide/', browser }
+  return { url: server.url + base, browser }
 }
 
 test('localized pages share media and anchors and keep navigation under the Astro base', async t => {
@@ -204,4 +204,48 @@ test('custom views receive build errors identifying nonexistent link targets', t
   assert.throws(build, /gallery.*absent|absent.*gallery/i)
   write('src/map/data.yaml', { target: ['missing-module'] })
   assert.throws(build, /missing-module/)
+})
+
+test('YAML actions reach localized sections and item bodies without scripting', async t => {
+  const { root, write, build } = walks(t)
+  write('astro.config.mjs', `import zstro from 'zstro'
+export default { base: '/tour/', outDir: './dist/tour/', integrations: [zstro()] }`)
+  write('src/welcome/data.yaml', { title: '{heading}', href: { module: 'gallery' }, label: '{harbor}' })
+  write('src/notes/data.yaml', { title: '{notes}', href: { module: 'map' } })
+  write('src/[gallery]/harbor.yaml', { title: '{harbor}', href: { module: 'gallery', item: '港 2' } })
+  write('src/[gallery]/港 2.yaml', { title: 'Second stop' })
+  for (const [id, href] of Object.entries({
+    external: 'https://example.org/', relative: '../', fragment: '#gallery', unsafe: 'javascript:void(0)',
+  })) write('src/[gallery]/' + id + '.yaml', { title: id, href })
+  build()
+
+  const { browser, url } = await preview(t, root, '/tour/')
+  const page = await browser.newPage({ javaScriptEnabled: false })
+  const home = url + 'fr/'
+  await page.goto(home)
+  const action = page.locator('#welcome .zs-action')
+  assert.equal(await action.count(), 1)
+  assert.match(await action.innerText(), /Le port/)
+  await action.click()
+  assert.equal(page.url(), home + 'welcome/#gallery')
+
+  const card = page.locator('a[href="#gallery.harbor"]')
+  assert.equal(await card.locator('a').count(), 0)
+  await card.click()
+  assert.equal(page.url(), home + 'welcome/#gallery.harbor')
+  const next = page.locator('[id="gallery.harbor"] .zs-action')
+  const item = '/tour/fr/welcome/#gallery.%E6%B8%AF~2'
+  assert.equal(await next.getAttribute('href'), item)
+  assert.ok((await next.innerText()).startsWith(item))
+  await next.click()
+  assert.equal(page.url(), new URL(item, home).href)
+  assert.equal(await page.innerText('[id="gallery.港~2"] h3'), 'Second stop')
+
+  const literals = await page.locator('#gallery .zs-action').evaluateAll(links =>
+    links.map(link => link.getAttribute('href')))
+  assert.deepEqual(literals.sort(), ['https://example.org/', '../', '#gallery', item].sort())
+  await page.goto(home)
+  await page.click('#notes summary')
+  await page.click('#notes .zs-action')
+  assert.equal(page.url(), home + 'welcome/gallery/#map')
 })
