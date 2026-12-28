@@ -149,6 +149,7 @@ test('inspection reports the localized module tree and real override paths witho
   })
   assert.deepEqual(Object.keys(modules), ['welcome', 'gallery', 'map', 'tips'])
   assert.deepEqual(modules.gallery, {
+    navigation: { section: '/welcome/#gallery', open: '/welcome/gallery/', entry: null, links: [] },
     parent: 'welcome', children: ['map'], template: 'std/carousel', sources: ['src/[gallery]'],
     file: 'src/[gallery]/data.yaml', translations: 'src/[gallery]/locale.yaml',
     overrides: { index: 'src/mod_gallery/index.astro' },
@@ -257,4 +258,31 @@ test('JSON mode keeps raw YAML parser warnings off the console', t => {
   assert.doesNotMatch(JSON.stringify(report('inspect', root)), /private-sample/)
   put('src/[gallery]/pier.yaml', 'title: First\n---\ntitle: Another')
   assert.equal(report('check', root, 1).errors[0].code, 'invalid_yaml')
+})
+
+test('inspect separates a section from the action opening its children', t => {
+  const { root, put } = site(t)
+  const modules = {
+    guide: { template: 'std/hero', entry: 'gallery', links: ['intro', 'gallery'] },
+    intro: { template: 'std/article', parent: 'guide' },
+    gallery: { template: 'std/gallery', parent: 'guide' },
+  }
+  const config = { version: 1, sources: ['src'], modules }
+  put('zstro.yaml', config)
+  const result = report('inspect', root)
+  assert.deepEqual(result.modules.guide.navigation, {
+    section: '/#guide', open: '/guide/#gallery', entry: 'gallery', links: ['intro', 'gallery'],
+  })
+  assert.deepEqual(result.modules.gallery.navigation, {
+    section: '/guide/#gallery', open: null, entry: null, links: [],
+  })
+
+  modules.guide.links[1] = 'missing'
+  put('zstro.yaml', config)
+  const bad = report('inspect', root, 1)
+  assert.deepEqual(bad, report('check', root, 1))
+  assert.equal(bad.errors[0].file, 'zstro.yaml')
+  assert.equal(bad.errors[0].module, 'guide')
+  assert.equal(bad.errors[0].field, 'modules.guide.links.1')
+  assert.ok(!('modules' in bad))
 })
