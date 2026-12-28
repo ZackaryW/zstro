@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
 import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
-import { chrome, install, run, serve, startDev } from '../support.mjs'
+import { parse, stringify } from 'yaml'
+import { chrome, install, project as repo, run, serve, startDev } from '../support.mjs'
 
 function project(t) {
   const root = install('loading')
@@ -216,7 +217,7 @@ test('lazy navigation prioritizes the requested item, keeps history and permits 
     await retry.focus()
     await p.keyboard.press('Enter')
     await retry.waitFor()
-    await p.waitForFunction(() => !document.querySelector('#stops [aria-busy=true]') &&
+    await p.waitForFunction(() => !document.querySelector('#stops[aria-busy=true]') &&
       document.querySelector('#stops button:not(:disabled)'))
     assert.equal(count, 2)
     assert.equal(await p.locator('#stops article').count(), 0)
@@ -259,3 +260,81 @@ test('lazy navigation prioritizes the requested item, keeps history and permits 
     await p.close()
   })
 })
+
+test('deferred dialogs and debug warnings initialize after insertion', async t => {
+  const { root, put, zstro, dist } = guide(t)
+  const yaml = file => parse(readFileSync(join(root, file), 'utf8'))
+  const site = yaml('zstro.yaml')
+  site.modules.notes = { template: 'std/modal', parent: 'guide', loading: { modules: 'lazy' } }
+  put('zstro.yaml', stringify(site))
+  const messages = yaml('locale.yaml')
+  messages.en['ui.close'] = 'Close'
+  messages.fr['ui.close'] = 'Fermer'
+  messages.en.explanation = 'A note for readers'
+  put('locale.yaml', stringify(messages))
+  put('src/notes/data.yaml', 'title: Notes\nbody: "{explanation}"')
+  zstro('build', '--debug')
+  const { page, url } = await preview(t, dist)
+  await page.goto(url + '/fr/guide/#notes')
+  const trigger = page.locator('#notes summary')
+  await trigger.waitFor()
+  await t.test('click once and Escape returns focus', async () => {
+    await trigger.click()
+    const dialog = page.locator('#notes dialog')
+    await dialog.waitFor()
+    assert.equal(await dialog.getByRole('button', { name: 'Fermer' }).count(), 1)
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden' })
+    assert.ok(await trigger.evaluate(node => document.activeElement === node))
+  })
+  await t.test('the late warning works exactly once per field and stays out of production', async () => {
+    const warning = page.locator('#notes .zs-warning')
+    assert.equal(await warning.count(), 1)
+    if (!(await page.locator('#notes dialog').isVisible())) await trigger.click()
+    await warning.focus()
+    assert.match(await page.innerText('[role=tooltip]'), /explanation/)
+    await page.keyboard.press('Escape')
+    assert.ok(await warning.evaluate(node => document.activeElement === node))
+    await page.keyboard.press('Escape')
+    zstro('build')
+    await page.goto(url + '/fr/guide/#notes')
+    await page.locator('#notes summary').waitFor()
+    assert.equal(await page.locator('.zs-warning, [data-zstro-fallback]').count(), 0)
+  })
+})
+
+for (const [example, id, path] of [
+  ['gallery', 'plants', '/introduction/'],
+  ['walks', 'gallery', '/en/welcome/'],
+]) {
+  test('deferred controls retain scoped presentation in ' + example, async t => {
+    const { root, put, zstro, dist } = project(t)
+    cpSync(join(repo, 'examples', example), root, {
+      recursive: true,
+      filter: file => !['.astro', 'dist', 'node_modules'].includes(basename(file)),
+    })
+    const content = file => readFileSync(join(root, file), 'utf8')
+    const config = parse(content('zstro.yaml'))
+    config.modules[id].loading = { modules: 'lazy' }
+    put('zstro.yaml', stringify(config))
+    if (example === 'walks') {
+      const messages = parse(content('locale.yaml'))
+      for (const language of Object.values(messages)) language['ui.retry'] = 'Retry'
+      put('locale.yaml', stringify(messages))
+    }
+    zstro('build')
+    const { page, url } = await preview(t, dist, { viewport: { width: 680, height: 650 } })
+    await page.goto(url + path + '#' + id)
+    const section = page.locator('#' + id)
+    await section.locator('article').first().waitFor({ state: 'attached' })
+    if (example === 'gallery') {
+      assert.equal(await section.evaluate(el => getComputedStyle(el).getPropertyValue('--garden-accent').trim()), '#b44b28')
+      await page.getByRole('button', { name: 'Full sun' }).click()
+      assert.equal(await section.locator('[data-zstro-part=card]:visible').count(), 3)
+    } else {
+      const next = section.locator('.stop-controls button').last()
+      await next.click()
+      await page.waitForFunction(() => document.getElementById('stops').scrollLeft > 0)
+    }
+  })
+}
