@@ -147,3 +147,66 @@ test('unrelated Astro folders stay separate from reserved template and mobile co
   put('src/mod_gallery_mobile/data.yaml', 'title: Unexpected')
   assert.throws(load, /mod_gallery_mobile/)
 })
+
+test('each parent opens a document and every section has one address', t => {
+  const { load } = site(t, `welcome: std/hero
+  guide: { template: std/article, entry: stops, links: [overview, stops, tips] }
+  overview: { template: std/article, parent: guide }
+  stops: { template: std/gallery, parent: guide, links: [contact] }
+  tips: { template: std/modal, parent: guide }
+  map: { template: std/article, parent: stops }
+  contact: { template: std/contact, links: [stops] }`)
+  const { modules, documents } = load()
+  assert.deepEqual(documents, [
+    { path: '/', parent: null, sections: ['welcome', 'guide', 'contact'] },
+    { path: '/guide/', parent: 'guide', sections: ['overview', 'stops', 'tips'] },
+    { path: '/guide/stops/', parent: 'stops', sections: ['map'] },
+  ])
+  assert.deepEqual(modules.guide.navigation, {
+    section: '/#guide', open: '/guide/#stops', entry: 'stops', links: ['overview', 'stops', 'tips'],
+  })
+  assert.deepEqual(modules.stops.navigation, {
+    section: '/guide/#stops', open: '/guide/stops/', entry: null, links: ['contact'],
+  })
+  assert.deepEqual(modules.map.navigation, {
+    section: '/guide/stops/#map', open: null, entry: null, links: [],
+  })
+  assert.deepEqual(modules.contact.navigation.links, ['stops'])
+})
+
+test('adding siblings keeps the first child address even with forward parents', t => {
+  const source = `map: { template: std/article, parent: stops }
+  stops: { template: std/gallery, parent: guide }
+  guide: std/hero`
+  for (const suffix of ['', '\n  extra: { template: std/article, parent: stops }']) {
+    const { modules } = site(t, source + suffix).load()
+    assert.equal(modules.map.navigation.section, '/guide/stops/#map')
+  }
+})
+
+test('navigation errors identify the declaring module and field', t => {
+  for (const [value, field] of [
+    ['entry: map', 'entry'], ['entry: missing', 'entry'], ['entry: null', 'entry'],
+    ['entry: 1', 'entry'], ['entry: other', 'entry'], ['links: stops', 'links'],
+    ['links: [stops, null]', 'links.1'], ['links: [stops, stops]', 'links.1'],
+    ['links: [stops, missing]', 'links.1'], ['links: [constructor]', 'links.0'],
+  ]) {
+    const { load } = site(t, `guide: { template: std/article, ${value} }
+  other: std/hero
+  stops: { template: std/article, parent: guide }
+  map: { template: std/article, parent: stops }`)
+    assert.throws(load, error => {
+      assert.equal(error.diagnostic.module, 'guide')
+      assert.equal(error.diagnostic.field, 'modules.guide.' + field)
+      return true
+    }, value)
+  }
+  assert.throws(site(t, 'guide: { template: std/article, entry: guide }').load, /direct child/i)
+})
+
+test('reject documents that would overwrite one another on case-insensitive disks', t => {
+  assert.throws(site(t, `Guide: std/article
+  guide: std/article
+  first: { template: std/article, parent: Guide }
+  second: { template: std/article, parent: guide }`).load, /conflicting document/i)
+})
