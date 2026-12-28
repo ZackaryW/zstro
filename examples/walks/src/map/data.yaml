@@ -2,8 +2,3 @@ title: "{map}"
 eyebrow: "{walk}"
 description: "{directions}"
 diagram: "{diagram}"
-stops:
-  - { id: harbor, name: "{pier}", time: "{pier.time}", x: 16, y: 73 }
-  - { id: market, name: "{market}", time: "{market.time}", x: 37, y: 47 }
-  - { id: observatory, name: "{observatory}", time: "{observatory.time}", x: 69, y: 22 }
-  - { id: tram, name: "{tram}", time: "{tram.time}", x: 86, y: 56 }

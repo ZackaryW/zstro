@@ -1,5 +1,6 @@
 order: 40
-eyebrow: "04 / {tram.time}"
+map: { x: 86, y: 56 }
+eyebrow: "{tram.time}"
 title: "{tram}"
 description: "{tram.lead}"
 body: "{tram.body}"

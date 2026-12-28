@@ -1,5 +1,6 @@
 order: 20
-eyebrow: "02 / {market.time}"
+map: { x: 37, y: 47 }
+eyebrow: "{market.time}"
 title: "{market}"
 description: "{market.lead}"
 body: "{market.body}"

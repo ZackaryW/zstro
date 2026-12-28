@@ -1,5 +1,6 @@
 order: 10
-eyebrow: "01 / {pier.time}"
+map: { x: 16, y: 73, label: "{pier}" }
+eyebrow: "{pier.time}"
 title: "{harbor}"
 description: "{pier.lead}"
 body: "{pier.body}"

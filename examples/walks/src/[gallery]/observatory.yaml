@@ -1,5 +1,6 @@
 order: 30
-eyebrow: "03 / {observatory.time}"
+map: { x: 69, y: 22 }
+eyebrow: "{observatory.time}"
 title: "{observatory}"
 description: "{observatory.lead}"
 body: "{observatory.body}"

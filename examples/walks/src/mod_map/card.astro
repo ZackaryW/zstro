@@ -1,14 +1,24 @@
 ---
-interface Stop {
-  id: string
-  name: string
-  time: string
-  x: number
-  y: number
+const { data, hrefFor, itemsFor } = Astro.props
+
+function coordinate(id: string, point: Record<string, unknown> | undefined, key: 'x' | 'y') {
+  const value = point?.[key]
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100) {
+    throw Error(`Stop ${id} needs map.${key} between 0 and 100`)
+  }
+  return value
 }
 
-const { data, hrefFor } = Astro.props
-const stops: Stop[] = data.stops
+interface Stop {
+  id: string
+  data: { title: string, eyebrow: string, map?: { x: number, y: number, label?: string } }
+}
+
+const stops = (itemsFor('gallery') as readonly Stop[]).map(({ id, data: stop }) => ({
+  id, name: stop.map?.label ?? stop.title, time: stop.eyebrow,
+  x: coordinate(id, stop.map, 'x'), y: coordinate(id, stop.map, 'y'),
+}))
+
 // Coordinates in the itinerary are percentages of the 5:4 chart.
 const route = stops.map(({ x, y }) => `${x * 5},${y * 4}`).join(' ')
 ---
