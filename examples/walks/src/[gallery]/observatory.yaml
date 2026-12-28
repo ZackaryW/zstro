@@ -1,3 +1,4 @@
+order: 30
 eyebrow: "03 / {observatory.time}"
 title: "{observatory}"
 description: "{observatory.lead}"

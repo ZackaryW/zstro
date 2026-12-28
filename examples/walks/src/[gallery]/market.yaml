@@ -1,3 +1,4 @@
+order: 20
 eyebrow: "02 / {market.time}"
 title: "{market}"
 description: "{market.lead}"

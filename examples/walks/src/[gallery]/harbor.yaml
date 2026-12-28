@@ -1,3 +1,4 @@
+order: 10
 eyebrow: "01 / {pier.time}"
 title: "{harbor}"
 description: "{pier.lead}"
