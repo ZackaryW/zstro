@@ -28,6 +28,56 @@ The static site lands in `examples/gallery/dist/`. Replace `examples/gallery` wi
 
 Each command accepts an optional site directory, for example `npx zstro check ./my-site`.
 
+## Check a site as JSON
+
+Run `npx zstro check --json` from the site root, or pass a directory before `--json`. In this checkout, use `node dist/cli.js check examples/walks --json` after `npm run build`.
+
+Read the single JSON object on stdout even when the command fails. Check `valid` and diagnostic `code` values. Message wording can change. Files are relative to the site root.
+
+A complete site exits 0.
+
+```json
+{"schemaVersion":1,"valid":true,"warnings":[],"errors":[]}
+```
+
+In a copy of City walks, remove the French `harbor` entry from `locale.yaml`. English supplies the missing title, so the check still exits 0.
+
+```json
+{
+  "schemaVersion": 1,
+  "valid": true,
+  "warnings": [{
+    "code": "missing_translation",
+    "message": "Missing fr translation for harbor. Showing en. Field gallery / harbor / title in src/[gallery]/harbor.yaml.",
+    "locale": "fr", "fallback": "en", "key": "harbor", "chain": ["harbor"],
+    "module": "gallery", "item": "harbor",
+    "file": "src/[gallery]/harbor.yaml", "field": "title"
+  }],
+  "errors": []
+}
+```
+
+The file points to the use of the key. Restore `harbor: Le port` under `fr` in the shared dictionary and run the check again to clear the warning.
+
+For a failure example, change only the French value to `harbor: "{harbor}"`. This creates a cycle. The command exits 1.
+
+```json
+{
+  "schemaVersion": 1,
+  "valid": false,
+  "warnings": [],
+  "errors": [{
+    "code": "translation_cycle",
+    "message": "fr gallery / harbor / title in src/[gallery]/harbor.yaml: translation cycle harbor -> harbor",
+    "locale": "fr", "key": "harbor", "chain": ["harbor", "harbor"],
+    "module": "gallery", "item": "harbor",
+    "file": "src/[gallery]/harbor.yaml", "field": "title"
+  }]
+}
+```
+
+Fix the first error and rerun the check. Earlier warnings stay in the report. Other error codes include `unresolved_translation`, `invalid_yaml`, `duplicate_item`, and `invalid_site`.
+
 ## Explore the demos
 
 Run `npm run demo` for the garden or `npm run demo -- walks` for City walks. Pass options after the name, as in `npm run demo -- walks --port 4322`.
