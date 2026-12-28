@@ -15,6 +15,10 @@ jobs:
   prepare:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
+    outputs:
+      tree: ${{ steps.candidate.outputs.tree }}
+      digest: ${{ steps.candidate.outputs.digest }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -24,8 +28,96 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: npm ci
+      - run: test -z "$(git status --porcelain)"
       - name: Ingest one submission
         env:
           GH_TOKEN: ${{ github.token }}
         run: node node_modules/zstro/dist/gitops/receive.js
-      - run: node_modules/.bin/zstro check --json
+      - name: Verify sources and build clean output
+        id: candidate
+        run: node node_modules/zstro/dist/gitops/prepare.js
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        id: upload
+        with:
+          name: candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate/
+          if-no-files-found: error
+
+  accept:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.accept.outputs.revision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/candidate
+      - name: Accept the checked source tree
+        id: accept
+        shell: bash
+        env:
+          EXPECTED_TREE: ${{ needs.prepare.outputs.tree }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          patch="$RUNNER_TEMP/candidate/source.patch"
+          test -f "$patch"
+          if [ -s "$patch" ]; then
+            git apply --cached --binary "$patch"
+          fi
+          test "$(git write-tree)" = "$EXPECTED_TREE"
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'content: accept validated Zstro submission'
+            git push origin "HEAD:$GITHUB_REF"
+          fi
+          revision=$(git rev-parse HEAD)
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          echo "Accepted $revision, awaiting deployment."
+
+  deploy:
+    needs: [prepare, accept]
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: zstro-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.accept.outputs.revision }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/candidate
+      - name: Hand the matching build to the site owner
+        id: publish
+        shell: bash
+        env:
+          ACCEPTED_REVISION: ${{ needs.accept.outputs.revision }}
+          EXPECTED_DIGEST: ${{ needs.prepare.outputs.digest }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$ACCEPTED_REVISION"
+          archive="$RUNNER_TEMP/candidate/site.tar.gz"
+          test "$(shasum -a 256 "$archive" | cut -d ' ' -f1)" = "$EXPECTED_DIGEST"
+          output=$(mktemp -d "$RUNNER_TEMP/site.XXXXXXXX")
+          trap 'rm -rf "$output"' EXIT
+          tar -xzf "$archive" -C "$output"
+          if [ "$(git ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)" != "$ACCEPTED_REVISION" ]; then
+            echo "The branch moved. Skipping stale revision $ACCEPTED_REVISION."
+            exit 1
+          fi
+          if [ ! -e .github/zstro-deploy ]; then
+            echo "Accepted $ACCEPTED_REVISION, awaiting deployment. No adapter configured."
+            exit 0
+          fi
+          ./.github/zstro-deploy "$output" "$ACCEPTED_REVISION"
+          echo "Published $ACCEPTED_REVISION."
