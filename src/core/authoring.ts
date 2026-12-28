@@ -26,6 +26,7 @@ function inventory(root: string, plan: SitePlan, origins: Origins) {
     const inputs = origins.get(mod.id)!
     return [mod.id, {
       template: mod.template, parent: mod.parent, children: mod.children,
+      navigation: mod.navigation,
       sources: inputs.sources.map(path), file: path(inputs.file), translations: path(inputs.translations),
       overrides: Object.fromEntries(Object.entries(mod.overrides).map(([part, file]) => [part, path(file)])),
       items: mod.items.map(item => ({
