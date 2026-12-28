@@ -1,0 +1,25 @@
+# Author with a coding agent
+
+[Wiki index](README.md) · [Inspect a site](cli.md#inspect-a-site-before-editing) · [Check an edit](cli.md#check-a-site-as-json)
+
+The npm package includes [zstro-author](../skills/zstro-author/SKILL.md). To opt in, point your agent at `node_modules/zstro/skills/zstro-author/SKILL.md` or copy that entire skill folder to a location your agent supports. The references travel with it. Installing Zstro leaves agent settings alone.
+
+## Start with an existing site
+
+1. From the [installed site](getting-started.md#start-your-own-site), ask the agent to run `npx zstro inspect --json`. Use the module and item IDs to find the files to edit.
+2. Change the source records, images and translations. For an internal action, [link by ID](navigation.md#link-to-a-section-or-an-item) so the target can move.
+3. Run `npx zstro check --json`. Fix any errors and review warnings, then run `npx zstro build` and test the affected links.
+
+## Add Clock Tower to City walks
+
+Try this in a copy of [City walks](../examples/walks) with Zstro installed. Provide a local picture and the new stop's coordinates, distance, and time. Give the agent this request.
+
+> Use zstro-author to add Clock Tower as the fifth stop in all three languages. Update the route and verify the map and language switcher.
+
+The agent should make and verify the following changes.
+
+1. Run `npx zstro inspect --json`. Follow `modules.gallery` to the collection, its [dictionary](localization.md#reuse-a-phrase-in-two-modules), and its child map.
+2. Add `waterfront-clock.yaml` and a matching image in `src/[gallery]/`. This ID sorts after `tram`. Follow the existing stop fields, including the numbered eyebrow and image description.
+3. Put the shared name and time in `locale.yaml`. Add gallery copy in `src/[gallery]/locale.yaml`. Update the three `overview` strings with the new counts and totals.
+4. Add the stop to [`src/map/data.yaml`](../examples/walks/src/map/data.yaml) using the same ID. Review the arrival and departure instructions in the map, welcome, overview and directions dictionaries. In particular, `wayHome` in `src/directions/locale.yaml` describes the return from the last stop.
+5. Run `npx zstro check --json`, resolve any missing translations, then run `npx zstro build`. Open `/en/welcome/gallery/#map` in the built site, select the fifth pin and switch languages. Verify that the title changes, the URL keeps `#gallery.waterfront-clock`, and the itinerary shows five stops in every language.

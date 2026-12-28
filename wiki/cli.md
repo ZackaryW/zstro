@@ -1,0 +1,96 @@
+# CLI reference
+
+[Wiki index](README.md) · [Inspect a site](#inspect-a-site-before-editing) · [Check a site](#check-a-site-as-json)
+
+Use `npx zstro` in an [installed site](getting-started.md#start-your-own-site). In the Zstro repository, run `npm run build` first and use `node dist/cli.js` with a demo directory.
+
+| Command | Purpose |
+| --- | --- |
+| `npx zstro inspect [directory] --json` | Find source files, overrides, items and navigation targets. |
+| `npx zstro check [directory] [--json]` | Validate site data, named actions and translations. |
+| `npx zstro dev [directory] [--port 4321]` | Preview the site with live translation warnings. |
+| `npx zstro build [directory] [--debug]` | Generate static pages. Use `--debug` to inspect [translation warnings](localization.md#inspect-missing-translations) in the output. |
+
+Omit the directory to use the current folder. Both JSON commands are read-only. They validate the inputs without executing custom views. Build the site to exercise those views.
+
+## Inspect a site before editing
+
+Run `npx zstro inspect --json` in an installed project. In this checkout, run `node dist/cli.js inspect examples/walks --json`. An invalid site returns the same diagnostics as a JSON check and no partial inventory.
+
+On success, look at `roots` for homepage order and `modules` for editable files. City walks lists `en`, `fr`, and `pt-BR` in `languages`, with `en` as `defaultLanguage`. The shared dictionary is `locale.yaml`. This excerpt from `modules.gallery` shows the first item.
+
+```json
+{
+  "template": "std/carousel",
+  "parent": "welcome",
+  "children": ["map"],
+  "navigation": { "section": "/welcome/#gallery", "open": "/welcome/gallery/#map", "entry": "map", "links": [] },
+  "sources": ["src/[gallery]"],
+  "file": "src/[gallery]/data.yaml",
+  "translations": "src/[gallery]/locale.yaml",
+  "overrides": { "index": "src/mod_gallery/index.astro" },
+  "items": [
+    { "id": "harbor", "file": "src/[gallery]/harbor.yaml", "images": ["src/[gallery]/harbor.svg"] }
+  ]
+}
+```
+
+Try `node dist/cli.js inspect examples/gallery --json` to see how multiple sources work. The plant guide draws from `src/[plants]` and `season/[plants]`. The tomato record lives in `season/[plants]/tomato.yaml`. Follow each item's `file` and ordered `images` paths. An image-only item has a null `file`. A null `translations` means that scope has no dictionary.
+
+Use the [navigation fields](navigation.md#open-a-guide-in-the-middle) to distinguish a section’s address from the page it opens.
+
+## Check a site as JSON
+
+Run `npx zstro check --json` from the site root, or pass a directory before `--json`. In this checkout, use `node dist/cli.js check examples/walks --json`.
+
+Read the single JSON object on stdout even when the command fails. Check `valid` and diagnostic `code` values. Message wording can change. Files are relative to the site root.
+
+### Clean site
+
+A complete site exits 0.
+
+```json
+{"schemaVersion":1,"valid":true,"warnings":[],"errors":[]}
+```
+
+### Missing translation
+
+In a copy of [City walks](../examples/walks), remove the French `harbor` entry from `locale.yaml`. English supplies the missing title, so the check still exits 0.
+
+```json
+{
+  "schemaVersion": 1,
+  "valid": true,
+  "warnings": [{
+    "code": "missing_translation",
+    "message": "Missing fr translation for harbor. Showing en. Field gallery / harbor / title in src/[gallery]/harbor.yaml.",
+    "locale": "fr", "fallback": "en", "key": "harbor", "chain": ["harbor"],
+    "module": "gallery", "item": "harbor",
+    "file": "src/[gallery]/harbor.yaml", "field": "title"
+  }],
+  "errors": []
+}
+```
+
+The file points to the use of the key. Restore `harbor: Le port` under `fr` in the shared dictionary and run the check again to clear the warning.
+
+### Translation cycle
+
+Change only the French value to `harbor: "{harbor}"`. This creates a cycle. The command exits 1.
+
+```json
+{
+  "schemaVersion": 1,
+  "valid": false,
+  "warnings": [],
+  "errors": [{
+    "code": "translation_cycle",
+    "message": "fr gallery / harbor / title in src/[gallery]/harbor.yaml: translation cycle harbor -> harbor",
+    "locale": "fr", "key": "harbor", "chain": ["harbor", "harbor"],
+    "module": "gallery", "item": "harbor",
+    "file": "src/[gallery]/harbor.yaml", "field": "title"
+  }]
+}
+```
+
+Restore `harbor: Le port` under `fr` and rerun the check. Zstro reports the first error and keeps any earlier warnings in the report. Other error codes include `unresolved_translation`, `invalid_yaml`, `duplicate_item`, and `invalid_site`.

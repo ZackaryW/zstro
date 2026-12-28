@@ -1,0 +1,65 @@
+# Getting started
+
+[Wiki index](README.md) · [Start your own site](#start-your-own-site) · [CLI reference](cli.md)
+
+Use Node.js 24 or newer. From the root of the Zstro repository, install the dependencies and start Kitchen garden.
+
+```sh
+npm ci
+npm run demo
+```
+
+Open the address printed in your terminal. Stop the server with Ctrl+C before starting another demo on the same port.
+
+## Explore the demos
+
+### Kitchen garden
+
+Follow the arrow under **Grow a little green.** to `/introduction/#plants`, filter six crops by light and choose **Cherry tomato**. Compare the flower and fruit in its album, then open the care guide at `/introduction/plants/#care`. Back on the homepage, open any of the three questions at the potting bench.
+
+- The [site declaration](../examples/gallery/zstro.yaml) combines two sources. The [seasonal crops](../examples/gallery/season) join the [main collection](../examples/gallery/src/%5Bplants%5D). Try changing `sources` to `[src]` in a copy. The guide drops from six crops to four. The filters and counts come from the remaining items.
+- [Plant views](../examples/gallery/src/mod_plants) customize the index, card and body independently. [Scoped styles](../examples/gallery/src/styling_plants) belong to the guide. Remove those two folders in a copy to try the standard gallery with the same records.
+
+### City walks
+
+Run `npm run demo -- walks` for City walks. Pass options after the name, as in `npm run demo -- walks --port 4322`.
+
+Follow the arrow under **Visit the museum** to `/en/welcome/#gallery`. Scroll up for the meeting point or down through four stops in the fictional town of Bellavista. Select **The harbor**, switch to French and check that `#gallery.harbor` stays in the address. Follow the route map to another stop and open the travel tips on the homepage.
+
+- [Shared translations](../examples/walks/locale.yaml) and the [gallery dictionary](../examples/walks/src/%5Bgallery%5D/locale.yaml) reuse a sentence with different destinations.
+- The [map view](../examples/walks/src/mod_map) draws a route through the coordinates in [map data](../examples/walks/src/map/data.yaml). Open `/pt-br/welcome/gallery/#map` and select a pin to visit its stop. Try editing `market.time` under `pt-BR` in the shared dictionary. The map and carousel both use that value.
+
+## Build a static site
+
+From the repository root, build the package, check the garden’s configuration, then generate its pages.
+
+```sh
+npm run build
+node dist/cli.js check examples/gallery
+node dist/cli.js build examples/gallery
+```
+
+The static site lands in `examples/gallery/dist/`. Replace `examples/gallery` with `examples/walks` to build the multilingual example.
+
+## Start your own site
+
+1. Copy `zstro.yaml`, `src/`, and `season/` from [Kitchen garden](../examples/gallery) into an empty directory. Change the homepage title in `src/introduction/data.yaml`.
+2. Run `npm pack` in the Zstro checkout. In your new site directory, install the resulting package with `npm install /path/to/zstro-0.1.0.tgz`. Use the actual path to the tarball that `npm pack` creates.
+3. Run `npx zstro dev` in your site directory. Open the URL in the terminal and check your new title.
+
+| Command | What it does |
+| --- | --- |
+| `npx zstro check` | Validate the site and its translations. |
+| `npx zstro dev` | Start a local preview. Add `--port 4322` to choose a port. |
+| `npx zstro build` | Write the static site to `dist/`. |
+
+Each command accepts an optional site directory, for example `npx zstro check ./my-site`.
+
+Deploy the contents of `dist/` to a static host. To edit the site, [organize your modules](modules.md) or [use the authoring skill](authoring.md).
+
+## Verify
+
+Run these checks from the framework repository.
+
+- `npm test` builds the package and checks discovery, validation, translation and route helpers.
+- `npm run test:integration` installs the tarball into temporary projects and runs local Chrome. It covers the garden, localized pages, language switching, debug warnings and host-controlled routes. The fixtures are self-contained.

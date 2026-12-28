@@ -4,7 +4,7 @@
 
 Define your site once in `zstro.yaml`. You and your coding agent can then add items, images, and translations without editing page code. Each parent opens a scrolling guide with its children in order. Zstro builds the links for every language. No backend required.
 
-[Try the demos](#try-it) · [Compare frameworks](#where-zstro-fits) · [Use the authoring skill](GUIDE.md#author-with-a-coding-agent) · [Read the guide](GUIDE.md)
+[Try the demos](#try-it) · [Compare frameworks](#where-zstro-fits) · [Use the authoring skill](wiki/authoring.md) · [Browse the wiki](wiki/README.md)
 
 <a href="examples/gallery"><img src="examples/gallery.png" alt="Kitchen garden homepage with an illustrated windowsill garden and a link to the plant guide" width="49%"></a>
 <a href="examples/walks"><img src="examples/walks.png" alt="City walks in French with a language selector and an illustrated harbor" width="49%"></a>
@@ -47,11 +47,11 @@ modules:
 
 In [`src/[plants]/`](examples/gallery/src/%5Bplants%5D), Zstro pairs `lettuce.yaml` with `lettuce.svg` and links the card to `/introduction/#plants.lettuce`. Add another pair to list a new plant. Edit the [card component](examples/gallery/src/mod_plants/card.astro) to redesign every card.
 
-With the [CLI installed](GUIDE.md#start-your-own-site), run `npx zstro check` and `npx zstro build` locally or in CI. Deploy `dist/` to a static host.
+With the [CLI installed](wiki/getting-started.md#start-your-own-site), run `npx zstro check` and `npx zstro build` locally or in CI. Deploy `dist/` to a static host.
 
 ## Roadmap
 
 - **Infinite scrolling** — Load more items from prebuilt static files as visitors reach the end of a long collection.
 - **Automated publishing** — Let agents send content payloads to a configurable endpoint that triggers a Git provider workflow. A [GitHub Actions workflow](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#repository_dispatch), for example, could update the source files, validate the site, and deploy a new static build.
 
-[Build your own site](GUIDE.md#start-your-own-site) · [Customize a template](GUIDE.md#customize-a-template) · [Add languages](GUIDE.md#publish-in-more-than-one-language) · [Use Zstro inside Astro](GUIDE.md#use-inside-astro)
+[Build your own site](wiki/getting-started.md#start-your-own-site) · [Customize a template](wiki/modules.md#customize-a-template) · [Add languages](wiki/localization.md) · [Use Zstro inside Astro](wiki/astro.md)
