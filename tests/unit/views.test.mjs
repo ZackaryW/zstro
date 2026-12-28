@@ -24,3 +24,16 @@ test('item props share a stable anchor with the body in a mixed-language gallery
   assert.deepEqual(entry.images, item.images)
   assert.equal(viewProps({ ...mod, template: 'std/modal' }, item).href, undefined)
 })
+
+test('automatic views share the selected plan without reordering or copying records', async () => {
+  const { collectionResolver } = await import('../../dist/std/site.js')
+  const items = [{ id: 'z', data: { title: 'Dernier' }, images: ['/demo/z.jpg'], warnings: {} }, { id: 'a' }]
+  const modules = { gallery: { items }, empty: { items: [] } }
+  const itemsFor = collectionResolver({ modules })
+  const view = viewProps({ id: 'map' }, undefined, undefined, itemsFor)
+  assert.equal(view.itemsFor('gallery'), items)
+  assert.equal(view.itemsFor('empty'), modules.empty.items)
+  for (const id of ['missing', 'constructor', '__proto__']) {
+    assert.throws(() => view.itemsFor(id), new RegExp(id))
+  }
+})
