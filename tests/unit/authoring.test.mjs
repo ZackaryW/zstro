@@ -147,9 +147,12 @@ test('inspection reports the localized module tree and real override paths witho
     ...clean, title: 'City walks', defaultLanguage: 'en', languages: ['en', 'fr', 'pt-BR'],
     translations: 'locale.yaml', roots: ['welcome', 'tips'],
   })
-  assert.deepEqual(Object.keys(modules), ['welcome', 'gallery', 'map', 'tips'])
+  assert.deepEqual(modules.welcome.children, ['overview', 'gallery', 'directions'])
+  assert.deepEqual(modules.welcome.navigation, {
+    section: '/#welcome', open: '/welcome/#gallery', entry: 'gallery', links: ['overview', 'gallery', 'directions'],
+  })
   assert.deepEqual(modules.gallery, {
-    navigation: { section: '/welcome/#gallery', open: '/welcome/gallery/', entry: null, links: [] },
+    navigation: { section: '/welcome/#gallery', open: '/welcome/gallery/#map', entry: 'map', links: [] },
     parent: 'welcome', children: ['map'], template: 'std/carousel', sources: ['src/[gallery]'],
     file: 'src/[gallery]/data.yaml', translations: 'src/[gallery]/locale.yaml',
     overrides: { index: 'src/mod_gallery/index.astro' },
@@ -167,6 +170,8 @@ test('inspection finds the seasonal tomato and keeps album order across sources'
   const { modules, languages, translations } = report('inspect', 'examples/gallery')
   assert.deepEqual(languages, ['en'])
   assert.equal(translations, null)
+  assert.equal(modules.introduction.navigation.open, '/introduction/#plants')
+  assert.equal(modules.plants.navigation.open, '/introduction/plants/#care')
   assert.deepEqual(modules.plants.sources, ['src/[plants]', 'season/[plants]'])
   assert.deepEqual(modules.plants.items.at(-1), {
     id: 'tomato', file: 'season/[plants]/tomato.yaml',

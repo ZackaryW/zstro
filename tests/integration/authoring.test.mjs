@@ -23,9 +23,20 @@ test('the npm package ships a self-contained skill and its read-only CLI workflo
   for (const dir of ['.agents', '.codex']) assert.equal(existsSync(join(root, dir)), false)
 
   const json = command => JSON.parse(run(root, process.execPath, [join(pkg, 'dist/cli.js'), command, '--json']))
-  writeFileSync(join(root, 'zstro.yaml'), 'version: 1\nsources: [src]\nmodules: { guide: std/gallery }\n')
+  writeFileSync(join(root, 'zstro.yaml'), `version: 1
+sources: [src]
+modules:
+  welcome: { template: std/hero, entry: guide, links: [intro, guide, tips] }
+  intro: { template: std/article, parent: welcome }
+  guide: { template: std/gallery, parent: welcome }
+  tips: { template: std/article, parent: welcome }
+`)
   mkdirSync(join(root, 'src/[guide]'), { recursive: true })
-  const [source] = json('inspect').modules.guide.sources
+  const { welcome, guide } = json('inspect').modules
+  assert.equal(welcome.navigation.open, '/welcome/#guide')
+  assert.deepEqual(welcome.navigation.links, ['intro', 'guide', 'tips'])
+  assert.equal(guide.navigation.section, welcome.navigation.open)
+  const [source] = guide.sources
   writeFileSync(join(root, source, 'pier.yaml'), 'title: The pier\n')
   assert.deepEqual(json('check'), { schemaVersion: 1, valid: true, warnings: [], errors: [] })
   assert.equal(json('inspect').modules.guide.items[0].file, 'src/[guide]/pier.yaml')

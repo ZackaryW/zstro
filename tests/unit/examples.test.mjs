@@ -6,6 +6,9 @@ test('the plant guide combines seasonal crops, nested care and three replaceable
   const { modules, sources } = loadSite('examples/gallery')
   assert.equal(sources.length, 2)
   assert.equal(modules.care.parent, 'plants')
+  const actions = modules.notes.items.slice(1).map(note => new URL(note.data.href, 'https://example.org/'))
+  assert.deepEqual(actions.map(url => url.pathname + url.hash),
+    [modules.plants.navigation.section, modules.care.navigation.section])
   assert.deepEqual(Object.keys(modules.plants.overrides).sort(), ['body', 'card', 'index'])
   assert.deepEqual(modules.plants.items.map(item => item.id),
     ['basil', 'chives', 'lettuce', 'peas', 'radish', 'tomato'])
@@ -21,6 +24,7 @@ test('every language of City walks has a full itinerary, directions and translat
   assert.deepEqual(Object.keys(plans), ['en', 'fr', 'pt-BR'])
   assert.deepEqual(warnings, [])
   for (const { modules } of Object.values(plans)) {
+    assert.deepEqual(modules.welcome.children, ['overview', 'gallery', 'directions'])
     assert.equal(modules.gallery.template, 'std/carousel')
     assert.deepEqual(modules.gallery.items.map(item => item.id), ['harbor', 'market', 'observatory', 'tram'])
     for (const item of modules.gallery.items) {
@@ -29,6 +33,10 @@ test('every language of City walks has a full itinerary, directions and translat
     assert.equal(modules.map.parent, 'gallery')
     assert.equal(modules.map.template, 'local')
     assert.equal(modules.tips.items.length, 3)
+  }
+  for (const id of ['overview', 'directions']) {
+    const titles = Object.values(plans).map(plan => plan.modules[id].data.title)
+    assert.ok(titles.every(title => typeof title === 'string' && title.trim()))
   }
   assert.equal(plans.fr.modules.gallery.items[0].data.title, 'Le port')
 })
