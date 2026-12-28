@@ -157,14 +157,25 @@ test('Kitchen garden filters the plant guide and opens the tomato album and care
   assert.match(await page.innerText('#care'), /drainage/)
 })
 
-test('City walks reaches the same harbor by carousel and map in each language', async t => {
-  const { page, url } = await preview(t, 'walks')
+for (const variant of ['default', 'pocket']) test('City walks reaches the harbor by carousel and map in ' + variant, async t => {
+  const { page, url, cli, root } = await preview(t, 'walks', undefined, variant)
+  const pocket = variant === 'pocket'
+  function routes() {
+    return readdirSync(join(root, 'dist'), { recursive: true })
+      .filter(path => path.endsWith('.html')).map(path => path.replaceAll('\\', '/')).sort()
+  }
+  const single = ['index.html', 'welcome/index.html', 'welcome/gallery/index.html']
+  const full = ['index.html', ...['en', 'fr', 'pt-br'].flatMap(tag => single.map(path => tag + '/' + path))]
+  assert.deepEqual(routes(), (pocket ? single : full).sort())
   const names = { en: 'The harbor', fr: 'Le port', 'pt-BR': 'O porto' }
-  const languages = Object.keys(names)
+  const languages = pocket ? ['fr'] : Object.keys(names)
   for (const [index, lang] of languages.entries()) {
-    const home = url + '/' + lang.toLowerCase() + '/'
+    const home = pocket ? url + '/' : url + '/' + lang.toLowerCase() + '/'
     const walk = home + 'welcome/'
     await page.goto(home)
+    assert.equal(page.url(), home)
+    assert.equal(await page.locator('html').getAttribute('lang'), lang)
+    if (pocket) assert.equal(await page.locator('.zs-language, [hreflang]').count(), 0)
     await page.locator('#welcome .zs-children a').click()
     await page.waitForURL(walk + '#gallery')
     const controls = page.locator('button[aria-controls="stops"]')
@@ -180,10 +191,17 @@ test('City walks reaches the same harbor by carousel and map in each language', 
     await page.waitForURL(walk + 'gallery/#map')
     await page.locator('#map .pin').first().click()
     await page.waitForURL(walk + '#gallery.harbor')
+    if (pocket) {
+      assert.equal(await harbor.innerText(), names.fr)
+      assert.equal(await page.locator('.zs-language, [hreflang]').count(), 0)
+      continue
+    }
     const next = languages[(index + 1) % languages.length]
     await page.locator('.zs-language summary').click()
     await page.locator(`a[hreflang="${next}"]`).click()
     await page.waitForURL(url + '/' + next.toLowerCase() + '/welcome/#gallery.harbor')
     assert.equal(await harbor.innerText(), names[next])
   }
+  cli('build', '--variant', pocket ? 'default' : 'pocket')
+  assert.deepEqual(routes(), (pocket ? full : single).sort())
 })

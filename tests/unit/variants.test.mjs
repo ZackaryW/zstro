@@ -35,6 +35,75 @@ test('selection is exact and independent of declaration order', t => {
   assert.throws(() => loadSite(root, { variant: 'default' }), /default/)
 })
 
+test('a published subset keeps its own language order, entry default and filtered pages', t => {
+  const { root, declare, site } = fixture(t)
+  site.localization = {
+    default: 'en', locales: { en: { label: 'English' }, 'pt-BR': { label: 'Português' }, fr: { label: 'Français' } },
+  }
+  site.pages.home = ['banner@short']
+  writeFileSync(join(root, 'locale.yaml'), stringify({
+    en: { 'ui.languageMenu': 'Language' }, fr: { 'ui.languageMenu': 'Langue' }, 'pt-BR': { 'ui.languageMenu': 'Idioma' },
+  }))
+  declare({ default: { locales: ['fr', 'en'] }, short: { locales: ['FR', 'pt-br'] }, all: {} })
+  const full = loadSitePlans(root)
+  assert.deepEqual(Object.keys(full.plans), ['fr', 'en'])
+  assert.equal(full.plan, full.plans.en)
+  assert.deepEqual(full.plans.fr.pages.home.sections, [])
+  const short = loadSitePlans(root, { variant: 'short' })
+  assert.deepEqual(Object.keys(short.plans), ['fr', 'pt-BR'])
+  assert.equal(short.plan, short.plans.fr)
+  for (const plan of Object.values(short.plans)) {
+    assert.equal(plan.localization.default, 'fr')
+    assert.equal(plan.localization.locales['pt-BR'].label, 'Português')
+    assert.deepEqual(Object.keys(plan.localization.locales), ['fr', 'pt-BR'])
+    assert.equal(plan.pages.home.sections[0].selector, 'banner@short')
+  }
+  assert.deepEqual(Object.keys(loadSitePlans(root, { variant: 'all' }).plans), ['en', 'pt-BR', 'fr'])
+})
+
+test('only published UI is required while the full source catalog still validates and supplies fallback', t => {
+  const { root, declare, site } = fixture(t)
+  site.localization = { default: 'en', locales: { en: { label: 'English' }, fr: { label: 'Français' } } }
+  site.title = '{walk}'
+  site.modules.notes = { template: 'std/modal', loading: { modules: 'lazy' } }
+  site.pages.home.push('notes@other')
+  const dictionary = {
+    en: { walk: 'Walk', 'ui.retry': 'Retry', 'ui.close': 'Close' }, fr: {},
+  }
+  const write = () => writeFileSync(join(root, 'locale.yaml'), stringify(dictionary))
+  write()
+  declare({ default: { locales: ['fr'] }, other: { locales: ['en'] } })
+  const warnings = []
+  const { plan, plans } = loadSitePlans(root, { onWarning: value => warnings.push(value) })
+  assert.deepEqual(Object.keys(plans), ['fr'])
+  assert.deepEqual(plan.ui, {})
+  assert.equal(plan.title, 'Walk')
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /Missing fr.*walk.*Showing en/)
+  site.pages.home.pop()
+  declare({ default: { locales: ['fr'] } })
+  dictionary.fr.walk = 'Promenade'
+  dictionary.en.walk = '{missing}'
+  write()
+  assert.throws(() => loadSite(root), /missing translation/)
+})
+
+test('invalid locale subsets fail even for an unselected variant', t => {
+  const { root, declare, site } = fixture(t)
+  site.lang = 'fr'
+  declare({ default: { locales: ['FR'] } })
+  assert.equal(loadSite(root).lang, 'fr')
+  for (const [locales, suffix] of [[[], ''], [null, ''], ['fr', ''], [['fr', 'FR'], '.1'],
+    [['fr', 'es'], '.1'], [['?'], '.0'], [[1], '.0']]) {
+    declare({ default: {}, other: { locales } })
+    assert.throws(() => loadSite(root), error => {
+      assert.equal(error.diagnostic.field, 'variants.other.locales' + suffix)
+      assert.equal(error.diagnostic.variant, 'other')
+      return true
+    })
+  }
+})
+
 test('reject malformed or conflicting variant declarations at their original fields', t => {
   const { root, declare } = fixture(t)
   for (const [variants, field] of [

@@ -28,7 +28,7 @@ function translations(path: string, locales: string[], text: unknown, fields: st
   const previous = existsSync(path) ? readFileSync(path, 'utf8') : undefined
   const doc = parseDocument(previous ?? '{}')
   const tags = new Map(Object.keys(doc.toJS({ maxAliasCount: 0 }) ?? {}).map(tag => [Intl.getCanonicalLocales(tag)[0], tag]))
-  const names = Object.keys(mapping(input[locales[0]], 'ingest.text'))
+  const names = Object.keys(mapping(input[locales[0]], 'ingest.text.' + locales[0]))
   if (!names.length || names.includes('order')) throw Error('Invalid translated fields.')
   for (const locale of locales) {
     const values = mapping(input[locale], 'ingest.text.' + locale)
@@ -72,8 +72,8 @@ export async function ingest(root: string, payload: unknown, acquire?: Acquire) 
     }
   }
   let dictionary: Change | undefined
-  if (plan.localization) {
-    dictionary = translations(origin.translations ?? join(dir, 'locale.yaml'), Object.keys(plan.localization.locales),
+  if (policy.locales) {
+    dictionary = translations(origin.translations ?? join(dir, 'locale.yaml'), policy.locales,
       input.text, fields, id, record, !!existing)
   } else if (input.text !== undefined) {
     throw Error('Unexpected text without localization.')

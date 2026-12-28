@@ -144,7 +144,8 @@ test('inspection reports the localized module tree and real override paths witho
   const result = report('inspect', 'examples/walks')
   const { modules, ...site } = result
   assert.deepEqual(site, {
-    ...clean, title: 'City walks', defaultLanguage: 'en', languages: ['en', 'fr', 'pt-BR'],
+    ...clean, title: 'City walks', variant: 'default', variants: ['default', 'pocket'],
+    defaultLanguage: 'en', languages: ['en', 'fr', 'pt-BR'],
     translations: 'locale.yaml', roots: ['welcome', 'tips'],
   })
   assert.deepEqual(modules.welcome.children, ['overview', 'gallery', 'directions'])

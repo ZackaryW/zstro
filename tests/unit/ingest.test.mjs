@@ -69,6 +69,17 @@ test('validated policy is opt-in, identifies bad declarations offline and preser
   }
 })
 
+test('a restricted default build still requires submissions for all source languages', async t => {
+  const { root, config, put } = site(t, { translated: true })
+  const { ingest } = await import('../../dist/ingest/index.js')
+  put('zstro.yaml', { ...config, variants: { default: { locales: ['fr'] }, full: {} } })
+  await assert.rejects(ingest(root, { ...localized, text: { fr: localized.text.fr } }), /ingest\.text\.en/)
+  await ingest(root, localized)
+  assert.deepEqual(Object.keys(loadSitePlans(root).plans), ['fr'])
+  const { plans } = loadSitePlans(root, { variant: 'full' })
+  assert.equal(plans.en.modules.gallery.items[0].data.title, localized.text.en.title)
+})
+
 test('localized ingestion extends the one module dictionary across roots and escapes literal phrases', async t => {
   const { root, put, path, files } = site(t, { translated: true })
   const { ingest } = await import('../../dist/ingest/index.js')

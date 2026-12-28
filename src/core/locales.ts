@@ -17,7 +17,7 @@ export interface Catalogs {
   paths: Map<Item, string>
 }
 
-function language(value: unknown, context: string, location: Location): string {
+export function language(value: unknown, context: string, location: Location): string {
   if (typeof value === 'string') {
     try {
       return Intl.getCanonicalLocales(value)[0]

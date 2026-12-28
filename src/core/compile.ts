@@ -135,7 +135,6 @@ export function compile(
   if (typeof title !== 'string' || typeof lang !== 'string') {
     throw invalid('zstro.yaml title and lang must be strings', { file, field: typeof title !== 'string' ? 'title' : 'lang' })
   }
-  const variants = readVariants(config.variants, options.variant)
   const sources = at({ file, field: 'sources' }, () => sourceDirectories(dir, config.sources))
   const declarations = at({ file, field: 'modules' }, () => Object.entries(mapping(config.modules, 'zstro.yaml modules')))
   if (!declarations.length) throw invalid('zstro.yaml requires at least one module', { file, field: 'modules' })
@@ -161,6 +160,8 @@ export function compile(
     plan.localization = catalogs.config
     plan.lang = catalogs.config.default
   }
+  const builds = readVariants(config.variants, plan, options.variant)
+  const variants = builds && [...builds.keys()]
   const paths = discover(plan, read, catalogs, origins)
   const pages = explicit ? parsePages(plan, config.pages, variants) : undefined
   const policy = at({ file, field: 'ingest' }, () => readPolicy(config, plan))
@@ -169,11 +170,13 @@ export function compile(
     if (pages) composePages(site, pages)
     checkActions(site, paths)
     if (!catalogs) return { plan: site, plans: { [site.lang]: site }, policy }
-    const plans = Object.fromEntries(Object.keys(catalogs.config.locales).map(tag =>
+    // Validate every source language, then expose only the published plans in author order.
+    const all = new Map(Object.keys(catalogs.config.locales).map(tag =>
       [tag, localize(dir, site, catalogs, tag, options, report)]))
+    const plans = Object.fromEntries(Object.keys(site.localization!.locales).map(tag => [tag, all.get(tag)!]))
     return { plan: plans[site.lang], plans, policy }
   }
-  if (!variants) return resolveBuild(plan)
+  if (!builds) return resolveBuild(plan)
 
   // Shared translations are validated for each build, but reported once per field.
   const seen = new Set<string>()
@@ -188,7 +191,7 @@ export function compile(
   else options = { ...options, onWarning: once<string>(options.onWarning ?? console.warn) }
 
   let selected: ReturnType<typeof resolveBuild> | undefined
-  for (const variant of variants) {
+  for (const [variant, localization] of builds) {
     // Navigation is filled in during composition. Keep record identity and file
     // origins while giving each build independent module and destination objects.
     const scoped = Object.fromEntries(Object.values(modules).map(mod => {
@@ -197,7 +200,10 @@ export function compile(
       if (path) paths.set(copy, path)
       return [mod.id, copy]
     }))
-    const site = { ...plan, variant, variants, modules: scoped, documents: [...documents] }
+    const site = {
+      ...plan, variant, variants, modules: scoped, documents: [...documents],
+      ...(localization && { localization, lang: localization.default }),
+    }
     const result = at({ variant }, () => resolveBuild(site))
     if (variant === (options.variant ?? 'default')) selected = result
     for (const mod of Object.values(scoped)) paths.delete(mod)

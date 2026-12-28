@@ -1,6 +1,10 @@
 version: 1
 title: "{siteTitle}"
 sources: [src]
+variants:
+  default: {}
+  pocket:
+    locales: [fr]
 localization:
   default: en
   locales:

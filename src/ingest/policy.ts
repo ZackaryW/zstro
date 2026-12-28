@@ -63,5 +63,7 @@ export function readPolicy(config: Record<string, unknown>, site: SitePlan) {
     }
     modules.set(id, { dir, fields })
   }
-  return { modules, assets: assets(raw.assets) }
+  // Submissions must supply the entire source catalog, even if default publishes one language.
+  const locales = site.localization && Object.keys(site.localization.locales)
+  return { modules, assets: assets(raw.assets), locales }
 }
