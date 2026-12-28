@@ -149,3 +149,113 @@ import { plans } from 'virtual:zstro'
   assert.ok(!readdirSync(dist).includes('_zstro'))
   assert.match(readFileSync(join(dist, 'index.html'), 'utf8'), /<p>2<\/p>/)
 })
+
+async function visible(page, id) {
+  await page.waitForFunction(id => {
+    const element = document.getElementById(id)
+    if (!element || element.tagName === 'A' || element.hasAttribute('data-zstro-src')) return false
+    const { top, bottom } = element.getBoundingClientRect()
+    const header = document.querySelector('.zs-header').getBoundingClientRect().bottom
+    return top < innerHeight && bottom > header && top >= header - 1
+  }, id)
+}
+
+test('lazy navigation prioritizes the requested item, keeps history and permits recovery', async t => {
+  const { put, build, dist } = guide(t)
+  put('src/styling_global/scroll.css', `
+    #overview { min-height: 210vh }
+    #stops article { min-height: 110vh }
+    #details .zs-content { min-height: 130vh }
+    #tips { padding-block: 1rem }
+  `)
+  build()
+  const { page, browser, url } = await preview(t, dist)
+  const fr = url + '/tour/fr/guide/?mode=day'
+  const en = url + '/tour/en/guide/?mode=day'
+  const pattern = '**/_zstro/modules/**'
+  const requests = []
+  page.on('request', req => { if (req.url().includes('/_zstro/')) requests.push(req.url()) })
+
+  await t.test('a direct item link wins, then language and history keep that target', async () => {
+    await page.goto(fr + target)
+    await visible(page, 'stops.港~2')
+    assert.equal(page.url(), fr + target)
+    assert.match(requests[0], /\/fr\/guide\/1-stops\//)
+    assert.equal(requests.filter(r => r.includes('-stops/')).length, 1)
+    await page.click('.zs-language summary')
+    await page.click('.zs-language a[lang="en"]')
+    await visible(page, 'stops.港~2')
+    assert.equal(page.url(), en + target)
+    await page.goBack()
+    await visible(page, 'stops.港~2')
+    assert.equal(page.url(), fr + target)
+    await page.goForward()
+    await visible(page, 'stops.港~2')
+    assert.equal(page.url(), en + target)
+  })
+
+  await t.test('keyboard and visibility share a request, malformed or mismatched HTML can be retried', async () => {
+    const p = await browser.newPage()
+    p.setDefaultTimeout(5000)
+    let count = 0
+    await p.route(pattern, async route => {
+      if (!route.request().url().includes('-stops/')) return route.continue()
+      count++
+      if (count === 1) return route.fulfill({ contentType: 'text/html', body: '<main>oops</main>' })
+      if (count === 2) return route.fulfill({ response: await route.fetch({ url: route.request().url().replace('/fr/', '/en/') }) })
+      await route.continue()
+    })
+    await p.goto(fr)
+    assert.equal(count, 0)
+    await p.locator('header a[href="#stops"]').first().focus()
+    await p.keyboard.press('Enter')
+    const retry = p.getByRole('button', { name: 'Réessayer' })
+    await retry.waitFor()
+    assert.equal(count, 1)
+    assert.equal(await p.locator('#stops a[id]').count(), 2)
+    await retry.focus()
+    await p.keyboard.press('Enter')
+    await retry.waitFor()
+    await p.waitForFunction(() => !document.querySelector('#stops [aria-busy=true]') &&
+      document.querySelector('#stops button:not(:disabled)'))
+    assert.equal(count, 2)
+    assert.equal(await p.locator('#stops article').count(), 0)
+    await retry.click()
+    await visible(p, 'stops')
+    assert.equal(count, 3)
+    assert.equal(await p.locator('#stops article').count(), 2)
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'stops')
+    await p.close()
+  })
+
+  await t.test('on a narrow screen a slow preceding section cannot pull the reader back', async () => {
+    const p = await browser.newPage({ viewport: { width: 390, height: 660 } })
+    p.setDefaultTimeout(5000)
+    const gate = Promise.withResolvers()
+    let stops = 0
+    await p.route(pattern, async route => {
+      if (route.request().url().includes('-stops/')) {
+        stops++
+        await gate.promise
+      }
+      await route.continue()
+    })
+    await p.goto(fr + '#details')
+    await visible(p, 'details')
+    const length = await p.evaluate(() => history.length)
+    await p.keyboard.press('End')
+    await p.waitForFunction(() => location.hash === '#tips')
+    const y = await p.locator('#tips').evaluate(node => node.getBoundingClientRect().top)
+    gate.resolve()
+    await p.locator('#stops article').first().waitFor({ state: 'attached' })
+    await p.waitForFunction(expected => Math.abs(document.getElementById('tips').getBoundingClientRect().top - expected) < 2, y)
+    assert.equal(p.url(), fr + '#tips')
+    await p.keyboard.press('Home')
+    await p.waitForFunction(() => location.hash === '#overview')
+    await p.keyboard.press('End')
+    await p.waitForFunction(() => location.hash === '#tips')
+    assert.equal(stops, 1)
+    assert.equal(await p.evaluate(() => history.length), length)
+    await p.close()
+  })
+})
