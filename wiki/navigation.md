@@ -101,3 +101,20 @@ Each parent now opens its own document. Children appear as sections, including a
 | `/en/gallery/map/` | `/en/welcome/gallery/#map` |
 
 An explicit link to a parent goes to its section. Its primary action opens its children. Use the back link to return to the parent section. These are ordinary links that work with JavaScript disabled.
+
+## Defer a section
+
+In a multilingual guide, keep the opening and closing sections inline and defer the stops and details.
+
+```yaml
+modules:
+  guide: { template: std/hero, entry: stops }
+  overview: { template: std/article, parent: guide }
+  stops: { template: std/gallery, parent: guide, loading: { modules: lazy } }
+  details: { template: std/article, parent: guide, loading: { modules: lazy } }
+  tips: { template: std/contact, parent: guide }
+```
+
+Under base `/tour/` the French page keeps `/tour/fr/guide/#stops.%E6%B8%AF~2` for the item `港 2`. Its static resource lives under `/tour/_zstro/modules/` with a build-specific address. Link to the stable item address when sharing a stop.
+
+To check the fallback, disable JavaScript and open an item link. Follow the highlighted item's native link to its standalone HTML, then use the return link to reach the guide. Subsequent sections stay available by keyboard. Deploy the generated resources with the page. Rebuild with eager modules if readers need every body in the initial document.
