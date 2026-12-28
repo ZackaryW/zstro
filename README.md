@@ -33,7 +33,7 @@ npm run demo
 
 Open the URL printed in your terminal. In [Kitchen garden](examples/gallery), follow **Plant guide** to `/introduction/#plants`. Select **Full sun** and open **Cherry tomato**. At `/introduction/#plants.tomato`, the album includes the flowers and first fruit. Follow **Potting guide** to `/introduction/plants/#care`.
 
-For [City walks](examples/walks), run `npm run demo -- walks`. Open the waterfront carousel at `/en/welcome/#gallery` and select **The harbor**. Switch to French to reach `/fr/welcome/#gallery.harbor`. Open the route map and choose pin 1 to return to the same stop. In Brazilian Portuguese, the address starts with `/pt-br/`.
+For [City walks](examples/walks), run `npm run demo -- walks`. Open the waterfront carousel at `/en/welcome/#gallery` and select **The harbor**. Switch to French to reach `/fr/welcome/#gallery.harbor`. Open the route map and choose pin 1 to return to the same stop. In Brazilian Portuguese, the address starts with `/pt-br/`. Run `npm run demo -- walks --variant pocket` for the [French-only walk](examples/walks/README.md#take-the-french-pocket-walk) at `/welcome/#gallery`.
 
 For [Waterfront walks](examples/pages), run `npm run demo -- pages`. **Start at the harbor** opens `/tour/#stops.harbor`. Return home through the site title and choose **Waterfront gallery** for the same stops as linked cards at `/guide/#stops`.
 
@@ -72,7 +72,7 @@ In a copy of the example, add `bridge.yaml` and `bridge.svg` to [`src/[stops]/`]
 
 ## Check the demos
 
-After `npm ci`, run `npm run test:examples` from the repository root with Chrome installed. It builds the package, checks all three examples with the CLI, then follows the links above in Chrome. The browser checks use disposable copies, including a second waterfront tour with Bridge added.
+After `npm ci`, run `npm run test:examples` from the repository root with Chrome installed. Run this first, before `npm test` and `npm run test:integration`. It builds the package, checks all three examples with the CLI, then follows the links above in Chrome. The browser checks use disposable copies, including both Waterfront tours with Bridge added and both language configurations for City walks.
 
 For a quick check without a browser, use the built CLI to inspect and validate all three source directories.
 

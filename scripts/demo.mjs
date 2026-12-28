@@ -2,7 +2,11 @@ import { spawnSync } from 'node:child_process'
 
 const demos = ['gallery', 'walks', 'pages']
 const usage = `Usage: npm run demo -- [${demos.join('|')}] [--variant <id>] [--port 4321] [--debug]
-Use pages --variant short for the one-stop tour. Omit --variant for the default demo.`
+Use pages --variant short for the one-stop tour or walks --variant pocket for French only.
+Omit --variant to select default. A final @name includes a section only in that build.
+A variant's locales list limits published languages. The collection and its assets stay shared.
+Run build separately for each variant and save dist/ before the next build replaces it.
+For custom URLs use zstro({ variant: 'short', routes: false }) in the host. See wiki/cli.md.`
 
 export function demoArgs(args) {
   const named = args.length > 0 && !args[0].startsWith('-')

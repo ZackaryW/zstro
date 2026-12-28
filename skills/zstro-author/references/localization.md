@@ -2,6 +2,8 @@
 
 Inspect `languages`, `defaultLanguage`, `translations` and the module's own `translations`. A site with only `lang` keeps literal braces and needs no dictionaries. When enabling localization, first check for a collection item already named `locale.yaml`. That filename becomes reserved for a dictionary.
 
+Check `variants` in the site declaration. A build can publish an ordered subset such as `pocket: { locales: [fr] }`. Compare `npx zstro inspect --json --variant pocket` with the default inspection. With one published language, verify unprefixed paths and no language picker. With several, verify the entry uses the configured default when included or the first published tag otherwise. Check that switching languages retains the same sections, query and fragment. Keep the complete catalog for translation fallback, validation and submissions.
+
 For localized sites, write a reference in the record, for example `title: "{pier}"`. In the shared `locale.yaml` beside `zstro.yaml`, use the declared tags with flat string keys.
 
 ```yaml

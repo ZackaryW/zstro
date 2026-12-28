@@ -37,6 +37,8 @@ node dist/cli.js build examples/pages --variant short
 node -e "require('node:fs').cpSync('examples/pages/dist', '.work/short', {recursive:true})"
 ```
 
+For [City walks](../examples/walks/zstro.yaml), compare `node dist/cli.js inspect examples/walks --json` with `node dist/cli.js inspect examples/walks --json --variant pocket`. The [locale subset](localization.md#publish-a-language-subset) changes `languages` and `defaultLanguage` while preserving the same source records.
+
 Each standalone build replaces the previous `dist/`. Keep the saved sites separate. In Chrome, open **Start at the harbor**. The full tour includes Market. The short tour goes directly from Harbor to Contact. Both galleries list both stops. Excluding a placement leaves the record available to views and can leave its assets public. For custom URLs and output directories, [let the Astro host own the routes](astro.md#render-a-tour-at-a-custom-url).
 
 Inspection adds `variant` and the ordered list `variants`. The inventory includes every record. Page sections reflect the selected build. Checking validates every declared build, so a broken link in short can block default. Read the diagnostic's `variant`, `file` and `field` when present.

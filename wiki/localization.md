@@ -76,11 +76,28 @@ Each reference checks the module, then the shared dictionary in the requested la
 
 Remove French `harbor` from the sample and run `node dist/cli.js check examples/walks`. The check succeeds and reports where French will display “The harbor”. A missing term inside a French phrase replaces just that term. If a whole phrase falls back to English, its terms resolve in English too. Remove the English key as well and the command fails. Cycles also fail. Keep references within 64 levels and expanded fields within one million characters. Restore both keys before continuing.
 
+## Publish a language subset
+
+In [City walks](../examples/walks/zstro.yaml), the tree and translations stay shared. Add the following at the top level beside `localization`.
+
+```yaml
+variants:
+  default: {}
+  pocket:
+    locales: [fr]
+```
+
+Try `npm run demo -- walks --variant pocket`. Open the French carousel at `/welcome/#gallery`. Pin 1 on the map returns to `/welcome/#gallery.harbor`. Publishing one language removes the entry redirect and language menu. Without the flag the same walk is available in English, French and Brazilian Portuguese.
+
+Omit `locales` to publish every configured language. If present, the list must be nonempty, ordered and unique after normalization. For example, `pt-br` and `pt-BR` name the same language. A site without dictionaries can select only its `lang` (English when omitted).
+
+The entry uses the configured default if included, otherwise the first published language. With `locales: [fr, pt-BR]` and English as the source default, a visitor whose language is unavailable lands on the French homepage. An untranslated French phrase can still fall back to English. Validation and submissions use the full source catalog. A language switch keeps the current build, the query and the section fragment.
+
 ## Publish localized pages
 
 Publishing a second language adds a lowercase prefix to every page, including the default language. With Astro’s `base: '/guide/'`, the English and French galleries are at `/guide/en/welcome/` and `/guide/fr/welcome/`. Both use the same `#gallery.harbor` anchor. A regional tag such as `pt-BR` gives you `/guide/pt-br/` with `lang="pt-BR"`.
 
-The entry page at `/guide/` links to each homepage. With JavaScript it keeps the query and fragment and chooses an exact browser language, then a matching base language, then the configured default. Direct localized links always win. A single language keeps the original unprefixed paths. If old links must keep working after you add languages, configure redirects on your host or handle the old paths with [your own Astro routes](astro.md).
+The entry page at `/guide/` links to each homepage. With JavaScript it keeps the query and fragment and chooses an exact browser language, then a matching base language, then the build’s default. Direct localized links always win. A single language keeps the original unprefixed paths. If old links must keep working after you add languages, configure redirects on your host or handle the old paths with [your own Astro routes](astro.md).
 
 ## Switch languages
 
