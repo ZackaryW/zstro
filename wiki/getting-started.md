@@ -13,9 +13,25 @@ Open the address printed in your terminal. Stop the server with Ctrl+C before st
 
 ## Explore the demos
 
+### Project homepage
+
+Run `npm run preview:pages` to build the [Zstro homepage](../examples/homepage) and all five editions together. Choose **Variants** and select **short**. Market replaces Harbor as the featured stop while Harbor remains the only stop on the tour. Open the edition, then follow **Start at the harbor** and compare the route with **Full guide**.
+
+Use `npm run demo -- homepage` to work on the homepage alone. Its cards link to the source tree. Keep the three demo folders alongside the homepage so Zstro can read the illustrations, declarations and tour records.
+
+For static hosting run `npm run build:pages`. Serve the contents of `.work/pages/` at the root. To mount under a path such as `/zstro/`, set the environment variable `PAGES_BASE_PATH` to `/zstro` before building. The host supplies that prefix. The output still starts with `index.html`. The package build in `dist/` stays separate.
+
+| Directory | Live example |
+| --- | --- |
+| `examples/gallery/` | Kitchen garden |
+| `examples/walks/` | City walks in three languages |
+| `examples/walks/pocket/` | French pocket edition |
+| `examples/pages/` | Waterfront full tour |
+| `examples/pages/short/` | Waterfront short tour |
+
 ### Kitchen garden
 
-Follow the arrow under **Grow a little green.** to `/introduction/#plants`, filter six crops by light and choose **Cherry tomato**. Compare the flower and fruit in its album, then open the care guide at `/introduction/plants/#care`. Back on the homepage, open any of the three questions at the potting bench.
+Follow the arrow under **Grow a little green.** to `/introduction/#plants`, enter a planting date to estimate first picks, filter six crops by light and choose **Cherry tomato**. Compare the flower and fruit in its album, then open the care guide at `/introduction/plants/#care`. Back on the homepage, open any of the three questions at the potting bench.
 
 - The [site declaration](../examples/gallery/zstro.yaml) combines two sources. The [seasonal crops](../examples/gallery/season) join the [main collection](../examples/gallery/src/%5Bplants%5D). Try changing `sources` to `[src]` in a copy. The guide drops from six crops to four. The filters and counts come from the remaining items.
 - [Plant views](../examples/gallery/src/mod_plants) customize the index, card and body independently. [Scoped styles](../examples/gallery/src/styling_plants) belong to the guide. Remove those two folders in a copy to try the standard gallery with the same records.
@@ -24,7 +40,7 @@ Follow the arrow under **Grow a little green.** to `/introduction/#plants`, filt
 
 Run `npm run demo -- walks` for City walks. Pass options after the name, as in `npm run demo -- walks --port 4322`.
 
-Follow the arrow under **Visit the museum** to `/en/welcome/#gallery`. Scroll up for the meeting point or down through four stops in the fictional town of Bellavista. Select **The harbor**, switch to French and check that `#gallery.harbor` stays in the address. Follow the route map to another stop and open the travel tips on the homepage.
+Follow the arrow under **Visit the museum** to `/en/welcome/#gallery`. Scroll up to set **Departure time** and see estimated arrivals or down through four stops in the fictional town of Bellavista. Select **The harbor**, switch to French and check that `#gallery.harbor` stays in the address. Follow the route map to another stop and open the travel tips on the homepage.
 
 - [Shared translations](../examples/walks/locale.yaml) and the [gallery dictionary](../examples/walks/src/%5Bgallery%5D/locale.yaml) reuse a sentence with different destinations.
 - The [map view](../examples/walks/src/mod_map) draws a route through the coordinates in each [gallery record](../examples/walks/src/%5Bgallery%5D/harbor.yaml). Open `/pt-br/welcome/gallery/#map` and select a pin to visit its stop. Try editing `market.time` under `pt-BR` in the shared dictionary. The map and carousel both use that value.
@@ -69,6 +85,6 @@ Deploy the contents of `dist/` to a static host. To edit the site, [organize you
 
 When a feature changes, update its runnable example and walkthrough in the same change. From the framework repository, check the examples first, then run the wider suites.
 
-- `npm run test:examples` builds Zstro, checks all three examples and follows their links in Chrome. It adds Bridge in a temporary copy. For the reports alone, run `npm run build` and `node --test tests/examples/reports.test.mjs`.
+- `npm run test:examples` builds Zstro, checks all four examples and follows their links in Chrome. It tests the combined site at the root and under `/zstro/`. It adds Bridge in a temporary copy. For the reports alone, run `npm run build` and `node --test tests/examples/reports.test.mjs`.
 - `npm test` builds the package and checks discovery, validation, translation and route helpers.
 - `npm run test:integration` installs the tarball into temporary projects and runs local Chrome. Up to three test files run together so simultaneous installs and builds leave room for the preview server. The suite covers localization, deferred sections, [host-controlled routes](astro.md), content submissions and workflow installation.

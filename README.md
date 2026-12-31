@@ -4,7 +4,7 @@
 
 Define your site once in `zstro.yaml`. You and your coding agent can then add items, images, and translations without editing page code. Group sections under a parent for a nested guide, or list them page by page to feature the same record in several places. Zstro builds the links for every language.
 
-[Try the demos](#try-it) · [Compare frameworks](#where-zstro-fits) · [Use the authoring skill](wiki/authoring.md) · [Browse the wiki](wiki/README.md)
+[Project homepage](examples/homepage) · [Try the demos](#try-it) · [Compare frameworks](#where-zstro-fits) · [Use the authoring skill](wiki/authoring.md) · [Browse the wiki](wiki/README.md)
 
 <a href="examples/gallery"><img src="examples/gallery.png" alt="Kitchen garden homepage with an illustrated windowsill garden and a link to the plant guide" width="49%"></a>
 <a href="examples/walks"><img src="examples/walks.png" alt="City walks in French with a language selector and an illustrated harbor" width="49%"></a>
@@ -28,14 +28,18 @@ With Node.js 24 or newer, run these commands from the repository root.
 
 ```sh
 npm ci
-npm run demo
+npm run preview:pages
 ```
 
-Open the URL printed in your terminal. In [Kitchen garden](examples/gallery), follow **Plant guide** to `/introduction/#plants`. Select **Full sun** and open **Cherry tomato**. At `/introduction/#plants.tomato`, the album includes the flowers and first fruit. Follow **Potting guide** to `/introduction/plants/#care`.
+Open the printed URL to explore [Zstro’s homepage](examples/homepage) and all five demo editions in one static preview. Choose **Variants** to compare the actual Waterfront builds, then follow the link to the selected edition. The comparison also works without JavaScript.
 
-For [City walks](examples/walks), run `npm run demo -- walks`. Open the waterfront carousel at `/en/welcome/#gallery` and select **The harbor**. Switch to French to reach `/fr/welcome/#gallery.harbor`. Open the route map and choose pin 1 to return to the same stop. In Brazilian Portuguese, the address starts with `/pt-br/`. Run `npm run demo -- walks --variant pocket` for the [French-only walk](examples/walks/README.md#take-the-french-pocket-walk) at `/welcome/#gallery`.
+Use `npm run demo -- homepage` for live editing of the homepage alone. Its standalone cards open the example sources. Use `npm run build:pages` to produce the complete site in `.work/pages/`. See [the build and hosting guide](wiki/getting-started.md#project-homepage).
 
-For [Waterfront walks](examples/pages), run `npm run demo -- pages`. **Start at the harbor** opens `/tour/#stops.harbor`. Return home through the site title and choose **Waterfront gallery** for the same stops as linked cards at `/guide/#stops`.
+Run `npm run demo` for the original standalone garden. In [Kitchen garden](examples/gallery), follow **Plant guide** to `/introduction/#plants`. Set **Planting date** to estimate first picks. Select **Full sun** and open **Cherry tomato**. At `/introduction/#plants.tomato`, the album includes the flowers and first fruit. Follow **Potting guide** to `/introduction/plants/#care`.
+
+For [City walks](examples/walks), run `npm run demo -- walks`. Change the departure time at `/en/welcome/#overview`. Open the waterfront carousel at `/en/welcome/#gallery` and select **The harbor**. Switch to French to reach `/fr/welcome/#gallery.harbor`. Open the route map and choose pin 1 to return to the same stop. In Brazilian Portuguese, the address starts with `/pt-br/`. Run `npm run demo -- walks --variant pocket` for the [French-only walk](examples/walks/README.md#take-the-french-pocket-walk) at `/welcome/#gallery`.
+
+For [Waterfront walks](examples/pages), run `npm run demo -- pages`. **Start at the harbor** opens `/tour/#stops.harbor`. At the end of the walk, compare the numbered tour with **Full guide**. Return home through the site title and choose **Waterfront gallery** for the same stops as linked cards at `/guide/#stops`.
 
 ## Feature a stop on more than one page
 
@@ -72,9 +76,9 @@ In a copy of the example, add `bridge.yaml` and `bridge.svg` to [`src/[stops]/`]
 
 ## Check the demos
 
-After `npm ci`, run `npm run test:examples` from the repository root with Chrome installed. Run this first, before `npm test` and `npm run test:integration`. It builds the package, checks all three examples with the CLI, then follows the links above in Chrome. The browser checks use disposable copies, including both Waterfront tours with Bridge added and both language configurations for City walks.
+After `npm ci`, run `npm run test:examples` from the repository root with Chrome installed. Run this first, before `npm test` and `npm run test:integration`. It builds the package, checks all four examples with the CLI and follows their links in Chrome at both the domain root and a project prefix. The browser checks use disposable copies, including both Waterfront tours with Bridge added and both language configurations for City walks.
 
-For a quick check without a browser, use the built CLI to inspect and validate all three source directories.
+For a quick check without a browser, use the built CLI to inspect and validate all four source directories.
 
 ```sh
 npm run build

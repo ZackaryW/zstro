@@ -3,7 +3,7 @@ import { basename, join } from 'node:path'
 import { chrome, project, run, serve } from '../support.mjs'
 
 // Use the checkout's CLI and dependencies, with each site's writes confined to its own copy.
-export async function preview(t, name, edit, variant) {
+export function copyExamples(t, name = 'homepage') {
   const work = join(project, '.work')
   mkdirSync(work, { recursive: true })
   const temp = mkdtempSync(join(work, name + '-'))
@@ -16,7 +16,11 @@ export async function preview(t, name, edit, variant) {
       filter: path => !['dist', 'node_modules', '.astro'].includes(basename(path)),
     })
   }
-  const root = join(temp, name)
+  return temp
+}
+
+export async function preview(t, name, edit, variant) {
+  const root = join(copyExamples(t, name), name)
   edit?.(root)
   const cli = (...args) => run(root, process.execPath, [join(project, 'dist/cli.js'), ...args])
   const args = variant ? ['--variant', variant] : []
