@@ -34,9 +34,23 @@ For static hosting run `npm run build:pages`. Serve the contents of `.work/pages
 
 ### Publish the project homepage
 
-The repository’s [Pages workflow](../.github/workflows/pages.yml) publishes the combined build. A maintainer with repository access can select **Settings → Pages → Build and deployment → Source → GitHub Actions**. See [GitHub’s custom workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+The [Pages workflow](../.github/workflows/pages.yml) builds the tagged commit when a GitHub release is published, including a prerelease. To publish `main` without a release, choose **Actions → Zstro homepage → Run workflow** and select `main`. Branch pushes and pull requests skip the site build.
 
-Pull requests install the locked dependencies, run the example checks in Chrome and build the site without publishing. A push to `main` or a manual run from `main` also reads the configured Pages path and uploads `.work/pages/` after the checks pass. Open **Actions → Zstro homepage** and follow the **github-pages** environment link on the successful deployment. No personal token is needed.
+Select **Settings → Pages → Build and deployment → Source → GitHub Actions**. If the `github-pages` environment restricts deployments, allow `main` and trusted release tags. See [GitHub’s custom workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+
+#### Prepare a release
+
+1. Move the new entries from `## [Unreleased]` in [CHANGELOG.md](../CHANGELOG.md) into one version section, such as `## [0.1.0]` or `## [0.1.0] - YYYY-MM-DD`. Use level-three headings for groups within the version.
+2. Preview the release body from the repository root with `node scripts/release-notes.mjs v0.1.0`. Only the matching section is included. Missing, empty or duplicate sections stop the release.
+3. Commit the changelog before tagging that revision. Push a new version tag such as `v0.1.0` or `0.1.0`. A tag such as `v0.2.0-rc.1` needs its own matching section and publishes a prerelease.
+
+The [tag workflow](../.github/workflows/release.yml) uses `gh release create` with the built-in `GITHUB_TOKEN`. It skips existing releases and calls Pages directly after creation because [GitHub suppresses the follow-up release event](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow). Releases published through the GitHub interface trigger Pages independently.
+
+#### Verify a deployment
+
+Each run refreshes screenshots with `npm run capture:docs`, checks the examples in Chrome with `npm run test:examples` and runs `npm run build:pages` using the configured Pages path. Only `.work/pages/` is uploaded. Generated images stay in the runner’s checkout without a commit. Capture adds an extra build and browser session. [Standard GitHub-hosted runners are free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+
+If a check fails, the previous site stays live. After a release succeeds, use **Re-run failed jobs** to retry a failed Pages job for that tag. To publish a fix already merged into `main`, run the manual workflow. Follow the **github-pages** environment link to inspect the deployed site.
 
 This repository workflow is separate from [the optional submission workflow](gitops.md) for content owners.
 

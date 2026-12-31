@@ -4,7 +4,7 @@
 
 Define your site once in `zstro.yaml`. You and your coding agent can then add items, images, and translations without editing page code. Group sections under a parent for a nested guide, or list them page by page to feature the same record in several places. Zstro builds the links for every language.
 
-[Project homepage](examples/homepage) · [Try the demos](#try-it) · [Compare frameworks](#where-zstro-fits) · [Use the authoring skill](wiki/authoring.md) · [Browse the wiki](wiki/README.md)
+[Project homepage](examples/homepage) · [Try the demos](#try-it) · [Compare frameworks](#where-zstro-fits) · [Use the authoring skill](wiki/authoring.md) · [Browse the wiki](wiki/README.md) · [Changelog](CHANGELOG.md)
 
 <a href="examples/gallery"><img src="examples/gallery.png" alt="Kitchen garden homepage with an illustrated windowsill garden and a link to the plant guide" width="49%"></a>
 <a href="examples/walks"><img src="examples/walks.png" alt="City walks in French with a language selector and an illustrated harbor" width="49%"></a>
