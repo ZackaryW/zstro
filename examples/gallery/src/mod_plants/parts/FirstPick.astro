@@ -1,0 +1,4 @@
+---
+const { weeks } = Astro.props
+---
+<span data-first-week={weeks[0]} data-last-week={weeks[1]}>{weeks.join('–')} weeks</span>

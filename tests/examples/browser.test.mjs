@@ -1,32 +1,8 @@
 import assert from 'node:assert/strict'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { test } from 'node:test'
-import { chrome, project, run, serve } from '../support.mjs'
-
-// Use the checkout's CLI and dependencies, with each site's writes confined to its own copy.
-async function preview(t, name, edit, variant) {
-  const work = join(project, '.work')
-  mkdirSync(work, { recursive: true })
-  const root = mkdtempSync(join(work, name + '-'))
-  t.after(() => rmSync(root, { recursive: true, force: true }))
-  cpSync(join(project, 'examples', name), root, {
-    recursive: true,
-    filter: path => !['dist', 'node_modules', '.astro'].includes(basename(path)),
-  })
-  edit?.(root)
-  const cli = (...args) => run(root, process.execPath, [join(project, 'dist/cli.js'), ...args])
-  const args = variant ? ['--variant', variant] : []
-  const report = JSON.parse(cli('inspect', '--json', ...args))
-  cli('build', ...args)
-  const server = await serve(join(root, 'dist'))
-  t.after(server.close)
-  const browser = await chrome()
-  t.after(() => browser.close())
-  const page = await browser.newPage({ viewport: { width: 375, height: 780 }, reducedMotion: 'reduce' })
-  page.setDefaultTimeout(6000)
-  return { page, url: server.url, report, root, browser, cli }
-}
+import { preview } from './preview.mjs'
 
 async function images(locator, count) {
   const pictures = locator.locator('img')

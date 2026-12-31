@@ -3,7 +3,7 @@ alt: A sprig of broad, glossy green basil leaves
 description: Fragrant leaves for a summer pesto.
 light: Full sun
 depth: 20 cm
-harvest: 6–8 weeks
+harvestWeeks: [6, 8]
 body: Sow a few seeds in warm soil and cover lightly. Once the plant has several pairs of leaves, pinch off the tip just above a pair.
 question: How do I keep it bushy?
 answer: Pick the top of a stem instead of pulling off the biggest leaves. Two new shoots can then branch out below the cut.

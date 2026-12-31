@@ -1,6 +1,39 @@
 :scope { --garden-accent: #b44b28 }
 .catalog .zs-intro { margin-bottom: 1.5rem; gap: .65rem }
 .catalog h2 { font-size: clamp(3.1rem, 6vw, 5.5rem) }
+.planner:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .7rem 1rem;
+  background: var(--tint);
+  padding: 1rem 1.35rem;
+  border-radius: .85rem;
+  margin-bottom: 1.5rem;
+}
+.planner > div { flex: 1 1 18rem }
+.planner label { font: 1.55rem/1.25 var(--display); letter-spacing: -.025em }
+.planner p { font-size: .95rem; margin-top: .2rem }
+.planner input {
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--muted);
+  border-radius: .45rem;
+  padding: .6rem .75rem;
+  min-width: 0;
+}
+.planner button {
+  color: var(--ink);
+  font: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: .65rem 0;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.planner button:disabled { color: var(--muted); cursor: default; text-decoration: none }
 .filters:not([hidden]) { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.5rem }
 .filters button {
   font: inherit;
@@ -17,11 +50,13 @@
 .filters button[aria-pressed=true] { color: var(--paper); background: var(--ink) }
 .filters [role=status] { margin-left: auto; font-size: .95rem; color: var(--muted) }
 .packets { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2vw, 1.75rem) }
-.packet { display: block; height: 100%; border: 1px solid var(--rule); border-radius: .85rem; overflow: hidden }
+.packet { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--rule); border-radius: .85rem; overflow: hidden }
 .packet img { border-radius: 0; aspect-ratio: 3/2 }
-.packet-copy { display: grid; gap: .5rem; padding: 1.3rem; color: var(--muted) }
+.packet-copy { display: flex; flex-direction: column; flex: 1; gap: .5rem; padding: 1.3rem; color: var(--muted) }
 .packet-copy strong { font: 400 1.8rem/1.1 var(--display); letter-spacing: -.035em; color: var(--ink) }
 .packet-copy strong span { float: right; font: 1.3rem system-ui; color: var(--garden-accent) }
+.harvest { margin-top: auto; padding-top: .55rem; border-top: 1px solid var(--rule); font-size: .9rem }
+.harvest span { display: block; color: var(--ink); font: 1.25rem/1.3 var(--display) }
 a:is(:hover, :focus-visible) .packet { background: #fff; border-color: var(--ink) }
 .profile { display: grid; grid-template-columns: 2fr 3fr; gap: var(--gap) }
 .studies { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; align-content: start }
@@ -43,9 +78,14 @@ a:is(:hover, :focus-visible) .packet { background: #fff; border-color: var(--ink
   .profile { grid-template-columns: 1fr }
   .studies { max-width: 32rem }
 }
+@media (max-width: 42rem) {
+  .planner:not([hidden]) { padding: 1rem; gap: .7rem }
+  .planner > div { flex-basis: 100% }
+  .planner input { flex: 1 }
+  .filters [role=status] { width: 100% }
+}
 @media (max-width: 35rem) {
   .packets { grid-template-columns: 1fr }
   .filters button { font-size: .86rem; padding: .65rem .8rem }
-  .filters [role=status] { width: 100% }
   .profile dl { gap: 1.15rem }
 }

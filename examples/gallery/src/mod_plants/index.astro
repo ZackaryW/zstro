@@ -8,6 +8,14 @@ const lights = items.map(item => item.data.light)
     <h2>{data.title}</h2>
     <p>{data.description}</p>
   </div>
+  <div class="planner" hidden>
+    <div>
+      <label for="planting-date">Planting date</label>
+      <p id="planting-hint">Choose a date to estimate your first harvest for each crop.</p>
+    </div>
+    <input type="date" id="planting-date" aria-describedby="planting-hint" max="9999-12-31" />
+    <button type="button">Clear date</button>
+  </div>
   <div class="filters" role="group" aria-label="Filter by light" data-lights={JSON.stringify(lights)} hidden>
     <button type="button" data-filter="" aria-pressed="true">All crops</button>
     {Array.from(new Set(lights)).map(light => (
@@ -18,6 +26,18 @@ const lights = items.map(item => item.data.light)
   <div class="packets"><slot /></div>
 </div>
 <script>
+  const planner = document.querySelector<HTMLElement>('.catalog .planner')!
+  const planting = planner.querySelector('input')!
+  const clear = planner.querySelector('button')!
+  const dates = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric',
+  })
+  const estimates = Array.from(document.querySelectorAll<HTMLElement>('#plants [data-first-week]'), node => ({
+    node,
+    weeks: node.textContent,
+    first: Number(node.dataset.firstWeek),
+    last: Number(node.dataset.lastWeek),
+  }))
   const filters = document.querySelector<HTMLElement>('.catalog .filters')!
   const buttons = filters.querySelectorAll('button')
   const lights: string[] = JSON.parse(filters.dataset.lights!)
@@ -27,6 +47,20 @@ const lights = items.map(item => item.data.light)
     profile: document.getElementById(decodeURIComponent(link.hash.slice(1)))!,
   }))
 
+  function planHarvest() {
+    // Native date inputs use midnight UTC. Keep calendar days unchanged across time zones.
+    const start = planting.validity.valid ? planting.valueAsDate?.getTime() : undefined
+    const week = 7 * 24 * 60 * 60 * 1000
+    for (const { node, weeks, first, last } of estimates) {
+      node.textContent = start === undefined ? weeks : dates.formatRange(start + first * week, start + last * week)
+    }
+    clear.disabled = !planting.value
+    const count = cards.filter(card => !card.link.hidden).length
+    const crops = count + (count === 1 ? ' crop' : ' crops')
+    const suffix = start === undefined ? '' : ' · Estimates from ' + dates.format(start)
+    filters.querySelector('[role=status]')!.textContent = crops + suffix
+  }
+
   function select(selected: HTMLButtonElement) {
     const light = selected.dataset.filter
     for (const button of buttons) button.setAttribute('aria-pressed', String(button === selected))
@@ -35,10 +69,17 @@ const lights = items.map(item => item.data.light)
       card.link.hidden = hide
       card.profile.hidden = hide
     }
-    const count = cards.filter(card => !card.link.hidden).length
-    filters.querySelector('[role=status]')!.textContent = count + (count === 1 ? ' crop' : ' crops')
+    planHarvest()
   }
 
+  planting.addEventListener('input', planHarvest)
+  clear.addEventListener('click', () => {
+    planting.value = ''
+    planHarvest()
+    planting.focus()
+  })
+  planHarvest()
+  planner.hidden = false
   filters.hidden = false
   for (const button of buttons) button.addEventListener('click', () => select(button))
   // Browser history can point back to a crop the current filter hides.

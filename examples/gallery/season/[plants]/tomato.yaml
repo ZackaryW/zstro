@@ -3,7 +3,7 @@ alt: A truss of ripe cherry tomatoes
 description: Sweet fruit for the sunniest spot.
 light: Full sun
 depth: 30 cm
-harvest: 12–16 weeks
+harvestWeeks: [12, 16]
 body: Choose a compact bush variety. Plant one seedling per pot and add a short stake while the roots are small. Pick the fruit when it has coloured all the way to the stem.
 question: How can I tell if a flower set fruit?
 answer: Watch the centre after the yellow petals fall. A tiny green bead will start to swell behind the star-shaped sepals.

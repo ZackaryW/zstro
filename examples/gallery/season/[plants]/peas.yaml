@@ -3,7 +3,7 @@ alt: Green pea pods and curling tendrils
 description: A climbing crop for a cool spring.
 light: Full sun
 depth: 25 cm
-harvest: 9–11 weeks
+harvestWeeks: [9, 11]
 body: Push each pea a couple of centimetres into the mix. Set a small trellis along one side before the first tendrils appear.
 question: How often should I pick?
 answer: Check the vines every other morning once pods start to fill. Pick while the pods are still bright green and crisp.

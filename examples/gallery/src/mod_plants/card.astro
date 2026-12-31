@@ -1,4 +1,5 @@
 ---
+import FirstPick from './parts/FirstPick.astro'
 const { data, images } = Astro.props
 ---
 <span class="packet">
@@ -7,5 +8,8 @@ const { data, images } = Astro.props
     <span class="zs-eyebrow">{data.light}</span>
     <strong>{data.title} <span aria-hidden="true">↓</span></strong>
     <span>{data.description}</span>
+    {data.harvestWeeks && (
+      <span class="harvest">First pick <FirstPick weeks={data.harvestWeeks} /></span>
+    )}
   </span>
 </span>

@@ -3,7 +3,7 @@ alt: A rosette of ruffled green leaves
 description: Tender salad leaves for cool days.
 light: Part shade
 depth: 15 cm
-harvest: 4–6 weeks
+harvestWeeks: [4, 6]
 body: Sow shallowly in cool soil. Harvest the outer leaves and leave the crown to grow.
 question: Why has the middle grown tall?
 answer: The lettuce is about to flower. Pick the remaining leaves and try a fresh batch in a cooler spot.
