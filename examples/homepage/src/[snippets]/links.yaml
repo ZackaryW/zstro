@@ -1,0 +1,10 @@
+order: 40
+title: Named links
+eyebrow: pages/src/welcome/data.yaml
+description: Waterfront opens the Harbor stop on the tour page. By naming the page, module and item, the link keeps working when the deployment path changes.
+language: YAML
+code: |-
+  label: Start at the harbor
+  href: { page: tour, module: stops, item: harbor }
+label: View source
+href: https://github.com/ZackaryW/zstro/blob/main/examples/pages/src/welcome/data.yaml

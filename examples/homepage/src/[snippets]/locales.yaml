@@ -1,0 +1,15 @@
+order: 50
+title: Localization
+eyebrow: walks/zstro.yaml
+description: City walks publishes English, French and Brazilian Portuguese. Keep the text for each language in locale.yaml and refer to it by key, as the site title does here.
+language: YAML
+code: |-
+  title: "{siteTitle}"
+  localization:
+    default: en
+    locales:
+      en: { label: English, shortLabel: EN }
+      fr: { label: Français, shortLabel: FR }
+      pt-BR: { label: Português (Brasil), shortLabel: PT }
+label: View source
+href: https://github.com/ZackaryW/zstro/blob/main/examples/walks/zstro.yaml

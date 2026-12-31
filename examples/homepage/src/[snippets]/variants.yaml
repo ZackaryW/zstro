@@ -1,0 +1,16 @@
+order: 60
+title: Build variants
+eyebrow: pages/zstro.yaml
+description: Waterfront builds two tours from one collection. The default tour includes every stop in order. The short tour selects only Harbor. Contact appears in both.
+language: YAML
+code: |-
+  variants:
+    default: {}
+    short: {}
+  pages:
+    tour:
+      - stops[]@default
+      - stops[harbor]@short
+      - contact
+label: View source
+href: https://github.com/ZackaryW/zstro/blob/main/examples/pages/zstro.yaml

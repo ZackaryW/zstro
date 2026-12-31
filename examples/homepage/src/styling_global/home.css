@@ -29,8 +29,8 @@ body.zstro {
 }
 .zs-header nav { gap: clamp(1.1rem, 3vw, 2.8rem); font-weight: 620 }
 .zs-header a[href="#overview"] { display: none }
-.zs-header a[href="#start"] { padding: .65rem 1.25rem; border: 1.5px solid var(--ink); border-radius: 100px }
-.zs-header a[href="#start"]:hover { background: var(--ink); color: white; text-decoration: none }
+.zs-header a[href="#get-started"] { padding: .65rem 1.25rem; border: 1.5px solid var(--ink); border-radius: 100px }
+.zs-header a[href="#get-started"]:hover { background: var(--ink); color: white; text-decoration: none }
 [data-zstro-module] { padding-block: clamp(3rem, 5.6vw, 5rem) }
 #overview { padding-block: clamp(2.9rem, 4.4vw, 4.6rem) }
 .zs-hero { gap: clamp(1rem, 2vw, 1.9rem); grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr) }
@@ -70,26 +70,21 @@ body.zstro {
 .explain label { display: flex; align-items: center; gap: .5rem; cursor: pointer; padding: .55rem 1rem; border-radius: 2rem; border: 1px solid #9696a4; font: 600 1rem monospace }
 .explain input { margin: 0; accent-color: var(--accent) }
 .explain label:has(:checked) { color: var(--accent); border-color: currentColor; background: #efecff }
-.explain:has([value=short]:checked) [data-edition=default],
-.explain:has([value=default]:checked) [data-edition=short] { display: none }
+#variants:has([value=short]:checked) [data-edition=default],
+#variants:has([value=default]:checked) [data-edition=short] { display: none }
 .result dl { display: grid; gap: .35rem; margin: 1.5rem 0 }
 .result dl div { display: flex; gap: .35rem; flex-wrap: wrap }
 .result dt { color: var(--muted); min-width: 8rem }
 .result dd { margin: 0; font-weight: 650 }
-.result a, .steps > div a { font-weight: 650; color: var(--accent) }
-.code { background: #23243b; color: #fcfcff; border-radius: 1rem; margin: 0; min-width: 0; overflow: hidden }
-.code figcaption { display: flex; align-items: center; justify-content: space-between; gap: .4rem; color: #eeedff; padding: .95rem 1.6rem; font-size: .95rem; border-bottom: 1px solid #47475d }
-.code figcaption a { color: inherit }
-.code pre { padding: 1.25rem 1.6rem 1.5rem; font: 1rem/1.68 Consolas, ui-monospace, monospace; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere }
-.code strong { color: #c7c1ff }
-.code b { color: #8ee4c3 }
-.code em { color: #ffc38e; font-style: normal }
-#variants:has([value=short]:checked) [data-only=default],
-#variants:has([value=default]:checked) [data-only=short] { opacity: .58 }
-#start { padding-bottom: 1.6rem }
-.steps button { background: transparent; color: inherit; padding: .4rem .75rem; border: 1px solid #87869b; border-radius: .5rem; font: inherit; cursor: pointer }
-.steps button:hover { background: #47475d }
-.steps [role=status]:not(:empty) { display: block; color: #8ee4c3; padding: 0 1.6rem 1.3rem }
+.result a { font-weight: 650; color: var(--accent) }
+.tour-preview figure { margin: 0; background: var(--ink); color: white; border-radius: 1rem; overflow: hidden }
+.tour-preview img { aspect-ratio: 1.9; object-fit: cover; border-radius: 0 }
+.tour-preview figcaption { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem }
+.tour-preview strong { font-size: 1.35rem }
+.tour-preview span { color: #a4f1ce; font-weight: 600 }
+#get-started { padding-bottom: 1.6rem }
+.steps a { justify-self: end }
+
 footer { display: flex; flex-wrap: wrap; gap: 1rem 1.8rem; margin-top: 4rem; padding-top: 1.7rem; border-top: 1px solid var(--rule); font-size: .93rem }
 footer a { text-decoration: none; font-weight: 600 }
 footer a:first-child { margin-right: auto }
@@ -102,14 +97,13 @@ footer a:first-child { margin-right: auto }
   .shelf { grid-template-columns: 1fr; gap: 2.5rem }
   .section-head { display: grid }
   .site h3 { font-size: 1.8rem }
-  .code pre { font-size: .92rem; padding: 1rem }
-  .code figcaption { padding-inline: 1rem }
+  .steps a { justify-self: start }
 }
 @media (max-width: 34rem) {
   .zs-header { gap: 1rem; padding-block: 1rem }
   .zs-header h1 a { font-size: 1.4rem; gap: .35rem }
   .zs-header nav { font-size: .82rem; gap: .78rem }
-  .zs-header a[href="#start"] { padding: .44rem .68rem }
+  .zs-header a[href="#get-started"] { padding: .44rem .68rem }
   .zs-hero .zs-eyebrow { font-size: .7rem }
   footer a:first-child { width: 100% }
 }

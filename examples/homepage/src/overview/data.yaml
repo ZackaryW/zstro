@@ -3,6 +3,6 @@ title: |-
   One site.
   Many editions.
 description: Build multilingual sites from a single YAML file. Arrange sections, reuse content and publish a different edition for each audience.
-alt: Three stacked browser windows showing a lighthouse above a sunlit bay and the YAML that selects its stops.
-label: View on GitHub
-href: https://github.com/ZackaryW/zstro
+alt: Stacked browser windows showing two editions of a lighthouse tour.
+label: Read the docs
+href: { page: docs, module: introduction }

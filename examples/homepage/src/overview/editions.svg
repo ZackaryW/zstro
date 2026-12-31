@@ -76,10 +76,12 @@
     <path d="M29 344H312" stroke="#47485c" stroke-width="2"/>
   </g>
   <g font-family="Consolas,monospace" font-size="17">
-    <text x="54" y="329" fill="#f7f5ef">zstro.yaml</text>
-    <text x="54" y="374" fill="#b6adff">pages:</text>
-    <text x="72" y="404" fill="#88edc5">tour:</text>
-    <text x="88" y="435" fill="#fff">- stops[]<tspan fill="#ffbe7e">@default</tspan></text>
+    <text x="54" y="329" fill="#f7f5ef">Editions</text>
+    <circle cx="61" cy="381" r="6" fill="#88edc5"/>
+    <circle cx="61" cy="423" r="6" fill="#ffbe7e"/>
+    <text x="82" y="387" fill="#f7f5ef">Full tour</text>
+    <text x="82" y="429" fill="#f7f5ef">Short tour</text>
+    <path d="M240 380h48m-48 42h24" stroke="#b6adff" stroke-width="7" stroke-linecap="round"/>
   </g>
   <path d="M275 322l5 5 10-11" stroke="#88edc5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <use href="#spark" x="108" y="103"/><use href="#spark" transform="translate(140 68) scale(.54)"/>

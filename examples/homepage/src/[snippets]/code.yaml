@@ -1,0 +1,15 @@
+order: 25
+title: Code blocks
+eyebrow: homepage/src/installation/data.yaml
+description: Put the sample in the module’s data.yaml file. The vertical bar keeps each command on its own line, and the minus sign removes the final newline when someone copies it.
+language: YAML
+code: |-
+  title: Installation
+  language: Terminal
+  code: |-
+    git clone https://github.com/ZackaryW/zstro.git
+    cd zstro
+    npm ci
+    npm run demo -- homepage
+label: View source
+href: https://github.com/ZackaryW/zstro/blob/main/examples/homepage/src/installation/data.yaml

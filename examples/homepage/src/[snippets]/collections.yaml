@@ -1,0 +1,13 @@
+order: 30
+title: Collections
+eyebrow: homepage/zstro.yaml
+description: The brackets expand the files in src/[snippets] into individual sections. Add another YAML record with a title, code and order to extend this guide without editing the page list.
+language: YAML
+code: |-
+  pages:
+    docs:
+      - introduction
+      - installation
+      - snippets[]
+label: View source
+href: https://github.com/ZackaryW/zstro/blob/main/examples/homepage/zstro.yaml

@@ -1,0 +1,17 @@
+---
+import { repo, source } from '../../links'
+const { data, hrefFor } = Astro.props
+---
+<div class="steps" id="start">
+  <div>
+    <h2>{data.heading}</h2>
+    <p>{data.description}</p>
+  </div>
+  <a class="zs-action" href={hrefFor('installation', undefined, 'docs')}>Start the guide →</a>
+</div>
+<footer>
+  <a href={source('homepage')}>Built with Zstro ↗</a>
+  <a href={hrefFor('introduction', undefined, 'docs')}>Documentation</a>
+  <a href={repo + '/tree/main/skills/zstro-author'}>Authoring skill ↗</a>
+  <a href={repo}>GitHub ↗</a>
+</footer>

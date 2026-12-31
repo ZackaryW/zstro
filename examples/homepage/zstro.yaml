@@ -7,9 +7,16 @@ pages:
     - overview
     - examples
     - variants
-    - start
+    - get-started
+  docs:
+    - introduction
+    - installation
+    - snippets[]
 modules:
   overview: std/hero
   examples: local
   variants: local
-  start: local
+  get-started: local
+  introduction: std/article
+  installation: std/code
+  snippets: std/code

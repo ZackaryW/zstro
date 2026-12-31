@@ -39,7 +39,7 @@ for (const base of ['/', '/zstro/']) test('project homepage and five live demos 
   // Check every emitted document and local resource from a direct visit.
   const documents = readdirSync(out, { recursive: true })
     .filter(file => file.endsWith('index.html')).map(file => file.replaceAll('\\', '/').slice(0, -10))
-  assert.equal(documents.length, 23)
+  assert.equal(documents.length, 24)
   const ids = new Map()
   const targets = new Set()
   for (const path of documents) {
@@ -65,6 +65,13 @@ for (const base of ['/', '/zstro/']) test('project homepage and five live demos 
     .map(suffix => home + 'examples/' + suffix)
   assert.deepEqual(await native.locator('.destinations a:not(.source)').evaluateAll(
     links => links.map(link => link.href)), destinations)
+  assert.equal(await native.locator('code').count(), 0)
+  await native.getByRole('link', { name: 'Read the docs' }).click()
+  assert.equal(native.url(), home + 'docs/#introduction')
+  await native.goto(home + 'docs/')
+  assert.equal(await native.locator('pre code').count(), 9)
+  await native.getByRole('link', { name: 'Explore the demos' }).click()
+  assert.equal(native.url(), home + '#examples')
   await native.getByRole('radio', { name: 'short' }).check()
   await native.getByRole('link', { name: /Open the short edition/ }).click()
   assert.equal(native.url(), destinations[4])

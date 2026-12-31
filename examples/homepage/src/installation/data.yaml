@@ -1,0 +1,11 @@
+title: Installation
+eyebrow: Quick start
+description: Install Git and Node.js 24 or newer. Run these commands and open the local address printed in your terminal.
+language: Terminal
+code: |-
+  git clone https://github.com/ZackaryW/zstro.git
+  cd zstro
+  npm ci
+  npm run demo -- homepage
+label: Create your own site
+href: https://github.com/ZackaryW/zstro/blob/main/wiki/getting-started.md#start-your-own-site

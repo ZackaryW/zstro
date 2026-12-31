@@ -1,19 +1,21 @@
 ---
 import { fileURLToPath } from 'node:url'
-import { readFileSync } from 'node:fs'
 import { root } from 'astro:config/server'
 import { loadSite } from 'zstro/core'
-import { parse } from 'yaml'
 import { bundled, demo, source } from '../../links'
 const { data } = Astro.props
 const waterfront = new URL('../pages/', root)
-const { pages } = parse(readFileSync(new URL('zstro.yaml', waterfront), 'utf8'))
+const artwork = import.meta.glob('../../../pages/src/*/*.svg', { eager: true, import: 'default', query: '?url&no-inline' })
 const editions = ['default', 'short'].map(variant => {
   const plan = loadSite(fileURLToPath(waterfront), { variant })
   const stops = (page: string) => plan.pages![page].sections
     .filter(section => section.module === 'stops' && section.item)
-    .map(section => plan.modules.stops.items.find(item => item.id === section.item)!.data.title)
-  return { variant, feature: stops('home')[0], route: stops('tour') }
+    .map(section => plan.modules.stops.items.find(item => item.id === section.item)!)
+  const featured = stops('home')[0]
+  return {
+    variant, feature: featured.data.title, route: stops('tour').map(stop => stop.data.title),
+    cover: artwork['../../../pages/src/[stops]/' + featured.id + '.svg'],
+  }
 })
 ---
 <div class="explain">
@@ -37,11 +39,14 @@ const editions = ['default', 'short'].map(variant => {
     </div>
   ))}
 </div>
-<figure class="code">
-  <figcaption><a href={source('pages')}>zstro.yaml ↗</a></figcaption>
-  <pre><code><strong>pages:</strong>{Object.entries(pages).map(([name, selectors]) => (
-    <Fragment>{'\n  '}<b>{name}:</b>{selectors.map(selector => (
-      <span data-only={selector.split('@')[1]}>{'\n    - '}{selector.split('@')[0]}{selector.includes('@') && <em>{'@' + selector.split('@')[1]}</em>}</span>
-    ))}</Fragment>
-  ))}</code></pre>
-</figure>
+<div class="tour-preview">
+  {editions.map(({ variant, cover, feature, route }) => (
+    <figure data-edition={variant}>
+      <img src={cover} width="500" height="400" alt="" loading="lazy" />
+      <figcaption>
+        <strong>{feature}</strong>
+        <span>{route.length} {route.length === 1 ? 'stop' : 'stops'}</span>
+      </figcaption>
+    </figure>
+  ))}
+</div>

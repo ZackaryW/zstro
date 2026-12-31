@@ -1,0 +1,5 @@
+title: Build your first site
+eyebrow: Documentation
+description: Start with this site, then follow the examples below to change what appears on a page. Each excerpt links to the file it comes from.
+label: Explore the demos
+href: { page: home, module: examples }

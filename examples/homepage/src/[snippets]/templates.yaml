@@ -1,0 +1,13 @@
+order: 20
+title: Standard templates
+eyebrow: homepage/zstro.yaml
+description: Give each section a name and choose a template. The guide starts with an article. The installation commands use a code block with a copy button.
+language: YAML
+code: |-
+  modules:
+    overview: std/hero
+    introduction: std/article
+    installation: std/code
+    snippets: std/code
+label: View source
+href: https://github.com/ZackaryW/zstro/blob/main/examples/homepage/zstro.yaml

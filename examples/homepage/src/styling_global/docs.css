@@ -1,0 +1,38 @@
+/* The same automatic section links form the guide's table of contents. */
+.zstro:has(#introduction) {
+  max-width: 70rem;
+  padding-bottom: 4rem;
+  --gap: clamp(1.4rem, 4vw, 3.8rem);
+  --tint: #eeebfc;
+}
+.zstro:has(#introduction) .zs-header nav { gap: .5rem 1.25rem }
+.zstro:has(#introduction) .zs-header nav a { color: var(--muted); line-height: 1.5 }
+.zstro:has(#introduction) .zs-header nav a:is(:hover, [aria-current]) { color: var(--accent) }
+#introduction, [data-zstro-template="std/code"] { padding-block: clamp(2.2rem, 4vw, 3.5rem); scroll-margin: .75rem }
+#introduction .zs-eyebrow { color: var(--accent) }
+#introduction h2 { font-size: clamp(2.55rem, 5vw, 4.4rem); letter-spacing: -.055em }
+[data-zstro-template="std/code"] .zs-eyebrow { text-transform: none; font: .9rem/1.45 ui-monospace, Consolas, monospace; color: var(--accent); letter-spacing: 0 }
+[data-zstro-template="std/code"] h2 { font-size: clamp(1.85rem, 3vw, 2.35rem) }
+[data-zstro-template="std/code"] .zs-lead { font-size: 1.08rem; max-width: 68ch }
+[data-zstro-template="std/code"] .zs-action { color: var(--accent); background: transparent; padding: 0; font-weight: 650 }
+[data-zstro-template="std/code"] .zs-action:hover { text-decoration: underline }
+zstro-code { background: #23243b; margin-top: .35rem }
+.zs-code-bar span { color: #b6adff; font-weight: 650 }
+zstro-code [role="status"] { color: #a4f1ce }
+@media (min-width: 54rem) {
+  .zstro:has(#introduction) { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: var(--gap) }
+  .zstro:has(#introduction) .zs-header {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    display: grid;
+    gap: 2.75rem;
+    padding: 3.2rem 0;
+    max-height: calc(100vh - 6.4rem);
+    overflow: auto;
+    border: 0;
+  }
+  .zstro:has(#introduction) .zs-header nav { display: grid; gap: .4rem; border-left: 1px solid var(--rule) }
+  .zstro:has(#introduction) .zs-header nav a { margin-left: -1px; padding: .52rem 1.1rem; border-left: 2px solid transparent; text-decoration: none }
+  .zstro:has(#introduction) .zs-header nav a[aria-current] { border-color: currentColor; background: var(--tint); border-radius: 0 .55rem .55rem 0 }
+}
