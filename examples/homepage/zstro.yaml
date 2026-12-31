@@ -1,0 +1,15 @@
+version: 1
+title: Zstro
+lang: en
+sources: [src]
+pages:
+  home:
+    - overview
+    - examples
+    - variants
+    - start
+modules:
+  overview: std/hero
+  examples: local
+  variants: local
+  start: local

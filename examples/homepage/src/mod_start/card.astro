@@ -1,0 +1,35 @@
+---
+import { repo, source } from '../../links'
+const { data } = Astro.props
+---
+<div class="steps">
+  <div>
+    <h2>{data.heading}</h2>
+    <p>{data.description}</p>
+    <a href={repo + '/blob/main/wiki/getting-started.md#start-your-own-site'}>Create your own site ↗</a>
+  </div>
+  <figure class="code">
+    <figcaption>Terminal <button type="button" hidden>Copy commands</button></figcaption>
+    <pre><code>{data.commands}</code></pre>
+    <span role="status"></span>
+  </figure>
+</div>
+<footer>
+  <a href={source('homepage')}>Built with Zstro ↗</a>
+  <a href={repo + '/tree/main/wiki'}>Documentation ↗</a>
+  <a href={repo + '/tree/main/skills/zstro-author'}>Authoring skill ↗</a>
+  <a href={repo}>GitHub ↗</a>
+</footer>
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.steps button')!
+  const status = document.querySelector('.steps [role="status"]')!
+  if (navigator.clipboard) button.hidden = false
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(document.querySelector('.steps code')!.textContent!)
+      status.textContent = 'Commands copied'
+    } catch {
+      status.textContent = 'Select the commands to copy them manually.'
+    }
+  })
+</script>

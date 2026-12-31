@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process'
 
-const demos = ['gallery', 'walks', 'pages']
+const demos = ['gallery', 'walks', 'pages', 'homepage']
 const usage = `Usage: npm run demo -- [${demos.join('|')}] [--variant <id>] [--port 4321] [--debug]
+Use homepage for Zstro's project page. Use npm run preview:pages for the site with live examples.
 Use pages --variant short for the one-stop tour or walks --variant pocket for French only.
 Omit --variant to select default. A final @name includes a section only in that build.
 A variant's locales list limits published languages. The collection and its assets stay shared.

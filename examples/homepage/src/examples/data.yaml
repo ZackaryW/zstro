@@ -1,0 +1,23 @@
+title: Examples
+heading: Explore the examples
+description: Open a site, then follow its source back to zstro.yaml.
+sites:
+  - id: gallery
+    title: Kitchen garden
+    description: Filter six crops by sunlight, estimate your first harvest and browse a tomato album.
+    editions:
+      - label: Plant guide
+  - id: walks
+    title: City walks
+    description: Set a departure time, switch languages and follow the same stops on a map.
+    editions:
+      - label: Three languages
+      - label: French only
+        variant: pocket
+  - id: pages
+    title: Waterfront walks
+    description: Walk the full route or take the shortcut. Both tours share one illustrated guide.
+    editions:
+      - label: Full tour
+      - label: Short tour
+        variant: short

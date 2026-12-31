@@ -1,0 +1,27 @@
+---
+import { bundled, demo, repo, source } from '../../links'
+import garden from '../../../gallery/src/introduction/windowsill.svg?url&no-inline'
+import city from '../../../walks/src/welcome/skyline.svg?url&no-inline'
+import bay from '../../../pages/src/welcome/waterfront.svg?url&no-inline'
+const art = { gallery: garden, walks: city, pages: bay }
+const { data } = Astro.props
+---
+<div class="section-head">
+  <h2>{data.heading}</h2>
+  <p>{data.description}</p>
+</div>
+<div class="shelf">
+  {data.sites.map(({ id, title, description, editions }) => (
+    <article class="site">
+      <a href={bundled ? demo(id) : repo + '/tree/main/examples/' + id} class="cover">
+        <img src={art[id]} loading="lazy" alt="" width="500" height="400" />
+        <h3>{title} <span aria-hidden="true">↗</span></h3>
+      </a>
+      <p>{description}</p>
+      <div class="destinations">
+        {bundled && editions.map(({ label, variant }) => <a href={demo(id, variant)}>{label}</a>)}
+        <a class="source" href={source(id)} aria-label={title + ' declaration'}>YAML</a>
+      </div>
+    </article>
+  ))}
+</div>

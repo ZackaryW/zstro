@@ -1,0 +1,8 @@
+title: Quick start
+heading: Run Zstro locally
+description: With Git and Node.js 24 or newer, run these commands and open the address printed in your terminal.
+commands: |-
+  git clone https://github.com/ZackaryW/zstro.git
+  cd zstro
+  npm ci
+  npm run demo -- homepage

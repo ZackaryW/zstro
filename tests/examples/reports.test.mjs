@@ -18,6 +18,14 @@ function report(name, variant) {
   return inspection
 }
 
+test('the project homepage is built from one ordered declaration', () => {
+  const home = report('homepage')
+  assert.deepEqual(home.pages.home.sections.map(section => section.anchor),
+    ['overview', 'examples', 'variants', 'start'])
+  assert.equal(home.modules.overview.template, 'std/hero')
+  assert.deepEqual(home.modules.overview.sources, ['src/overview'])
+})
+
 test('Kitchen garden opens the nested guide and pairs all three tomato images', () => {
   const site = report('gallery')
   assert.equal('variant' in site || 'variants' in site, false)

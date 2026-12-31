@@ -9,7 +9,7 @@ test('the demo defaults to the garden and keeps flags without a name', () => {
   assert.deepEqual(demoArgs(['--port', '4322']), ['dev', 'examples/gallery', '--port', '4322'])
 })
 
-for (const name of ['walks', 'pages']) {
+for (const name of ['walks', 'pages', 'homepage']) {
   test(`${name} gets its own directory and the remaining development options`, () => {
     assert.deepEqual(demoArgs([name, '--port', '4322', '--debug']),
       ['dev', 'examples/' + name, '--port', '4322', '--debug'])

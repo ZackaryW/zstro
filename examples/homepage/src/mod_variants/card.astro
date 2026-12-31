@@ -1,0 +1,47 @@
+---
+import { fileURLToPath } from 'node:url'
+import { readFileSync } from 'node:fs'
+import { root } from 'astro:config/server'
+import { loadSite } from 'zstro/core'
+import { parse } from 'yaml'
+import { bundled, demo, source } from '../../links'
+const { data } = Astro.props
+const waterfront = new URL('../pages/', root)
+const { pages } = parse(readFileSync(new URL('zstro.yaml', waterfront), 'utf8'))
+const editions = ['default', 'short'].map(variant => {
+  const plan = loadSite(fileURLToPath(waterfront), { variant })
+  const stops = (page: string) => plan.pages![page].sections
+    .filter(section => section.module === 'stops' && section.item)
+    .map(section => plan.modules.stops.items.find(item => item.id === section.item)!.data.title)
+  return { variant, feature: stops('home')[0], route: stops('tour') }
+})
+---
+<div class="explain">
+  <h2>{data.heading}</h2>
+  <p>{data.description}</p>
+  <fieldset>
+    <legend>Waterfront edition</legend>
+    {editions.map(({ variant }, index) => (
+      <label><input type="radio" name="edition" value={variant} checked={index === 0} />{variant}</label>
+    ))}
+  </fieldset>
+  {editions.map(({ variant, feature, route }) => (
+    <div class="result" data-edition={variant}>
+      <dl>
+        <div><dt>Featured stop</dt><dd>{feature}</dd></div>
+        <div><dt>Tour</dt><dd>{route.join(' → ')}</dd></div>
+      </dl>
+      <a href={bundled ? demo('pages', variant) : source('pages')}>
+        {bundled ? 'Open the ' + (variant === 'short' ? 'short' : 'full') + ' edition' : 'View the declaration'} ↗
+      </a>
+    </div>
+  ))}
+</div>
+<figure class="code">
+  <figcaption><a href={source('pages')}>zstro.yaml ↗</a></figcaption>
+  <pre><code><strong>pages:</strong>{Object.entries(pages).map(([name, selectors]) => (
+    <Fragment>{'\n  '}<b>{name}:</b>{selectors.map(selector => (
+      <span data-only={selector.split('@')[1]}>{'\n    - '}{selector.split('@')[0]}{selector.includes('@') && <em>{'@' + selector.split('@')[1]}</em>}</span>
+    ))}</Fragment>
+  ))}</code></pre>
+</figure>
