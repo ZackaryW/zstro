@@ -1,9 +1,18 @@
 en:
   start: Before you set off
-  meeting: Meet at the bronze anchor outside the maritime museum. At four, follow the blue tiles down to the water. The first stop is just beyond the boats.
+  meeting: Meet at the bronze anchor outside the maritime museum. Follow the blue tiles down to the water. The stop cards and map show a sample walk starting at 4 pm.
+  departure: Departure time
+  arrivals: Estimated arrivals
+  nextDay: next day
 fr:
   start: Avant le départ
-  meeting: Rendez-vous à l’ancre en bronze devant le musée maritime. À seize heures, suivez les carreaux bleus jusqu’à l’eau. La première étape se trouve juste après les bateaux.
+  meeting: Rendez-vous à l’ancre en bronze devant le musée maritime. Suivez les carreaux bleus jusqu’à l’eau. Les horaires des fiches et du plan correspondent à un départ à 16 h.
+  departure: Heure de départ
+  arrivals: Arrivées prévues
+  nextDay: le lendemain
 pt-BR:
   start: Antes de sair
-  meeting: O ponto de encontro é a âncora de bronze em frente ao Museu Marítimo. Às quatro da tarde, siga os azulejos azuis até a água. A primeira parada fica logo depois dos barcos.
+  meeting: O ponto de encontro é a âncora de bronze em frente ao Museu Marítimo. Siga os azulejos azuis até a água. Os horários nos cartões e no mapa consideram uma saída às 16h.
+  departure: Horário de saída
+  arrivals: Chegadas previstas
+  nextDay: dia seguinte

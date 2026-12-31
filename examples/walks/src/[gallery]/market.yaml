@@ -1,4 +1,5 @@
 order: 20
+minutes: 20
 map: { x: 37, y: 47 }
 eyebrow: "{market.time}"
 title: "{market}"

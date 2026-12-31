@@ -1,0 +1,101 @@
+---
+const { data, hrefFor, itemsFor } = Astro.props
+interface Stop {
+  id: string
+  data: { title: string, eyebrow: string, minutes?: number }
+}
+const stops: readonly Stop[] = itemsFor('gallery')
+---
+<div class="zs-content planner" data-next-day={data.nextDay}>
+  <div class="zs-copy">
+    <span class="zs-eyebrow">{data.eyebrow}</span>
+    <h2>{data.title}</h2>
+    <p class="zs-lead">{data.description}</p>
+    <strong>{data.body}</strong>
+    <label hidden>
+      {data.departure}
+      <input type="time" value="16:00" />
+    </label>
+  </div>
+  <div class="timetable">
+    <h3>{data.arrivals}</h3>
+    <ol aria-live="polite" aria-atomic="true">
+      {stops.map(({ id, data: stop }) => (
+        <li>
+          <a href={hrefFor('gallery', id)}>
+            <strong>{stop.title}</strong>
+            <span data-minutes={stop.minutes}>{stop.eyebrow}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<script>
+  const planner = document.querySelector<HTMLElement>('.planner')
+  if (planner) {
+    const departure = planner.querySelector('input')!
+    const arrivals = planner.querySelectorAll<HTMLElement>('[data-minutes]')
+    const nextDay = planner.dataset.nextDay
+    // Use UTC for clock arithmetic so the visitor's time zone can't shift the walk.
+    const clock = new Intl.DateTimeFormat(document.documentElement.lang, {
+      hour: 'numeric', minute: '2-digit', timeZone: 'UTC',
+    })
+    function update() {
+      for (const arrival of arrivals) {
+        const minutes = departure.valueAsNumber / 60_000 + Number(arrival.dataset.minutes)
+        const day = minutes >= 1440 ? ' · ' + nextDay : ''
+        arrival.textContent = Number.isFinite(minutes) ? clock.format(minutes * 60_000) + day : '—'
+      }
+    }
+    update()
+    departure.addEventListener('input', update)
+    departure.closest('label')!.hidden = false
+  }
+</script>
+
+<style>
+  @media (min-width: 48rem) {
+    .planner { grid-template-columns: 1fr 1fr }
+  }
+  label:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    font-weight: 700;
+  }
+  input {
+    color: inherit;
+    background: var(--butter);
+    border: 2px solid;
+    padding: .6rem;
+    font: inherit;
+    box-shadow: .2rem .2rem var(--ink);
+  }
+  .timetable {
+    background: #fffbef;
+    border: 2px solid;
+    box-shadow: var(--shadow);
+  }
+  h3 {
+    background: var(--tint);
+    border-bottom: 2px solid;
+    padding: 1rem;
+    font-size: clamp(1.65rem, 3vw, 2.25rem);
+  }
+  ol { padding: 0; margin: 0; list-style: none }
+  li + li { border-top: 1px dashed var(--rule) }
+  a {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    text-decoration: none;
+    padding: 1rem;
+  }
+  a:is(:hover, :focus-visible) { background: var(--butter) }
+  a strong { text-decoration: underline }
+  a span { text-align: right; color: var(--teal); font-variant-numeric: tabular-nums }
+</style>

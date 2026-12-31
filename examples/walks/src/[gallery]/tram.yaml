@@ -1,4 +1,5 @@
 order: 40
+minutes: 90
 map: { x: 86, y: 56 }
 eyebrow: "{tram.time}"
 title: "{tram}"
