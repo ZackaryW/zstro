@@ -29,6 +29,14 @@ For static hosting run `npm run build:pages`. Serve the contents of `.work/pages
 | `examples/pages/` | Waterfront full tour |
 | `examples/pages/short/` | Waterfront short tour |
 
+### Publish the project homepage
+
+The repository’s [Pages workflow](../.github/workflows/pages.yml) publishes the combined build. A maintainer with repository access can select **Settings → Pages → Build and deployment → Source → GitHub Actions**. See [GitHub’s custom workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+
+Pull requests install the locked dependencies, run the example checks in Chrome and build the site without publishing. A push to `main` or a manual run from `main` also reads the configured Pages path and uploads `.work/pages/` after the checks pass. Open **Actions → Zstro homepage** and follow the **github-pages** environment link on the successful deployment. No personal token is needed.
+
+This repository workflow is separate from [the optional submission workflow](gitops.md) for content owners.
+
 ### Kitchen garden
 
 Follow the arrow under **Grow a little green.** to `/introduction/#plants`, enter a planting date to estimate first picks, filter six crops by light and choose **Cherry tomato**. Compare the flower and fruit in its album, then open the care guide at `/introduction/plants/#care`. Back on the homepage, open any of the three questions at the potting bench.
