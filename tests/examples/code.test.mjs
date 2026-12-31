@@ -19,8 +19,10 @@ test('standard code stays literal on phones and copies each example independentl
   mkdirSync(join(root, 'src/markup'), { recursive: true })
   mkdirSync(join(root, 'src/[commands]'))
   writeFileSync(join(root, 'src/markup/data.yaml'), stringify({
-    title: 'Markup', description: 'Read the source.', language: 'html', code: markup,
+    title: 'Markup', description: 'Read the source.', language: 'html', code: markup, alt: 'A green square',
   }))
+  writeFileSync(join(root, 'src/markup/result.svg'),
+    '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="120"><rect x="40" y="10" width="100" height="100" fill="green"/></svg>')
   writeFileSync(join(root, 'src/[commands]/install.yaml'), stringify({ title: 'Install', code: command }))
   run(root, process.execPath, [join(project, 'dist/cli.js'), 'build'])
   const server = await serve(join(root, 'dist'))
@@ -39,6 +41,11 @@ test('standard code stays literal on phones and copies each example independentl
   assert.ok(await block.locator('pre').evaluate(el => el.scrollWidth > el.clientWidth))
   await block.locator('pre > code').selectText()
   assert.equal(await plain.evaluate(() => getSelection().toString()), markup)
+  const image = block.getByRole('link', { name: 'A green square' })
+  const src = await image.locator('img').evaluate(img => img.src)
+  await image.click()
+  assert.equal(plain.url(), src)
+  await plain.goBack()
   await plain.locator('[data-zstro-src] h2 a').click()
   assert.equal(await plain.locator('pre > code').textContent(), command)
 

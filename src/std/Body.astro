@@ -10,6 +10,8 @@ const Heading = item ? 'h3' : 'h2'
 const body = data.body ?? data.text
 const { warnings } = item ?? mod
 const alt = typeof data.alt === 'string' ? data.alt : ''
+// A single illustrated code example can link to its original image without scripting.
+const Media = mod.template === 'std/code' && images.length === 1 && alt.trim() ? 'a' : 'div'
 const target = namedAction(data.href)
 let href: string | undefined
 if (target) {
@@ -41,11 +43,11 @@ if (target) {
     </a>}
   </div>
   {images.length > 0 && (
-    <div class="zs-media">
+    <Media class="zs-media" href={Media === 'a' ? images[0] : undefined}>
       {images.map((src, i) => (
         <img src={src} {...imageSizes.get(src)} alt={i ? '' : alt} data-zstro-fallback={i ? undefined : fallback(warnings, 'alt')}
           loading={imageHint(mod, hero && i === 0)} />
       ))}
-    </div>
+    </Media>
   )}
 </div>
