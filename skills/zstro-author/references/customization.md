@@ -2,6 +2,8 @@
 
 Start with the existing template. Built-in sections include `std/hero`, `std/article` and `std/contact`. Collections can use `std/gallery` or `std/carousel`. Use `std/modal` for a disclosure that opens as a dialog with JavaScript.
 
+Choose `std/code` for selectable source. For one block, declare `installation: std/code` under `modules` and put the example in `src/installation/data.yaml`. For several blocks, declare `snippets: std/code`, add records under `src/[snippets]/` and list `snippets[]` on the guide page. Each example requires a string `code`. Use a YAML `|-` block to preserve line breaks without a trailing newline. Add `title`, `description`, a `language` label or a link with `href` and `label` as needed. Check that copying a later block returns just its source and that readers can select text without scripting.
+
 For styling, check `styling_global/` and `styling_<id>/` inside the declared sources. In module CSS use `:scope` to target the section. The `<id>_mobile/` folder is reserved. Use CSS media queries for responsive layouts.
 
 For markup or behavior, check the module's `overrides` across all sources. Override only the needed part in `mod_<id>/`.

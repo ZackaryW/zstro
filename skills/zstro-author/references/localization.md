@@ -19,6 +19,8 @@ Use the module's `locale.yaml` for local wording. One dictionary covers the whol
 
 Each key checks the module then the shared dictionary in the requested language, then repeats in the default language. Nested phrases use the calling module's scope. If the whole phrase falls back, its terms resolve in the fallback language. Dots in keys are literal. Double braces such as `{{pier}}` display a literal reference.
 
+For `std/code`, leave source text unchanged in the top-level `code` field of a module or record. Both `{pier}` and `{{pier}}` stay literal there. Translate the surrounding title and description normally. The shared dictionary accepts optional `ui.copyCode`, `ui.copied` and `ui.copyFallback` labels for the copy control and its feedback.
+
 ## Repair a diagnostic
 
 Read `file` and `field` to find the use, then inspect the applicable dictionary paths. Follow `chain` to the failing `key`.

@@ -33,7 +33,9 @@ npm run preview:pages
 
 Open the printed URL to explore [Zstro’s homepage](examples/homepage) and all five demo editions in one static preview. Choose **Variants** to compare the actual Waterfront builds, then follow the link to the selected edition. The comparison also works without JavaScript.
 
-Use `npm run demo -- homepage` for live editing of the homepage alone. Its standalone cards open the example sources. Use `npm run build:pages` to produce the complete site in `.work/pages/`. See [the build and hosting guide](wiki/getting-started.md#project-homepage).
+Open `/docs/` for installation and [copyable code examples](wiki/modules.md#show-code-examples). The guide uses Zstro’s own `std/code` template. Compare the page list with the sections you just visited.
+
+Use `npm run demo -- homepage` to edit the homepage and guide together. Its standalone cards open the example sources. Use `npm run build:pages` to produce the complete site in `.work/pages/`. See [the build and hosting guide](wiki/getting-started.md#project-homepage).
 
 Run `npm run demo` for the original standalone garden. In [Kitchen garden](examples/gallery), follow **Plant guide** to `/introduction/#plants`. Set **Planting date** to estimate first picks. Select **Full sun** and open **Cherry tomato**. At `/introduction/#plants.tomato`, the album includes the flowers and first fruit. Follow **Potting guide** to `/introduction/plants/#care`.
 

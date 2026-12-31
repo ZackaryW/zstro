@@ -17,12 +17,15 @@ Open the address printed in your terminal. Stop the server with Ctrl+C before st
 
 Run `npm run preview:pages` to build the [Zstro homepage](../examples/homepage) and all five editions together. Choose **Variants** and select **short**. Market replaces Harbor as the featured stop while Harbor remains the only stop on the tour. Open the edition, then follow **Start at the harbor** and compare the route with **Full guide**.
 
-Use `npm run demo -- homepage` to work on the homepage alone. Its cards link to the source tree. Keep the three demo folders alongside the homepage so Zstro can read the illustrations, declarations and tour records.
+Follow the homepage link to `/docs/` for installation and [code examples](modules.md#show-code-examples). Compare the named link in the guide with **Start at the harbor** in the live demo.
+
+Use `npm run demo -- homepage` to edit the homepage and documentation together. Its cards link to the source tree. Keep the three demo folders alongside the homepage so Zstro can read the illustrations, declarations and tour records.
 
 For static hosting run `npm run build:pages`. Serve the contents of `.work/pages/` at the root. To mount under a path such as `/zstro/`, set the environment variable `PAGES_BASE_PATH` to `/zstro` before building. The host supplies that prefix. The output still starts with `index.html`. The package build in `dist/` stays separate.
 
 | Directory | Live example |
 | --- | --- |
+| `docs/` | Zstro guide, served at `/zstro/docs/` under the project prefix above |
 | `examples/gallery/` | Kitchen garden |
 | `examples/walks/` | City walks in three languages |
 | `examples/walks/pocket/` | French pocket edition |

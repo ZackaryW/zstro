@@ -72,6 +72,10 @@ fr: { venue: les quais }
 
 References work inside lists and mappings too. Use letters, digits, underscores, hyphens and dots in keys. Dots are literal. Write `{{heading}}` to display `{heading}`. Messages are plain text.
 
+In a [`std/code` example](modules.md#show-code-examples), the top-level `code` string preserves both `{heading}` and `{{heading}}` exactly as written. Use references in its title and description to translate the explanation.
+
+To translate the copy button, success message and manual copy instructions, add `ui.copyCode`, `ui.copied` and `ui.copyFallback` to the shared `locale.yaml` for each language. A key omitted in every language keeps its built-in English text.
+
 Each reference checks the module, then the shared dictionary in the requested language. The same order applies in the default language if both miss. Child modules have their own scope. The site title and framework controls use only the shared file.
 
 Remove French `harbor` from the sample and run `node dist/cli.js check examples/walks`. The check succeeds and reports where French will display “The harbor”. A missing term inside a French phrase replaces just that term. If a whole phrase falls back to English, its terms resolve in English too. Remove the English key as well and the command fails. Cycles also fail. Keep references within 64 levels and expanded fields within one million characters. Restore both keys before continuing.

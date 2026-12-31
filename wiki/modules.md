@@ -114,6 +114,25 @@ Use a signed safe integer at the top level of a named YAML record or a numbered 
 
 The item key `order` is reserved. Move unrelated values to a nested field such as `metadata.order`. An `order` value in the module's own `data.yaml` has no effect on item order.
 
+## Show code examples
+
+The [project guide](../examples/homepage/zstro.yaml) uses `installation: std/code` for one block and `snippets: std/code` for a collection. The `docs` page lists `installation` followed by `snippets[]`. Each record becomes a separate section in [collection order](#order-a-collection).
+
+To try it in a checkout, save this as `examples/homepage/src/[snippets]/check.yaml`.
+
+```yaml
+title: Check the homepage
+description: Run these commands from the Zstro repository root.
+language: sh
+code: |-
+  npm run build
+  node dist/cli.js check examples/homepage
+```
+
+Run `npm run demo -- homepage` from the repository root and open `/docs/#snippets.check`. Copy the two lines or select them manually. Long lines scroll inside the block. The YAML indicator `|-` keeps line breaks and strips the final newline.
+
+Each example needs a string `code`. The title, description and language label are optional. Add `href` and `label` to [link to a result](navigation.md#link-to-a-section-or-an-item). For a single block, put the same fields in the module’s `data.yaml`. Even on a localized site, braces and markup in `code` appear literally.
+
 ## Customize a template
 
 Use `std/hero`, `std/article` or `std/contact` for scrolling sections. Use `std/gallery` or `std/carousel` for collections. A collection renders an index of cards and the corresponding bodies. A `std/modal` card opens a dialog and falls back to a native disclosure without JavaScript. Contact fields include `email` and `phone`.
