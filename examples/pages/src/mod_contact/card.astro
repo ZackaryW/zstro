@@ -1,0 +1,71 @@
+---
+import { plan } from 'virtual:zstro'
+import type { ViewProps } from 'zstro'
+
+const { data, itemsFor, hrefFor }: ViewProps = Astro.props
+// The tour follows the selected placements. The gallery keeps the entire collection.
+const stops = itemsFor?.('stops') ?? []
+const byId = new Map(stops.map(stop => [stop.id, stop]))
+const tour = plan.pages?.tour.sections.flatMap(({ module, item }) => {
+  const stop = module === 'stops' && item && byId.get(item)
+  return stop ? [stop] : []
+})
+---
+<div class="walk-guide">
+  {tour && stops.length > 0 && hrefFor && (
+    <>
+      <nav aria-labelledby="walk-heading">
+        <h2 id="walk-heading">{plan.variant === 'short' ? data.shortRoute : data.route}</h2>
+        <ol>
+          {tour.map(({ id, data }, i) => (
+            <li>
+              <a href={hrefFor('stops', id, 'tour')}>
+                <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                {data.title ?? id}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <nav aria-labelledby="guide-heading">
+        <h2 id="guide-heading">
+          <a href={hrefFor('stops', undefined, 'guide')}>{data.guide} <span aria-hidden="true">→</span></a>
+        </h2>
+        <ul>
+          {stops.map(({ id, data }) => (
+            <li><a href={hrefFor('stops', id, 'guide')}>{data.title ?? id}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </>
+  )}
+  <div>
+    <h2>{data.title}</h2>
+    <p>{data.description}</p>
+    <a href={'mailto:' + data.email}>{data.email}</a>
+  </div>
+</div>
+
+<style>
+  .walk-guide {
+    display: grid;
+    gap: var(--gap);
+    background: var(--ink);
+    color: var(--paper);
+    padding: var(--gap);
+    border-top: .35rem solid #ec744f;
+  }
+  @media (min-width: 50rem) {
+    .walk-guide { grid-template-columns: 1fr 1fr 1.25fr }
+  }
+  h2 { font-size: clamp(1.75rem, 3vw, 2.6rem); margin-bottom: 1rem }
+  ol, ul { margin: 0; padding: 0; list-style: none }
+  li { border-top: 1px solid #ffffff55 }
+  nav a { display: flex; align-items: center; gap: 1rem; text-decoration: none }
+  li a { padding-block: .65rem; font-weight: 600 }
+  nav a:hover { text-decoration: underline }
+  span { color: #ffbf95 }
+  li span { font-variant-numeric: tabular-nums; font-size: .85rem }
+  p { color: #d4e7e5; margin-bottom: .75rem }
+  a:focus-visible { outline-color: #ffbf95 }
+</style>

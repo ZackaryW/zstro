@@ -1,0 +1,63 @@
+.zstro {
+  --ink: #163e50;
+  --muted: #395868;
+  --paper: #fffaf0;
+  --tint: #e1eee8;
+  --rule: #b3c6c2;
+  --accent: #a93e2b;
+}
+
+.zs-header { border-color: var(--ink) }
+.zs-header h1 { font-size: clamp(1.45rem, 2.4vw, 2rem) }
+.zs-header h1 a::before {
+  content: "";
+  display: inline-block;
+  width: 1.35em;
+  height: 1em;
+  margin-inline-end: .35em;
+  vertical-align: -.1em;
+  background:
+    repeating-linear-gradient(#1e7481 0 20%, var(--paper) 20% 40%) bottom / 100% 42% no-repeat,
+    radial-gradient(circle at 50% 60%, #ec744f 0 48%, transparent 49%);
+}
+.zs-header nav { gap: .5rem clamp(.875rem, 3vw, 2rem) }
+.zs-header nav a { padding-block: .35rem }
+.zs-header nav a[aria-current], .zs-links a, .zs-back { color: var(--accent) }
+.zs-links a, .zs-back { font-weight: 650 }
+.zs-eyebrow { color: var(--accent) }
+.zs-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 2.5rem;
+  border-top: 2px solid;
+  vertical-align: middle;
+  margin-inline-end: .75rem;
+}
+
+.zstro img, .zs-preview { border-radius: .2rem }
+.zs-media { gap: 0 }
+#welcome .zs-media img { border-radius: 50% 50% .2rem .2rem / 30% 30% .2rem .2rem }
+#welcome h2 {
+  font-size: clamp(3rem, 8.5vw, 7.5rem);
+  line-height: .94;
+  letter-spacing: -.055em;
+}
+.zs-action { border-radius: .2rem; background: #0d6067 }
+.zs-action:hover { background: var(--ink) }
+.zs-copy p { max-width: 42ch }
+.zs-lead { font-size: clamp(1.1rem, 1.6vw, 1.35rem) }
+.zs-content:not(.zs-hero) .zs-lead { font: italic 1.35rem/1.35 var(--display) }
+.zs-actions { padding-top: .5rem }
+
+@media (min-width: 48rem) {
+  #welcome {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    column-gap: var(--gap);
+  }
+  #welcome > article, #welcome .zs-hero { display: contents }
+  #welcome .zs-copy { align-self: end }
+  #welcome .zs-media { grid-area: 1 / 2 / 3; align-self: center }
+  #welcome .zs-actions { align-self: start }
+  [data-zstro-module="stops"]:nth-child(even) .zs-illustrated .zs-media { grid-area: 1 / 1 }
+}
