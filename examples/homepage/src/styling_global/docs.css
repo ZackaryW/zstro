@@ -1,33 +1,73 @@
 /* The same automatic section links form the guide's table of contents. */
 .zstro:has(#introduction) {
-  max-width: 70rem;
+  max-width: 87rem;
   padding-bottom: 4rem;
-  --gap: clamp(1.4rem, 4vw, 3.8rem);
+  --gap: clamp(1.4rem, 3.5vw, 3.5rem);
   --tint: #eeebfc;
 }
 .zstro:has(#introduction) .zs-header nav { gap: .5rem 1.25rem }
 .zstro:has(#introduction) .zs-header nav a { color: var(--muted); line-height: 1.5 }
 .zstro:has(#introduction) .zs-header nav a:is(:hover, [aria-current]) { color: var(--accent) }
-#introduction, [data-zstro-template="std/code"] { padding-block: clamp(2.2rem, 4vw, 3.5rem); scroll-margin: .75rem }
+#introduction, [data-zstro-template="std/code"] { padding-block: clamp(1.7rem, 2.8vw, 2.7rem); scroll-margin: .75rem }
+#introduction { padding-bottom: 1.85rem }
+#introduction .zs-copy { gap: .75rem }
+#introduction .zs-lead { font-size: 1.06rem; max-width: 69ch }
 #introduction .zs-eyebrow { color: var(--accent) }
-#introduction h2 { font-size: clamp(2.55rem, 5vw, 4.4rem); letter-spacing: -.055em }
+#introduction h2 { font-size: clamp(2.3rem, 4.1vw, 3.55rem); letter-spacing: -.055em }
 [data-zstro-template="std/code"] .zs-eyebrow { text-transform: none; font: .9rem/1.45 ui-monospace, Consolas, monospace; color: var(--accent); letter-spacing: 0 }
 [data-zstro-template="std/code"] h2 { font-size: clamp(1.85rem, 3vw, 2.35rem) }
-[data-zstro-template="std/code"] .zs-lead { font-size: 1.08rem; max-width: 68ch }
+[data-zstro-template="std/code"] .zs-lead { font-size: 1.08rem; max-width: 76ch }
 [data-zstro-template="std/code"] .zs-action { color: var(--accent); background: transparent; padding: 0; font-weight: 650 }
 [data-zstro-template="std/code"] .zs-action:hover { text-decoration: underline }
 zstro-code { background: #23243b; margin-top: .35rem }
 .zs-code-bar span { color: #b6adff; font-weight: 650 }
 zstro-code [role="status"] { color: #a4f1ce }
-@media (min-width: 54rem) {
-  .zstro:has(#introduction) { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: var(--gap) }
+/* Keep the explanation above the pair and place the source link after it. */
+[data-zstro-module="snippets"] .zs-illustrated {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: .7rem 1.4rem;
+}
+[data-zstro-module="snippets"] .zs-illustrated .zs-copy { display: contents }
+[data-zstro-module="snippets"] .zs-copy > :not(zstro-code) { grid-column: 1 / -1 }
+[data-zstro-module="snippets"] .zs-action { order: 1; justify-self: start }
+[data-zstro-module="snippets"] .zs-media {
+  display: block;
+  margin-top: .35rem;
+  border: 1px solid var(--rule);
+  border-radius: .85rem;
+  overflow: hidden;
+  background: white;
+  text-decoration: none;
+  cursor: zoom-in;
+}
+[data-zstro-module="snippets"] .zs-media:hover { border-color: var(--accent) }
+[data-zstro-module="snippets"] .zs-media::before {
+  content: "Rendered result  ↗";
+  display: block;
+  padding: 1.1rem 1.25rem;
+  background: #f1effa;
+  border-bottom: 1px solid var(--rule);
+  color: #4337ab;
+  font: 600 .95rem/1.5 var(--display);
+}
+[data-zstro-module="snippets"] .zs-media img { border-radius: 0 }
+@media (min-width: 48rem) {
+  #introduction .zs-copy { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem }
+  #introduction .zs-copy > :not(a) { grid-column: 1 }
+  #introduction .zs-action { grid-area: 1 / 2 / 4 / 3; align-self: center; margin: 0 }
+  [data-zstro-module="snippets"] .zs-illustrated { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  [data-zstro-module="snippets"] zstro-code { align-self: stretch }
+}
+@media (min-width: 66rem) {
+  .zstro:has(#introduction) { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: var(--gap) }
   .zstro:has(#introduction) .zs-header {
     position: sticky;
     top: 0;
     align-self: start;
     display: grid;
     gap: 2.75rem;
-    padding: 3.2rem 0;
+    padding: 2.4rem 0;
     max-height: calc(100vh - 6.4rem);
     overflow: auto;
     border: 0;

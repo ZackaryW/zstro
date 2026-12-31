@@ -1,5 +1,5 @@
-title: Build your first site
+title: From YAML to a page
 eyebrow: Documentation
-description: Start with this site, then follow the examples below to change what appears on a page. Each excerpt links to the file it comes from.
+description: Compare each YAML example with its rendered result. Copy a snippet or follow its source link to see the complete file.
 label: Explore the demos
 href: { page: home, module: examples }

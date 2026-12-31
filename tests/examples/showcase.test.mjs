@@ -49,7 +49,9 @@ for (const base of ['/', '/zstro/']) test('project homepage and five live demos 
       await Promise.all([...document.images].map(img => img.decode()))
       return {
         anchors: Array.from(document.querySelectorAll('[id]'), el => el.id),
-        links: Array.from(document.links, el => el.href),
+        // A preview links directly to its already decoded image.
+        links: [...document.links].filter(link =>
+          link.href !== link.querySelector(':scope > img')?.currentSrc).map(link => link.href),
       }
     })
     ids.set(native.url(), anchors)
@@ -70,6 +72,12 @@ for (const base of ['/', '/zstro/']) test('project homepage and five live demos 
   assert.equal(native.url(), home + 'docs/#introduction')
   await native.goto(home + 'docs/')
   assert.equal(await native.locator('pre code').count(), 9)
+  const result = native.locator('[id="snippets.pages"] a.zs-media')
+  const original = await result.locator('img').evaluate(img => img.currentSrc)
+  assert.ok(original.startsWith(home))
+  await result.click()
+  assert.equal(native.url(), original)
+  await native.goBack()
   await native.getByRole('link', { name: 'Explore the demos' }).click()
   assert.equal(native.url(), home + '#examples')
   await native.getByRole('radio', { name: 'short' }).check()

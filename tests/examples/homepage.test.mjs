@@ -6,6 +6,31 @@ import { parse } from 'yaml'
 import { loadSite } from '../../dist/core/index.js'
 import { preview } from './preview.mjs'
 
+async function checkPreviews(page, records, width) {
+  await page.setViewportSize({ width, height: 800 })
+  for (const { id, data } of records) {
+    const section = page.locator('[id="snippets.' + id + '"]')
+    const image = section.locator('.zs-media img')
+    await image.scrollIntoViewIfNeeded()
+    await image.evaluate(img => img.decode())
+    assert.ok(data.alt?.trim(), id)
+    assert.equal(await image.getAttribute('alt'), data.alt, id)
+    assert.ok(await image.evaluate(img => img.closest('a')?.href === img.currentSrc), id)
+    assert.ok(await image.evaluate(img => img.naturalWidth > 0 && new URL(img.currentSrc).origin === location.origin), id)
+    const code = await section.locator('pre').boundingBox()
+    const result = await image.boundingBox()
+    assert.ok(result?.width > 0 && result.height > 0, id)
+    if (width === 1280) {
+      assert.ok(code.x + code.width <= result.x, id)
+      const overlap = Math.min(code.y + code.height, result.y + result.height) - Math.max(code.y, result.y)
+      assert.ok(overlap >= Math.min(code.height, result.height) / 2, id)
+    } else {
+      assert.ok(code.y + code.height <= result.y, id)
+    }
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(width))
+}
+
 test('project page follows the Waterfront plans and remains useful outside the Pages build', async t => {
   const { page, url, root, browser } = await preview(t, 'homepage')
   await page.addInitScript(() => {
@@ -51,6 +76,7 @@ test('project page follows the Waterfront plans and remains useful outside the P
   assert.match(await installation.locator('code').innerText(), /npm ci\nnpm run demo -- homepage/)
   const records = loadSite(root).modules.snippets.items
   assert.equal(await page.locator('pre code').count(), records.length + 1)
+  await checkPreviews(page, records, 1280)
   for (const { id, data } of records) {
     const section = page.locator('[id="snippets.' + id + '"]')
     const sample = parse(await section.locator('code').textContent())
@@ -79,6 +105,7 @@ test('project page follows the Waterfront plans and remains useful outside the P
   await plain.getByRole('link', { name: 'Collections', exact: true }).click()
   assert.equal(plain.url(), url + '/docs/#snippets.collections')
   assert.ok(await plain.locator('[id="snippets.collections"] code').isVisible())
+  await checkPreviews(plain, records, 375)
   await plain.getByRole('link', { name: 'Explore the demos' }).click()
   assert.equal(plain.url(), url + '/#examples')
 })

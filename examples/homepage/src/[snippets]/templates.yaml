@@ -1,13 +1,20 @@
 order: 20
 title: Standard templates
-eyebrow: homepage/zstro.yaml
-description: Give each section a name and choose a template. The guide starts with an article. The installation commands use a code block with a copy button.
+eyebrow: gallery/zstro.yaml
+description: Kitchen garden uses a hero for the introduction. The entry sends readers straight to the plant gallery when they open the guide.
+alt: The Kitchen garden hero pairs its heading and planting guide link with an illustrated windowsill.
 language: YAML
 code: |-
   modules:
-    overview: std/hero
-    introduction: std/article
-    installation: std/code
-    snippets: std/code
+    introduction:
+      template: std/hero
+      entry: plants
+    plants:
+      template: std/gallery
+      parent: introduction
+      entry: care
+    care:
+      template: std/article
+      parent: plants
 label: View source
-href: https://github.com/ZackaryW/zstro/blob/main/examples/homepage/zstro.yaml
+href: https://github.com/ZackaryW/zstro/blob/main/examples/gallery/zstro.yaml

@@ -1,13 +1,14 @@
 order: 30
 title: Collections
-eyebrow: homepage/zstro.yaml
-description: The brackets expand the files in src/[snippets] into individual sections. Add another YAML record with a title, code and order to extend this guide without editing the page list.
+eyebrow: pages/zstro.yaml
+description: In the default tour, stops[] expands the collection in order. Harbor comes first, then Market. The short tour selects just Harbor.
+alt: Harbor and Market render as two consecutive sections with their own illustrations in the full tour.
 language: YAML
 code: |-
   pages:
-    docs:
-      - introduction
-      - installation
-      - snippets[]
+    tour:
+      - stops[]@default
+      - stops[harbor]@short
+      - contact
 label: View source
-href: https://github.com/ZackaryW/zstro/blob/main/examples/homepage/zstro.yaml
+href: https://github.com/ZackaryW/zstro/blob/main/examples/pages/zstro.yaml

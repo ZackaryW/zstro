@@ -116,7 +116,9 @@ The item key `order` is reserved. Move unrelated values to a nested field such a
 
 ## Show code examples
 
-The [project guide](../examples/homepage/zstro.yaml) uses `installation: std/code` for one block and `snippets: std/code` for a collection. The `docs` page lists `installation` followed by `snippets[]`. Each record becomes a separate section in [collection order](#order-a-collection).
+The [project guide](../examples/homepage/zstro.yaml) uses `installation: std/code` for one block and `snippets: std/code` for a collection. The `docs` page lists `snippets[]` followed by `installation`. Each record becomes a separate section in [collection order](#order-a-collection).
+
+To show a result beside a code sample, add one image and describe the output in `alt`. In a collection, pair files by name, as in [pages.yaml](../examples/homepage/src/%5Bsnippets%5D/pages.yaml) and [pages.png](../examples/homepage/src/%5Bsnippets%5D/pages.png). With one image and a nonblank description, readers can open the full image without JavaScript.
 
 To try it in a checkout, save this as `examples/homepage/src/[snippets]/check.yaml`.
 

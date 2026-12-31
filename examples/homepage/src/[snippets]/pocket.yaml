@@ -2,6 +2,7 @@ order: 70
 title: Language editions
 eyebrow: walks/zstro.yaml
 description: Limit an edition to a single language. City walks keeps all three languages in the default build and publishes just French in the pocket guide.
+alt: The French pocket edition opens as Balades en ville without a language selector.
 language: YAML
 code: |-
   variants:

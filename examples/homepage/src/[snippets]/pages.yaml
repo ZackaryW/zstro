@@ -1,7 +1,8 @@
 order: 10
 title: Page order
 eyebrow: homepage/zstro.yaml
-description: The homepage lists four sections in reading order. Move variants above examples in your copy and reload to put the comparison first.
+description: The overview opens the page. Examples, Variants and Get started follow in the order shown.
+alt: The Zstro homepage opens with its lighthouse illustration and links to Examples, Variants and Get started.
 language: YAML
 code: |-
   pages:

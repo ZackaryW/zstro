@@ -10,8 +10,8 @@ pages:
     - get-started
   docs:
     - introduction
-    - installation
     - snippets[]
+    - installation
 modules:
   overview: std/hero
   examples: local

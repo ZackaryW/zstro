@@ -1,7 +1,8 @@
 order: 40
 title: Named links
 eyebrow: pages/src/welcome/data.yaml
-description: Waterfront opens the Harbor stop on the tour page. By naming the page, module and item, the link keeps working when the deployment path changes.
+description: The button opens Harbor on the tour page. Naming the page, module and item keeps the link working when the deployment path changes.
+alt: The Waterfront welcome section shows the Start at the harbor button below its description.
 language: YAML
 code: |-
   label: Start at the harbor

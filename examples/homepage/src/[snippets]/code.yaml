@@ -1,7 +1,8 @@
 order: 25
 title: Code blocks
 eyebrow: homepage/src/installation/data.yaml
-description: Put the sample in the module’s data.yaml file. The vertical bar keeps each command on its own line, and the minus sign removes the final newline when someone copies it.
+description: The code field preserves the commands on separate lines. The minus sign after the vertical bar removes the final newline.
+alt: The installation commands appear in a terminal block with a Copy code button.
 language: YAML
 code: |-
   title: Installation

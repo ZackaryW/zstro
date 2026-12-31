@@ -23,9 +23,8 @@ test('the project homepage is built from one ordered declaration', () => {
   assert.deepEqual(home.pages.home.sections.map(section => section.anchor),
     ['overview', 'examples', 'variants', 'get-started'])
   assert.deepEqual(home.pages.docs.sections.map(section => section.anchor), [
-    'introduction', 'installation', 'snippets.pages', 'snippets.templates', 'snippets.code',
-    'snippets.collections',
-    'snippets.links', 'snippets.locales', 'snippets.variants', 'snippets.pocket',
+    'introduction', 'snippets.pages', 'snippets.templates', 'snippets.code', 'snippets.collections',
+    'snippets.links', 'snippets.locales', 'snippets.variants', 'snippets.pocket', 'installation',
   ])
   assert.equal(home.modules.installation.template, 'std/code')
   assert.equal(home.modules.snippets.template, 'std/code')
