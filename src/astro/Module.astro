@@ -14,8 +14,9 @@ interface Props {
 const { site, module: mod, placement, base, hrefFor } = Astro.props
 const { card: Card, index: Index, body: Body } = templates[mod.id]
 const itemsFor = collectionResolver(site)
-const props = viewProps(mod, undefined, hrefFor, itemsFor, placement)
-const entries = mod.items.map(item => viewProps(mod, item, hrefFor, itemsFor, placement))
+const codeLabels = mod.template === 'std/code' ? { ui: site.ui, uiWarnings: site.warnings } : {}
+const props = { ...viewProps(mod, undefined, hrefFor, itemsFor, placement), ...codeLabels }
+const entries = mod.items.map(item => ({ ...viewProps(mod, item, hrefFor, itemsFor, placement), ...codeLabels }))
 const label = title(mod, placement?.item)
 const modal = mod.template === 'std/modal'
 const { open, links } = mod.navigation

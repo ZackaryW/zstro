@@ -85,6 +85,41 @@
   .zs-action:hover, [data-zstro-template="std/hero"] .zs-children a:hover { background: var(--muted) }
   [data-zstro-template="std/contact"] .zs-content { background: var(--tint); padding: var(--gap); border-radius: .75rem }
 
+  [data-zstro-template="std/code"] .zs-copy { min-width: 0; grid-template-columns: minmax(0, 1fr) }
+  zstro-code {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: .85rem;
+    font: .96rem/1.65 ui-monospace, Consolas, monospace;
+  }
+  .zs-code-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem;
+    border-bottom: 1px solid #ffffff35;
+    padding: .75rem 1.25rem;
+  }
+  .zs-code-bar:not(:has(span, button:not([hidden]))) { display: none }
+  .zs-code-bar button {
+    margin-inline-start: auto;
+    padding: .45rem .85rem;
+    font: 550 .88rem system-ui, sans-serif;
+    color: inherit;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: .5rem;
+    cursor: pointer;
+  }
+  .zs-code-bar button:hover { background: #ffffff20 }
+  zstro-code pre { overflow-x: auto; margin: 0; padding: 1.25rem; font: inherit; white-space: pre }
+  zstro-code code { font: inherit }
+  zstro-code :focus-visible { outline: 2px solid currentColor; outline-offset: -3px }
+  zstro-code [role="status"]:not(:empty) { padding: 0 1.25rem 1rem; font: .95rem system-ui, sans-serif }
+
   .zs-index { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem }
   .zs-carousel {
     grid-template-columns: none;

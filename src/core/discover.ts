@@ -184,6 +184,21 @@ export function discover(plan: SitePlan, read: ReadData, catalogs?: Catalogs, or
   return paths
 }
 
+export function checkCode(plan: SitePlan, paths: Map<Item, string>) {
+  for (const mod of Object.values(plan.modules)) {
+    if (mod.template !== 'std/code') continue
+    // A collection's data.yaml describes the index. An empty [] produces no block.
+    if (!mod.items.length && plan.pages && !destinations(plan).sources.get(mod.id)?.has(null)) continue
+    for (const record of mod.items.length ? mod.items : [mod]) {
+      if (typeof record.data.code === 'string') continue
+      const item = record === mod ? undefined : record.id
+      const file = paths.get(record) ?? record.images[0] ?? 'zstro.yaml'
+      const name = item ? `${mod.id}[${item}]` : mod.id
+      throw invalid(`${name} requires a string code field.`, { file, module: mod.id, item, field: 'code' })
+    }
+  }
+}
+
 // Targets may come from later sources or be selected on multiple pages.
 export function checkActions(plan: SitePlan, paths: Map<Item, string>) {
   const sources = plan.variant && plan.pages ? destinations(plan).sources : undefined

@@ -1,0 +1,37 @@
+---
+import { fallback } from './site.js'
+
+const { source, language, label, warning, ui, uiWarnings } = Astro.props
+---
+<zstro-code>
+  <div class="zs-code-bar">
+    {typeof language === 'string' && <span data-zstro-fallback={warning}>{language}</span>}
+    <button type="button" hidden data-zstro-fallback={fallback(uiWarnings, 'ui.copyCode')}>
+      {ui?.copyCode ?? 'Copy code'}
+    </button>
+  </div>
+  <pre tabindex="0" aria-label={label}><code>{source}</code></pre>
+  <div role="status" data-copied={ui?.copied ?? 'Copied'}
+    data-manual={ui?.copyFallback ?? 'Select the code to copy it manually.'}
+    data-zstro-fallback={fallback(uiWarnings, 'ui.copied', 'ui.copyFallback')}></div>
+</zstro-code>
+<script>
+  // Deferred sections upgrade when inserted, just like the initial blocks.
+  customElements.define('zstro-code', class extends HTMLElement {
+    connectedCallback() {
+      if (!navigator.clipboard?.writeText) return
+      const button = this.querySelector('button')!
+      const status = this.querySelector<HTMLElement>('[role="status"]')!
+      button.hidden = false
+      button.onclick = async () => {
+        status.textContent = ''
+        try {
+          await navigator.clipboard.writeText(this.querySelector('code')!.textContent!)
+          status.textContent = status.dataset.copied!
+        } catch {
+          status.textContent = status.dataset.manual!
+        }
+      }
+    }
+  })
+</script>

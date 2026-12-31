@@ -2,6 +2,7 @@
 import { imageSizes } from 'virtual:zstro/media'
 import { namedAction } from '../core/actions.js'
 import { fallback, imageHint, title, type ViewProps } from './site.js'
+import Code from './Code.astro'
 
 const { module: mod, item, data, images, hrefFor, placement }: ViewProps = Astro.props
 const hero = !item && mod.template === 'std/hero'
@@ -29,6 +30,10 @@ if (target) {
     <Heading data-zstro-fallback={fallback(warnings, 'title')}>{title(item ?? mod, placement?.item)}</Heading>
     {typeof data.description === 'string' && <p class="zs-lead" data-zstro-fallback={fallback(warnings, 'description')}>{data.description}</p>}
     {typeof body === 'string' && <p data-zstro-fallback={fallback(warnings, data.body == null ? 'text' : 'body')}>{body}</p>}
+    {mod.template === 'std/code' && typeof data.code === 'string' && (
+      <Code source={data.code} language={data.language} label={title(item ?? mod, placement?.item)}
+        warning={fallback(warnings, 'language')} ui={Astro.props.ui} uiWarnings={Astro.props.uiWarnings} />
+    )}
     {typeof data.email === 'string' && <a href={'mailto:' + data.email} data-zstro-fallback={fallback(warnings, 'email')}>{data.email}</a>}
     {typeof data.phone === 'string' && <a href={'tel:' + data.phone} data-zstro-fallback={fallback(warnings, 'phone')}>{data.phone}</a>}
     {href && <a class="zs-action" href={href} data-zstro-fallback={fallback(warnings, 'label', 'href')}>

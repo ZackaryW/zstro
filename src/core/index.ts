@@ -53,7 +53,14 @@ export interface SitePlan {
   title: string
   lang: string
   localization?: Localization
-  ui?: { languageMenu?: string; close?: string; retry?: string }
+  ui?: {
+    languageMenu?: string
+    close?: string
+    retry?: string
+    copyCode?: string
+    copied?: string
+    copyFallback?: string
+  }
   warnings?: Warnings
   roots: string[]
   pages?: Record<string, SitePage>

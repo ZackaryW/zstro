@@ -1,6 +1,6 @@
 import { join, resolve } from 'node:path'
 import { readPolicy } from '../ingest/policy.js'
-import { checkActions, discover, type Origins } from './discover.js'
+import { checkActions, checkCode, discover, type Origins } from './discover.js'
 import { composePages, parsePages } from './pages.js'
 import { readVariants } from './variants.js'
 import { checkKeys, mapping, readData, sourceDirectories } from './files.js'
@@ -10,7 +10,7 @@ import { at, invalid, type Diagnostic } from './diagnostics.js'
 import type { SiteModule, SitePlan } from './index.js'
 
 const templates = new Set([
-  'std/hero', 'std/article', 'std/gallery', 'std/carousel', 'std/contact', 'std/modal', 'local',
+  'std/hero', 'std/article', 'std/gallery', 'std/carousel', 'std/contact', 'std/modal', 'std/code', 'local',
 ])
 
 type Loading = SiteModule['loading']
@@ -168,6 +168,7 @@ export function compile(
 
   function resolveBuild(site: SitePlan) {
     if (pages) composePages(site, pages)
+    checkCode(site, paths)
     checkActions(site, paths)
     if (!catalogs) return { plan: site, plans: { [site.lang]: site }, policy }
     // Validate every source language, then expose only the published plans in author order.

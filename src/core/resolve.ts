@@ -1,6 +1,6 @@
 import { relative, sep } from 'node:path'
 import { SiteError, type Diagnostic } from './diagnostics.js'
-import type { Item, SitePlan } from './index.js'
+import type { Item, SiteModule, SitePlan } from './index.js'
 import type { Catalogs, Dictionary } from './locales.js'
 
 export interface LocaleOptions {
@@ -26,7 +26,8 @@ function lookup(dictionary: Dictionary | undefined, lang: string, key: string) {
 }
 
 // Cache relative chains, so each use of the same phrase reports its own field.
-function translator(catalogs: Catalogs, requested: string, options: LocaleOptions, report?: Report, module?: string) {
+function translator(catalogs: Catalogs, requested: string, options: LocaleOptions, report?: Report, mod?: SiteModule) {
+  const module = mod?.id
   const fallback = catalogs.config.default
   const local = module ? catalogs.modules.get(module) : undefined
   const cache = new Map<string, Phrase>()
@@ -92,6 +93,7 @@ function translator(catalogs: Catalogs, requested: string, options: LocaleOption
 
   return function translate(owner: { warnings?: Warnings }, file: string, item?: string) {
     function field(value: unknown, name: string): unknown {
+      if (name === 'code' && mod?.template === 'std/code') return value
       if (Array.isArray(value)) return value.map((part, i) => field(part, name + '.' + i))
       if (value && typeof value === 'object') {
         return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, field(v, name ? name + '.' + k : k)]))
@@ -161,8 +163,16 @@ export function localize(root: string, plan: SitePlan, catalogs: Catalogs, lang:
   if (published && rendered.some(mod => mod.template === 'std/modal')) {
     site.ui.close = label('{ui.close}', 'ui.close') as string
   }
+  if (published && rendered.some(mod => mod.template === 'std/code')) {
+    for (const key of ['copyCode', 'copied', 'copyFallback'] as const) {
+      const term = 'ui.' + key
+      if (Object.values(catalogs.global).some(terms => Object.hasOwn(terms, term))) {
+        site.ui[key] = label('{' + term + '}', term) as string
+      }
+    }
+  }
   for (const mod of Object.values(site.modules)) {
-    const translate = translator(catalogs, lang, options, report, mod.id)
+    const translate = translator(catalogs, lang, options, report, mod)
     const original = plan.modules[mod.id]
     function data(source: Item, target: Item) {
       const path = catalogs.paths.get(source)
