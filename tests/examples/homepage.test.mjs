@@ -6,6 +6,16 @@ import { parse } from 'yaml'
 import { loadSite } from '../../dist/core/index.js'
 import { preview } from './preview.mjs'
 
+async function checkGuideLink(link) {
+  await link.hover()
+  const style = await link.evaluate(el => {
+    const { color, backgroundColor, textDecorationLine } = getComputedStyle(el)
+    return { color, backgroundColor, textDecorationLine }
+  })
+  assert.notEqual(style.color, style.backgroundColor, await link.innerText())
+  assert.equal(style.textDecorationLine, 'underline')
+}
+
 async function checkPreviews(page, records, width) {
   await page.setViewportSize({ width, height: 800 })
   for (const { id, data } of records) {
@@ -27,7 +37,12 @@ async function checkPreviews(page, records, width) {
     } else {
       assert.ok(code.y + code.height <= result.y, id)
     }
+    const source = section.locator('a.zs-action')
+    const link = await source.boundingBox()
+    assert.ok(link.y >= Math.max(code.y + code.height, result.y + result.height), id)
+    await checkGuideLink(source)
   }
+  await checkGuideLink(page.locator('#installation .zs-action'))
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(width))
 }
 

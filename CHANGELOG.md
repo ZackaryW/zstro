@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep the guide’s source and installation links readable on hover.
+
 ## [0.1.0]
 
 ### Added

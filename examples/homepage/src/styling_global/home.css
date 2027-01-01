@@ -49,7 +49,7 @@ body.zstro {
 .zs-hero .zs-lead { max-width: 42ch; line-height: 1.58; font-size: clamp(1rem, 1.52vw, 1.21rem) }
 .zs-hero .zs-media img:first-child { aspect-ratio: 720/510; border-radius: 0 }
 .zs-action { display: inline-flex; align-items: center; gap: .8rem; margin-top: .35rem; padding: .87rem 1.55rem; background: var(--ink); color: white }
-.zs-action:hover { background: var(--accent) }
+.zs-action:where(:hover) { background: var(--accent) }
 .zs-action span { font-size: 1.25rem; line-height: 1; transform: rotate(-45deg); margin: 0 }
 #examples { padding-top: clamp(2.25rem, 3.7vw, 3.5rem) }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .8rem; margin-bottom: 1.9rem }

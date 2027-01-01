@@ -17,7 +17,8 @@
 [data-zstro-template="std/code"] .zs-eyebrow { text-transform: none; font: .9rem/1.45 ui-monospace, Consolas, monospace; color: var(--accent); letter-spacing: 0 }
 [data-zstro-template="std/code"] h2 { font-size: clamp(1.85rem, 3vw, 2.35rem) }
 [data-zstro-template="std/code"] .zs-lead { font-size: 1.08rem; max-width: 76ch }
-[data-zstro-template="std/code"] .zs-action { color: var(--accent); background: transparent; padding: 0; font-weight: 650 }
+[data-zstro-template="std/code"] .zs-action { display: inline-block; color: var(--accent); background: transparent; padding: 0; font-weight: 650 }
+[data-zstro-template="std/code"] .zs-action span { display: inline-block; margin-inline-start: .35rem; vertical-align: middle }
 [data-zstro-template="std/code"] .zs-action:hover { text-decoration: underline }
 zstro-code { background: #23243b; margin-top: .35rem }
 .zs-code-bar span { color: #b6adff; font-weight: 650 }
